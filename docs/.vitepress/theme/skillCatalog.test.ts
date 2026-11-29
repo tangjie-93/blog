@@ -3,6 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { agents, filterSkills, rules, skillCategories, skillDistribution, skillInvocation, skills, skillSnapshot, toolboxStats } from './skillCatalog.ts'
 
+const librarySource = readFileSync(new URL('./components/SkillLibrary.vue', import.meta.url), 'utf8')
+
 test('every discovered skill has exactly one complete public explanation', () => {
     const content = ['personal', 'cloud', 'plugins'].flatMap(name => JSON.parse(readFileSync(new URL(`./data/skills/${name}.json`, import.meta.url), 'utf8')))
     assert.equal(content.length, skillSnapshot.entries.length)
@@ -34,6 +36,13 @@ test('overview stats and skill distribution stay consistent with the catalog', (
     assert.equal(distribution.length, skillCategories.length)
     assert.equal(distribution.reduce((sum, category) => sum + category.count, 0), skills.length)
     assert.ok(distribution.every(category => category.count > 0))
+})
+
+test('library adapts card rows to available height and preserves room for connection cards', () => {
+    assert.match(librarySource, /minCardHeight: \(\) => kind\.value === 'plugin' \|\| kind\.value === 'mcp' \? 230 : 150/)
+    assert.match(librarySource, /maxRows: \(\) => kind\.value === 'plugin' \|\| kind\.value === 'mcp' \? 3 : 4/)
+    assert.match(librarySource, /gridAutoRows: `minmax\(0, \$\{rowHeight\.value\}px\)`/)
+    assert.match(librarySource, /maxColumns: 5/)
 })
 
 test('search combines words, category and source and keeps same-name skills distinct', () => {

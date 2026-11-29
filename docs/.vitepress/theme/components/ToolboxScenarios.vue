@@ -1,20 +1,20 @@
 <template>
-    <section class="toolbox-scenarios" aria-label="按场景查找技能">
-        <div class="toolbox-scenarios__browse">
+    <section class="toolbox-scenarios" :class="{ 'toolbox-scenarios--detail-only': detailOnly }" :aria-label="detailOnly ? '技能应用场景' : '按场景查找技能'">
+        <div v-if="!detailOnly" class="toolbox-scenarios__browse">
             <ElInput v-model="query" size="large" aria-label="搜索工作场景" placeholder="搜索技能或任务场景…" clearable />
             <div class="toolbox-scenarios__categories" role="group" aria-label="场景分类">
                 <button type="button" class="blog-choice" :aria-pressed="!category" @click="selectCategory('')">全部 <small>{{ skills.length }}</small></button>
                 <button v-for="item in distribution" :key="item.id" type="button" class="blog-choice" :aria-pressed="category === item.id" @click="selectCategory(item.id)">{{ item.label }} <small>{{ item.count }}</small></button>
             </div>
         </div>
-        <div v-if="matches.length" class="toolbox-scenarios__grid" role="group" aria-label="匹配技能">
+        <div v-if="!detailOnly && matches.length" class="toolbox-scenarios__grid" role="group" aria-label="匹配技能">
             <button v-for="skill in visibleMatches" :key="skill.id" type="button" class="toolbox-scenarios__card" :aria-pressed="skill.id === selected?.id" @click="selectSkill(skill.id)">
                 <strong>{{ skill.title }}</strong>
                 <small>{{ skill.kind === 'plugin' ? 'Plugin Skill' : 'Skill' }} · {{ scenarioCount(skill) }} 个场景</small>
             </button>
         </div>
-        <ElEmpty v-else description="没有找到匹配的工作场景"><ElButton @click="clearFilters">清除筛选</ElButton></ElEmpty>
-        <nav v-if="matches.length" class="toolbox-scenarios__pager" aria-label="技能分页">
+        <ElEmpty v-if="!matches.length" description="没有找到匹配的工作场景"><ElButton @click="clearFilters">清除筛选</ElButton></ElEmpty>
+        <nav v-if="!detailOnly && matches.length" class="toolbox-scenarios__pager" aria-label="技能分页">
             <ElButton size="small" :disabled="page === 1" @click="goToPage(page - 1)">上一页</ElButton>
             <span role="status">第 {{ page }} / {{ pageCount }} 页</span>
             <ElButton size="small" :disabled="page === pageCount" @click="goToPage(page + 1)">下一页</ElButton>
@@ -81,7 +81,7 @@ import { skillDocumentPath, skillScenarioPrompt } from '../toolboxDocuments'
 import { useToolboxHistory } from '../useToolboxHistory'
 import SkillDocument from './SkillDocument.vue'
 
-const props = defineProps<{ entryHash: string; initialSkill: string }>()
+const props = defineProps<{ entryHash: string; initialSkill: string; detailOnly?: boolean }>()
 const initial = skills.find(skill => skill.id === props.initialSkill)
 const distribution = skillDistribution()
 const query = shallowRef('')
@@ -196,17 +196,21 @@ watch(selected, () => {
 watch([query, category], () => { page.value = 1 }, { flush: 'sync' })
 watch(columns, () => { page.value = Math.min(page.value, pageCount.value) }, { flush: 'sync' })
 onMounted(() => {
+    if (props.detailOnly) return
     syncColumns()
     window.addEventListener('resize', syncColumns)
 })
 onUnmounted(() => window.removeEventListener('resize', syncColumns))
-useToolboxHistory(props.entryHash, () => ({ query: query.value, category: category.value, page: page.value, selectedId: selectedId.value, exampleIndex: exampleIndex.value }), state => {
-    query.value = state.query
-    category.value = state.category
-    page.value = state.page || 1
-    selectedId.value = state.selectedId
-    exampleIndex.value = state.exampleIndex
-})
+// 弹窗不参与章节历史，避免场景状态覆盖底层目录的搜索、筛选和页码。
+if (!props.detailOnly) {
+    useToolboxHistory(props.entryHash, () => ({ query: query.value, category: category.value, page: page.value, selectedId: selectedId.value, exampleIndex: exampleIndex.value }), state => {
+        query.value = state.query
+        category.value = state.category
+        page.value = state.page || 1
+        selectedId.value = state.selectedId
+        exampleIndex.value = state.exampleIndex
+    })
+}
 </script>
 
 <style scoped>
@@ -389,5 +393,10 @@ useToolboxHistory(props.entryHash, () => ({ query: query.value, category: catego
         & .toolbox-scenarios__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         & .toolbox-scenarios__examples { grid-template-columns: minmax(0, 1fr); }
     }
+}
+.toolbox-scenarios.toolbox-scenarios--detail-only {
+    height: auto;
+    min-height: 0;
+    & .toolbox-scenarios__detail { margin-top: 0; }
 }
 </style>

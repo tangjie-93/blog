@@ -19,6 +19,11 @@ test('article library avoids a duplicate heading strip while retaining accessibl
   assert.match(source, /<BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory"/)
 })
 
+test('split topic controls keep their frame and homepage segment stationary', () => {
+  assert.doesNotMatch(source, /translate:/)
+  assert.match(source, /&:hover \{ background: var\(--vp-c-brand-soft\); \}/)
+})
+
 test('each topic offers an independent homepage link using real configured navigation', () => {
   assert.match(source, /function categoryHome\(category: string\): string/)
   assert.match(source, /theme\.value\.sidebar/)

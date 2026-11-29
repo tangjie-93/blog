@@ -1,5 +1,5 @@
 <template>
-    <ElButton text type="primary" native-type="button" aria-haspopup="dialog" :aria-label="`${label}：${skill.title}`" @click="openDialog">{{ label }}</ElButton>
+    <ElButton plain type="primary" native-type="button" aria-haspopup="dialog" :aria-label="`${label}：${skill.title}`" @click="openDialog">{{ label }}</ElButton>
     <ElDialog v-if="dialogCreated" v-model="dialogVisible" width="min(920px, calc(100vw - 24px))" align-center append-to-body destroy-on-close class="skill-document-dialog" @closed="dialogCreated = false">
         <template #header>
             <div class="skill-document__heading">

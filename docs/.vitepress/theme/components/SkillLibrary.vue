@@ -76,8 +76,10 @@ const { pageSize, rowHeight, gridStyle, active: fitActive } = useFitPageSize(res
     enabled: true,
     fallbackSize: 6,
     minCardWidth: 288,
-    minCardHeight: () => kind.value === 'plugin' || kind.value === 'mcp' ? 230 : 200,
+    // 卡片内容已在 compact 模式截断；技能卡允许在宽屏显示四行，连接卡保留更高的阅读空间。
+    minCardHeight: () => kind.value === 'plugin' || kind.value === 'mcp' ? 230 : 150,
     maxColumns: 5,
+    maxRows: () => kind.value === 'plugin' || kind.value === 'mcp' ? 3 : 4,
     minViewportWidth: 960,
 })
 const sources = computed(() => {
@@ -103,7 +105,7 @@ const results = computed(() => {
 })
 const fittedGridStyle = computed(() => gridStyle.value && {
     gridTemplateColumns: gridStyle.value.gridTemplateColumns,
-    gridAutoRows: `minmax(min-content, ${rowHeight.value}px)`,
+    gridAutoRows: `minmax(0, ${rowHeight.value}px)`,
 })
 const pageCount = computed(() => Math.max(1, Math.ceil(results.value.length / pageSize.value)))
 const currentPage = computed(() => Math.min(page.value, pageCount.value))
