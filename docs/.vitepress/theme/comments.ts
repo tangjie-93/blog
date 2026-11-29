@@ -15,6 +15,13 @@ body { display:flow-root; margin:0; padding:24px; font:14px/1.6 system-ui,sans-s
 .comment-date { display:inline-block; margin-inline-start:8px; color:var(--muted); font-size:12px; }
 .comment-author { margin-inline-start:8px; color:var(--brand); font-size:12px; }
 @media (max-width:600px) { body { padding:16px; } }
+/* 评论使用隔离 iframe，同步主站的下沉反馈，不影响触屏与减少动态效果设置。 */
+a[href],button,input,textarea,select,[role="button"] { transition:translate 180ms ease,color 180ms ease,background-color 180ms ease; }
+#comments a[href] { display:inline-block; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    :is(a[href],button,input,textarea,select,[role="button"]):hover:not(:disabled,[disabled],[aria-disabled="true"],.is-disabled) { translate:0 4px; }
+}
+@media (prefers-reduced-motion:reduce) { a[href],button,input,textarea,select,[role="button"] { transition:none; } }
 </style></head>
 <body><p id="message" role="status">正在加载评论…</p><p class="comment-visitors">阅读量：<span class="waline-pageview-count">—</span></p><div id="comments"></div>
 <script>

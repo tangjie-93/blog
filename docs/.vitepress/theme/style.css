@@ -3,6 +3,8 @@
     --blog-page-gutter: clamp(16px, 1.25vw, 24px);
     --blog-page-max-width: 1400px;
     --blog-radius: 12px;
+    --blog-hover-sink: 4px;
+    --blog-hover-duration: 220ms;
     --vp-c-brand-1: #087d70;
     --vp-c-brand-2: #0b9484;
     --vp-c-brand-3: #087d70;
@@ -266,9 +268,15 @@ html::-webkit-scrollbar-track:vertical {
     }
     & .VPSidebarItem.level-1 > .item { margin-block: 4px; }
     & .VPSidebarItem.level-1 > .item > .link {
+        display: inline-flex;
+        width: 100%;
         padding: 2px 8px;
         border-radius: 6px;
-        &:hover { background: var(--blog-hover-bg); }
+        transition: translate var(--blog-hover-duration) ease, background-color 160ms ease, color 160ms ease;
+        &:hover {
+            translate: 0 var(--blog-hover-sink);
+            background: var(--blog-hover-bg);
+        }
     }
     & .VPSidebarItem .indicator { display: none; }
     & .VPSidebarItem.level-1.is-active > .item > .link {
@@ -427,6 +435,34 @@ html::-webkit-scrollbar-track:vertical {
 .VPFooter {
     border-top-color: var(--blog-border);
     & .message, & .copyright { color: var(--vp-c-text-2); font-size: 14px; }
+}
+/* 全站共用下沉反馈：独立 translate 不覆盖开关、抽屉或 SVG 的原有 transform。
+   卡片内的链接只随卡片移动一次；低优先级行内盒子保留各组件原有布局。 */
+:where(a[href]:not(.header-anchor)) { display: inline-block; }
+:where(a[href], button, summary, select, input:not([type='hidden']), textarea, [role='button'], .tool-card, .skill-card, .el-select__wrapper, .el-select-dropdown__item) {
+    transition-duration: var(--blog-hover-duration);
+    transition-timing-function: ease;
+    transition-property: translate, color, background-color, border-color, box-shadow, opacity, transform !important;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :where(a[href], button, summary, select, input:not([type='hidden']), textarea, [role='button'], .tool-card, .skill-card, .el-select__wrapper, .el-select-dropdown__item) {
+        &:hover:not(:disabled, [disabled], [aria-disabled='true'], .is-disabled, .header-anchor) {
+            translate: 0 var(--blog-hover-sink);
+        }
+    }
+    .Layout aside.VPSidebar .VPSidebarItem.level-1 > .item > .link:hover {
+        translate: 0 var(--blog-hover-sink);
+    }
+    /* 保持整张卡片为唯一移动层，避免嵌套按钮再多下沉一次。 */
+    :is(.tool-card, .skill-card):hover :is(a[href], button) { translate: none; }
+    /* 选择器整体移动，内部搜索输入不重复位移。 */
+    .el-select__wrapper:hover input { translate: none; }
+    /* SVG 节点已有坐标变换，移动节点本身而不是内部的链接和分类按钮。 */
+    .article-graph__node {
+        transition: translate var(--blog-hover-duration) ease;
+        &:hover { translate: 0 var(--blog-hover-sink); }
+        & :is(a[href], [role='button']) { translate: none; }
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
