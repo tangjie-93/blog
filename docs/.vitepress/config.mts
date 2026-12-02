@@ -36,7 +36,10 @@ export default defineConfig({
   cleanUrls: false,
   rewrites: rewriteArticlePath,
   head: [['link', { rel: 'icon', href: `${base}image/blog-mark.svg` }]],
-  markdown: { lineNumbers: true },
+  markdown: {
+    lineNumbers: true,
+    languageAlias: { conf: 'ini', jsp: 'html' }
+  },
   themeConfig: {
     logo: '/image/blog-mark.svg',
     nav: [
