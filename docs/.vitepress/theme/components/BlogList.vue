@@ -39,7 +39,7 @@
                     </div>
                 </a>
             </div>
-            <p v-if="!filteredPosts.length" class="blog-list__empty">暂无文章</p>
+            <p v-if="!filteredPosts.length" class="blog-list__empty">没有匹配的文章，试试减少关键词或清除筛选。</p>
             <footer ref="pagination" class="blog-list__pagination">
                 <p class="blog-list__count" role="status" aria-live="polite" aria-atomic="true">
                     <strong>共 {{ filteredPosts.length }} 篇文章</strong>
@@ -65,23 +65,12 @@ import { data as posts } from '../../posts.data'
 import ArticleDates from './ArticleDates.vue'
 import { filterPosts, postYearCounts, renderInlineMarkdown, sortPostsByDate } from '../blog'
 import type { PostDateOrder, PostYearFilter } from '../blog'
+import type { BlogListProps, ArticleViewMode as ViewMode } from '../../../../src/types/blog'
+import { searchArticles } from '../articleDiscovery'
 import { articleGroups, postCategory } from '../../articleTaxonomy.mjs'
 import { useFitPageSize } from '../useFitPageSize'
 
-// 就地声明 props：开发服务器会缓存跨文件类型解析结果，若沿用导入的 BlogListProps，
-// 运行中的服务可能仍在用旧字段表，新加的 fitScreen 会变成普通属性而非布尔 prop，整屏分页静默失效。
-const props = defineProps<{
-    title?: string
-    tag?: string
-    type?: string
-    group?: string
-    category?: string
-    /** 铺满一屏：按容器可用空间计算每页数量，由调用页负责提供固定高度。 */
-    fitScreen?: boolean
-    /** 设为 0 时，窄屏也保持整屏分页。 */
-    fitMinViewportWidth?: number
-}>()
-type ViewMode = 'cards' | 'list'
+const props = defineProps<BlogListProps>()
 const viewMode = ref<ViewMode>('cards')
 const viewStorageKey = 'blog-article-view'
 function setViewMode(mode: ViewMode): void {
@@ -101,7 +90,7 @@ const gridViewport = ref<HTMLElement | null>(null)
 const pagination = ref<HTMLElement | null>(null)
 const selectedYear = ref<PostYearFilter>('all')
 const dateOrder = ref<PostDateOrder>('newest')
-const scopedPosts = computed(() => filterPosts(posts, props).filter(post => {
+const scopedPosts = computed(() => searchArticles(filterPosts(posts, props), props.query).filter(post => {
     const category = postCategory(post.url)
     if (props.category) return category === props.category
     if (!props.group) return true
@@ -171,7 +160,7 @@ async function changePage(nextPage: number): Promise<void> {
 watch(yearCounts, options => {
     if (!options.some(option => option.value === selectedYear.value)) selectedYear.value = 'all'
 })
-watch([() => props.tag, () => props.type, () => props.group, () => props.category, selectedYear, dateOrder], () => { page.value = 1 })
+watch([() => props.query, () => props.tag, () => props.type, () => props.group, () => props.category, selectedYear, dateOrder], () => { page.value = 1 })
 watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
 </script>
 

@@ -152,6 +152,10 @@ function trace(ctx: CanvasRenderingContext2D, points: Vector3[]): void {
     ctx.beginPath()
     points.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y))
 }
+/**
+ * 按深度绘制网络，分类节点保留可辨识的亮芯，避免与背景星点混淆。
+ * @param timestamp 浏览器动画帧时间，用于更新旋转与连线流光。
+ */
 function draw(timestamp: number): void {
     frame = 0
     if (!context || !width || !height) return
@@ -225,10 +229,11 @@ function draw(timestamp: number): void {
     for (const { node, point } of projected) {
         const focused = props.hovered === node.id
         const isRoot = node.kind === 'root', isCategory = node.kind === 'category'
-        const radius = (isRoot ? 9 : isCategory ? 3.4 : 1.5) * point.depth * Math.sqrt(props.zoom)
-        const size = radius * (isRoot ? 18 : isCategory ? 11 : 8)
+        const radius = (isRoot ? 9 : isCategory ? 4.4 : 1.5) * point.depth * Math.sqrt(props.zoom)
+        const size = radius * (isRoot ? 18 : isCategory ? 14 : 8)
         const hue = node.hue
-        ctx.globalAlpha = related(node) ? Math.max(.2, Math.min(1, (point.depth - .5) * (isRoot ? 2 : 1.3))) : .07
+        // 分类入口不应因透视远近退化为背景星点，文章节点仍保留原有深度衰减。
+        ctx.globalAlpha = related(node) ? Math.max(isCategory ? .9 : .2, Math.min(1, (point.depth - .5) * (isRoot ? 2 : 1.3))) : .07
         ctx.drawImage(glow(hue), point.x - size / 2, point.y - size / 2, size, size)
         if (isRoot) {
             // One luminous nucleus anchors the composition; the rest stays in deep space.
@@ -246,9 +251,9 @@ function draw(timestamp: number): void {
             ctx.restore()
         } else if (isCategory) {
             ctx.beginPath(); ctx.arc(point.x, point.y, radius * 1.8, 0, Math.PI * 2)
-            ctx.strokeStyle = `hsla(${hue}, 60%, 82%, .3)`; ctx.lineWidth = .6; ctx.stroke()
+            ctx.strokeStyle = `hsla(${hue}, 60%, 82%, .5)`; ctx.lineWidth = .8; ctx.stroke()
         }
-        ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(.65, radius * .48), 0, Math.PI * 2)
+        ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(isCategory ? 2 : .65, radius * (isCategory ? .65 : .48)), 0, Math.PI * 2)
         ctx.fillStyle = isCategory || isRoot || focused ? '#e5f7ff' : `hsl(${hue}, 100%, 78%)`; ctx.fill()
         if (focused) {
             ctx.beginPath(); ctx.arc(point.x, point.y, radius + 8, 0, Math.PI * 2)

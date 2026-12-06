@@ -59,6 +59,14 @@ test('node labels and counts stay bright white without depth fading', () => {
   assert.match(source, /element\.style\.opacity = related\(node\) \? '1' : '\.12'/)
 })
 
+test('category nodes retain bright cores and wider halos without brightening background stars', () => {
+  assert.match(source, /isRoot \? 9 : isCategory \? 4\.4 : 1\.5/)
+  assert.match(source, /isRoot \? 18 : isCategory \? 14 : 8/)
+  assert.match(source, /Math\.max\(isCategory \? \.9 : \.2, Math\.min\(1,/)
+  assert.match(source, /Math\.max\(isCategory \? 2 : \.65, radius \* \(isCategory \? \.65 : \.48\)\)/)
+  assert.match(source, /related\(node\) \?[^\n]+: \.07/)
+})
+
 test('camera control buttons do not bubble into the scene drag or node click handlers', () => {
   assert.match(source, /aria-label="手动旋转控制" @pointerdown\.stop="suppressClick = false" @click\.stop @dblclick\.stop/)
   assert.match(source, /function rotate\([\s\S]*?autoRotate\.value = false/)

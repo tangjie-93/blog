@@ -7,6 +7,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import DefaultTheme from 'vitepress/theme'
 import BlogList from './components/BlogList.vue'
 import ArticleDates from './components/ArticleDates.vue'
+import ArticleConnections from './components/ArticleConnections.vue'
 import { data as posts } from '../posts.data'
 import { getPostPageUrl } from './blog'
 import Tags from './components/Tags.vue'
@@ -58,7 +59,8 @@ export default {
                 if (!page.value.relativePath.startsWith('articles/') || hasPageClass(page.value.frontmatter.pageClass, 'blog-archive')) return null
                 const url = getPostPageUrl(page.value.relativePath)
                 const post = posts.find(post => post.url === url)
-                return [post ? h(ArticleDates, { post, class: 'article-footer-dates' }) : null, h(Valine)]
+                return [post ? h(ArticleDates, { post, class: 'article-footer-dates' }) : null,
+                    post && !post.url.endsWith('/') ? h(ArticleConnections, { post }) : null, h(Valine)]
             },
         }))
     },

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { data as posts } from '../../posts.data'
 import BlogList from './BlogList.vue'
+import { parseArticleFilters, serializeArticleFilters } from '../articleDiscovery'
+import { createTagCatalog } from '../tags'
 
 /** 同一套线性图标，颜色继承分类按钮，文字仍提供完整语义。 */
 const groupIcons: Record<string, string> = {
@@ -23,27 +25,46 @@ function categoryHome(category: string): string {
 }
 const selectedGroup = ref('')
 const selectedCategory = ref('')
+const query = ref('')
+const selectedTag = ref('')
+const tagOptions = createTagCatalog(posts).entries
+const hasFilters = computed(() => Boolean(query.value || selectedTag.value || selectedGroup.value || selectedCategory.value))
 const activeGroup = computed(() => articleGroups.find(group => group.id === selectedGroup.value))
 const title = computed(() => selectedCategory.value ? categoryLabels[selectedCategory.value] || selectedCategory.value : activeGroup.value?.text || '全部文章')
 const count = (categories: string[]) => posts.filter(post => categories.includes(postCategory(post.url))).length
-function select(group: string, category = '', updateUrl = true) {
+/** 切换文章方向与专题，其余查询条件保持不变。 */
+function select(group: string, category = ''): void {
     selectedGroup.value = group
     selectedCategory.value = category
-    if (updateUrl && typeof window !== 'undefined') {
-        const url = new URL(window.location.href)
-        url.searchParams.delete('group')
-        url.searchParams.delete('topic')
-        if (group) url.searchParams.set('group', group)
-        if (category) url.searchParams.set('topic', category)
-        window.history.replaceState({}, '', url)
-    }
 }
-function restore() {
-    const query = new URLSearchParams(window.location.search)
-    const group = articleGroups.find(item => item.id === query.get('group'))
-    const topic = query.get('topic') || ''
-    select(group?.id || '', group?.categories.includes(topic) ? topic : '', false)
+/** 更新可分享地址，保留浏览器现有历史状态，不产生逐字输入的历史记录。 */
+function syncUrl(): void {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    url.search = serializeArticleFilters(url.search, { group: selectedGroup.value, category: selectedCategory.value, query: query.value, tag: selectedTag.value })
+    window.history.replaceState(window.history.state, '', url)
 }
+/** 从当前地址恢复筛选，用于首次打开、刷新和浏览器前进后退。 */
+function restore(): void {
+    const filters = parseArticleFilters(window.location.search)
+    selectedGroup.value = filters.group
+    selectedCategory.value = filters.category
+    query.value = filters.query
+    selectedTag.value = filters.tag
+}
+/** 清除所有文章库筛选，年份等列表内部状态由重新挂载一并恢复。 */
+function resetFilters(): void {
+    select('')
+    query.value = ''
+    selectedTag.value = ''
+    resetKey.value++
+}
+const resetKey = ref(0)
+/** 复用 VitePress 现有的全文搜索入口，不重复下载一份正文索引。 */
+function openFullTextSearch(): void {
+    document.querySelector<HTMLButtonElement>('.VPNavBarSearch .DocSearch-Button')?.click()
+}
+watch([selectedGroup, selectedCategory, query, selectedTag], syncUrl)
 onMounted(() => { restore(); window.addEventListener('popstate', restore) })
 onUnmounted(() => { window.removeEventListener('popstate', restore) })
 </script>
@@ -59,7 +80,17 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
             <p class="library-sidebar__hint">分类找方向，搜索找问题。</p>
         </aside>
         <main class="library-content" :aria-label="`${title} · 文章浏览`">
-            <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory">
+            <div class="library-search" role="search" aria-label="筛选文章">
+                <input v-model="query" class="library-search__input" type="search" aria-label="搜索文章标题、摘要或标签" placeholder="搜索标题、摘要或标签，多个关键词用空格分隔…" />
+                <select v-model="selectedTag" class="library-search__tag" aria-label="按知识标签筛选">
+                    <option value="">全部标签</option>
+                    <option v-if="selectedTag && !tagOptions.some(tag => tag.name === selectedTag)" :value="selectedTag">{{ selectedTag }}</option>
+                    <option v-for="tag in tagOptions" :key="tag.name" :value="tag.name">{{ tag.name }} · {{ tag.count }}</option>
+                </select>
+                <button v-if="hasFilters" type="button" @click="resetFilters">清除筛选</button>
+                <button type="button" @click="openFullTextSearch">搜索正文 <span aria-hidden="true">↗</span></button>
+            </div>
+            <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory" :key="resetKey" :query="query" :tag="selectedTag">
                 <template v-if="activeGroup" #toolbar>
                     <div class="library-toolbar-content">
                         <div class="library-topics" role="group" aria-label="选择具体专题">
@@ -105,6 +136,15 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
     }
     & .library-sidebar__hint { font-size: 12px; color: var(--blog-muted); margin: 24px 12px 0; line-height: 1.8; }
     & .library-content { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-top: 20px; }
+    & .library-search {
+        display: flex; align-items: center; flex-shrink: 0; flex-wrap: wrap; gap: 8px; padding: 0 var(--blog-page-gutter) 14px;
+        & input, & select { min-width: 0; min-height: 42px; border: 1px solid var(--blog-border); border-radius: 8px; padding: 8px 12px; background: var(--blog-panel); color: var(--vp-c-text-1); font: inherit; font-size: 13px; }
+        & input { flex: 1 1 260px; }
+        & input::placeholder { color: var(--blog-muted); }
+        & select { width: 170px; }
+        & button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--blog-border); border-radius: 8px; color: var(--vp-c-text-2); font-size: 13px; cursor: pointer; }
+        & button:hover { color: var(--vp-c-brand-1); background: var(--blog-hover-bg); }
+    }
     & .library-toolbar-content { display: flex; flex-shrink: 0; align-items: center; gap: 16px; }
     & .library-topics {
         display: flex; gap: 6px; white-space: nowrap;
