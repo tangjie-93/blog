@@ -429,6 +429,12 @@ html::-webkit-scrollbar-track:vertical {
     from { transform: translateY(6px); }
     to { transform: translateY(0); }
 }
+/* 工具箱和脑图沿用统一的位移入场，在动画节点的外层裁切瞬时溢出。
+   clip 不创建滚动容器，避免撑出全局滚动条，同时保留内部和窄屏整页滚动。 */
+.Layout.blog-toolbox .VPPage > div,
+.Layout.blog-mindmap .vp-doc {
+    overflow: clip;
+}
 .VPFooter {
     border-top-color: var(--blog-border);
     & .message, & .copyright { color: var(--vp-c-text-2); font-size: 14px; }
