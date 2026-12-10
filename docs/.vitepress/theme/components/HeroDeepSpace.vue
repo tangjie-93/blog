@@ -75,12 +75,12 @@ async function build(): Promise<void> {
     const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: teal, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }))
     coreGlow.scale.set(5.2, 5.2, 1)
     const nucleus = new THREE.Mesh(
-        new THREE.SphereGeometry(.42, 20, 20),
+        new THREE.SphereGeometry(.48, 20, 20),
         new THREE.MeshBasicMaterial({ color: 0xe6fffb, transparent: true, opacity: .95 }),
     )
     const shell = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1.55, 1),
-        new THREE.MeshBasicMaterial({ color: SPACE_COLOR.teal, wireframe: true, transparent: true, opacity: .3 }),
+        new THREE.MeshBasicMaterial({ color: SPACE_COLOR.teal, wireframe: true, transparent: true, opacity: .4 }),
     )
     core.add(coreGlow, nucleus, shell)
     const rings = [2.05, 2.65, 3.3].map((radius, index) => {
@@ -142,10 +142,10 @@ async function build(): Promise<void> {
         const themeBlue = isDark ? SPACE_COLOR.blue : SPACE_INK.blue
         const themeViolet = isDark ? SPACE_COLOR.violet : SPACE_INK.violet
         dust.material.blending = blending
-        dust.material.opacity = isDark ? .8 : SPACE_LIGHT.starOpacity
+        dust.material.opacity = isDark ? .95 : SPACE_LIGHT.starOpacity
         dust.material.color.set(starTint)
         nearStars.material.blending = blending
-        nearStars.material.opacity = isDark ? .55 : SPACE_LIGHT.starOpacity * .7
+        nearStars.material.opacity = isDark ? .7 : SPACE_LIGHT.starOpacity * .7
         nearStars.material.color.set(starTint)
         horizon.material.blending = blending
         horizon.material.color.set(themeTeal)
@@ -159,11 +159,11 @@ async function build(): Promise<void> {
         nucleus.material.color.set(isDark ? 0xe6fffb : SPACE_INK.core)
         nucleus.material.opacity = isDark ? .95 : .85
         shell.material.color.set(themeTeal)
-        shell.material.opacity = isDark ? .3 : SPACE_LIGHT.lineOpacity
+        shell.material.opacity = isDark ? .4 : SPACE_LIGHT.lineOpacity
         rings.forEach((ring, index) => {
             ring.material.blending = blending
             ring.material.color.set(index === 1 ? themeBlue : themeTeal)
-            ring.material.opacity = isDark ? .32 - index * .07 : SPACE_LIGHT.lineOpacity - index * .06
+            ring.material.opacity = isDark ? .42 - index * .08 : SPACE_LIGHT.lineOpacity - index * .06
         })
         satellites.forEach(({ sprite }, index) => {
             sprite.material.blending = blending
