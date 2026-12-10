@@ -22,7 +22,7 @@ export default defineConfig({
     }
   },
   vite: {
-    optimizeDeps: { exclude: ['waline-script-asset?url', 'waline-style-asset?inline'] },
+    optimizeDeps: { include: ['three'], exclude: ['waline-script-asset?url', 'waline-style-asset?inline'] },
     envDir: fileURLToPath(new URL('../../', import.meta.url)),
     resolve: {
       // iframe 使用自包含 UMD 文件，避免浏览器解析外部模块依赖。
@@ -48,6 +48,7 @@ export default defineConfig({
       { text: 'AI 工具箱', link: '/skills/' },
       { text: '脑图', link: '/mindmap/' },
       { text: '标签', link: '/tags/' },
+      { text: '时间线', link: '/timeline/' },
       { text: '留言板', link: '/comments/' }
     ],
     sidebar,

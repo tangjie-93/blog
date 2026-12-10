@@ -21,7 +21,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import type { ArticleGraph } from '../../../../src/types/articleGraph'
-import { createDeepSpaceField, createNeuralScene, projectNeuron, projectSpaceStar, spaceNoise } from '../neuralGraph'
+import { createDeepSpaceField, createNeuralScene, projectNeuron, projectSpaceStar, spaceNoise, SPACE_MOTION } from '../neuralGraph'
 import type { NeuralNode, Vector3 } from '../neuralGraph'
 
 const props = defineProps<{ graph: ArticleGraph; zoom: number; hovered: string; motionPaused: boolean; showLabels: boolean }>()
@@ -165,7 +165,7 @@ function draw(timestamp: number): void {
     const animated = !props.motionPaused && !reducedMotion
     if (animated) {
         time += delta / 1000
-        if (autoRotate.value && !drag && !props.hovered) yaw += delta * .000018
+        if (autoRotate.value && !drag && !props.hovered) yaw += delta * SPACE_MOTION.autoRotate
     }
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     ctx.clearRect(0, 0, width, height)

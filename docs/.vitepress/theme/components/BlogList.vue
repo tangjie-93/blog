@@ -24,7 +24,7 @@
         </div>
         <div ref="gridViewport" class="blog-list__viewport">
             <div :key="`${props.tag || ''}-${props.type || ''}-${page}`" class="blog-list__grid" :style="gridStyle">
-                <a v-for="(post, index) in visiblePosts" :key="post.url" class="blog-list__card" :href="withBase(post.url)" :aria-label="displayTitle(post.title)">
+                <a v-for="(post, index) in visiblePosts" :key="post.url" class="blog-list__card" :href="withBase(post.url)" :aria-label="displayTitle(post.title)" :data-linked="highlight === post.url || undefined">
                     <div class="blog-list__eyebrow">
                         <span>{{ post.type || '技术笔记' }}</span>
                         <span class="blog-list__index" aria-hidden="true">{{ String((page - 1) * pageSize + index + 1).padStart(2, '0') }}</span>
@@ -70,7 +70,8 @@ import { searchArticles } from '../articleDiscovery'
 import { articleGroups, postCategory } from '../../articleTaxonomy.mjs'
 import { useFitPageSize } from '../useFitPageSize'
 
-const props = defineProps<BlogListProps>()
+const props = defineProps<BlogListProps & { year?: 'all' | number | 'unknown', highlight?: string }>()
+const emit = defineEmits<{ 'update:year': [value: 'all' | number | 'unknown'] }>()
 const viewMode = ref<ViewMode>('cards')
 const viewStorageKey = 'blog-article-view'
 function setViewMode(mode: ViewMode): void {
@@ -88,7 +89,7 @@ const page = ref(1)
 const listElement = ref<HTMLElement | null>(null)
 const gridViewport = ref<HTMLElement | null>(null)
 const pagination = ref<HTMLElement | null>(null)
-const selectedYear = ref<PostYearFilter>('all')
+const selectedYear = ref<PostYearFilter>(props.year ?? 'all')
 const dateOrder = ref<PostDateOrder>('newest')
 const scopedPosts = computed(() => searchArticles(filterPosts(posts, props), props.query).filter(post => {
     const category = postCategory(post.url)
@@ -159,6 +160,13 @@ async function changePage(nextPage: number): Promise<void> {
 
 watch(yearCounts, options => {
     if (!options.some(option => option.value === selectedYear.value)) selectedYear.value = 'all'
+})
+// 与检索台的年份条双向同步：外部改动写入列表，列表内的下拉再回传给外部。
+watch(() => props.year, value => {
+    if (value !== undefined && value !== selectedYear.value) selectedYear.value = value
+})
+watch(selectedYear, value => {
+    if (value !== props.year) emit('update:year', value)
 })
 watch([() => props.query, () => props.tag, () => props.type, () => props.group, () => props.category, selectedYear, dateOrder], () => { page.value = 1 })
 watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
@@ -242,6 +250,12 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
             & .blog-list__title-text { color: var(--vp-c-brand-1); }
         }
         &:focus-visible { outline: 2px solid var(--blog-focus-ring); outline-offset: 3px; }
+        /* 星图悬停时指向同一篇文章，列表里给出同源的青色描边。 */
+        &[data-linked] {
+            border-color: var(--vp-c-brand-1);
+            box-shadow: inset 0 0 0 1px var(--vp-c-brand-1), 0 0 22px rgba(88, 229, 203, .16);
+            & .blog-list__title-text { color: var(--vp-c-brand-1); }
+        }
     }
     & .blog-list__eyebrow {
         display: flex;

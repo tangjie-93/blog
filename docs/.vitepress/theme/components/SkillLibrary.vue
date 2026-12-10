@@ -19,6 +19,7 @@
             </div>
             <p class="skill-library__count" role="status">匹配 {{ results.length }} 项<span v-if="results.length"> · 展示 {{ visible.length }} 项</span></p>
         </div>
+        <CapabilityMatrix :query="query" :source="source" :category="category" :active="kind === 'skill'" :total="kinds[0].count" @select="selectCategory" />
         <div id="toolbox-results" ref="resultsViewport" class="skill-library__viewport blog-scrollbar">
             <div v-show="results.length" class="skill-library__grid" :style="fittedGridStyle">
                 <template v-for="row in visible" :key="`${row.kind}:${row.entry.id}`">
@@ -55,6 +56,7 @@ import { useToolboxHistory } from '../useToolboxHistory'
 import { useFitPageSize } from '../useFitPageSize'
 import SkillCard from './SkillCard.vue'
 import ToolCard from './ToolCard.vue'
+import CapabilityMatrix from './CapabilityMatrix.vue'
 
 const props = defineProps<{ entryHash: string; initialKind: CapabilityKind | 'all'; initialCategory: string }>()
 const kinds = [
@@ -120,6 +122,16 @@ function selectKind(id: CapabilityKind | 'all'): void {
     kind.value = id
     category.value = ''
     source.value = ''
+}
+
+/** 能力矩阵点选领域：自动切到技能视图，再点一次取消。 */
+function selectCategory(id: string): void {
+    if (kind.value === 'skill' && category.value === id) {
+        category.value = ''
+        return
+    }
+    kind.value = 'skill'
+    category.value = id
 }
 
 /** 清空关键词及目录筛选。 */

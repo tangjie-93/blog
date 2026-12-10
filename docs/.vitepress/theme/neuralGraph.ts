@@ -1,4 +1,8 @@
 import type { ArticleGraph, ArticleGraphNode } from '../../../src/types/articleGraph.ts'
+import { SPACE_HUE } from './three/tokens.ts'
+
+/** 与 WebGL 场景共用的运动基准，脑图直接复用同一份参数。 */
+export { SPACE_MOTION } from './three/tokens.ts'
 
 export interface Vector3 { x: number; y: number; z: number }
 export interface NeuralNode extends ArticleGraphNode { position: Vector3; hue: number }
@@ -31,7 +35,7 @@ export function createDeepSpaceField(): SpaceStar[] {
             x: noise('x'), y: noise('y'), layer,
             radius: [.35, .65, 1.05][layer] + noise('radius') * .4,
             alpha: [.16, .32, .58][layer] + noise('light') * .18,
-            hue: noise('color') > .9 ? 38 : 208 + noise('blue') * 22,
+            hue: noise('color') > .9 ? 38 : SPACE_HUE.star + noise('blue') * 22,
             phase: noise('phase') * Math.PI * 2,
         }
     })
@@ -92,7 +96,7 @@ export function createNeuralScene(graph: ArticleGraph): NeuralScene {
                 z: parent.z + Math.sin(angle) * radius * spread,
             }
         }
-        return { ...node, position, hue: node.kind === 'root' ? 188 : node.kind === 'category' ? 172 + neuralNoise(node.id) * 14 : 192 + neuralNoise(node.category || node.id) * 20 }
+        return { ...node, position, hue: node.kind === 'root' ? SPACE_HUE.root : node.kind === 'category' ? SPACE_HUE.category + neuralNoise(node.id) * SPACE_HUE.categoryRange : SPACE_HUE.leaf + neuralNoise(node.category || node.id) * SPACE_HUE.leafRange }
     })
     const byId = new Map(nodes.map(node => [node.id, node]))
     const fibers = graph.edges.map(edge => {

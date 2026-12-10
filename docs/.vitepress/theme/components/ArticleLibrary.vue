@@ -3,8 +3,10 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { data as posts } from '../../posts.data'
+import ArticleNebula from './ArticleNebula.vue'
 import BlogList from './BlogList.vue'
 import { parseArticleFilters, serializeArticleFilters } from '../articleDiscovery'
+import type { PostYearFilter } from '../blog'
 import { createTagCatalog } from '../tags'
 
 /** 同一套线性图标，颜色继承分类按钮，文字仍提供完整语义。 */
@@ -27,6 +29,10 @@ const selectedGroup = ref('')
 const selectedCategory = ref('')
 const query = ref('')
 const selectedTag = ref('')
+/** 检索台与列表共用同一年份筛选；星图里点年份条会同步到这里。 */
+const selectedYear = ref<PostYearFilter>('all')
+/** 星图悬停的文章，用于在列表里高亮同一张卡片。 */
+const highlightedUrl = ref('')
 const tagOptions = createTagCatalog(posts).entries
 const hasFilters = computed(() => Boolean(query.value || selectedTag.value || selectedGroup.value || selectedCategory.value))
 const activeGroup = computed(() => articleGroups.find(group => group.id === selectedGroup.value))
@@ -57,7 +63,18 @@ function resetFilters(): void {
     select('')
     query.value = ''
     selectedTag.value = ''
+    selectedYear.value = 'all'
+    highlightedUrl.value = ''
     resetKey.value++
+}
+/** 点星团只切换专题，保留当前的搜索与标签条件。 */
+function selectGroup(group: string): void {
+    select(group, '')
+}
+/** 年份条与工具栏下拉共用一份状态，任何一侧变更都会同步另一侧。 */
+function selectYear(value: PostYearFilter): void {
+    selectedYear.value = value
+    highlightedUrl.value = ''
 }
 const resetKey = ref(0)
 /** 复用 VitePress 现有的全文搜索入口，不重复下载一份正文索引。 */
@@ -90,7 +107,18 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
                 <button v-if="hasFilters" type="button" @click="resetFilters">清除筛选</button>
                 <button type="button" @click="openFullTextSearch">搜索正文 <span aria-hidden="true">↗</span></button>
             </div>
-            <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory" :key="resetKey" :query="query" :tag="selectedTag">
+            <ArticleNebula
+                :posts="posts"
+                :group="selectedGroup"
+                :category="selectedCategory"
+                :query="query"
+                :tag="selectedTag"
+                :year="selectedYear"
+                @select="selectGroup"
+                @year="selectYear"
+                @preview="highlightedUrl = $event"
+            />
+            <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory" :key="resetKey" :query="query" :tag="selectedTag" :year="selectedYear" :highlight="highlightedUrl" @update:year="selectYear">
                 <template v-if="activeGroup" #toolbar>
                     <div class="library-toolbar-content">
                         <div class="library-topics" role="group" aria-label="选择具体专题">

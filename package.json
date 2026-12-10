@@ -30,9 +30,11 @@
   "dependencies": {
     "@waline/client": "3.16.1",
     "element-plus": "^2.14.8",
+    "three": "^0.187.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "typescript": "5.9.3",
     "vitepress": "1.6.4",
     "wrangler": "4.149.0"

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可视化改版规划 · 前端技术积累</title>
+<style>
+:root {
+  --bg: #05090f;
+  --panel: #0a121b;
+  --panel-2: #0d1822;
+  --line: #1b2c3a;
+  --line-2: #24394b;
+  --text: #e8f4ff;
+  --muted: #8ba4b8;
+  --dim: #5d7488;
+  --teal: #58e5cb;
+  --blue: #6ea8ff;
+  --violet: #9d8cff;
+  --amber: #ffcf6e;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  padding: 48px 40px 80px;
+  color: var(--text);
+  font: 14px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% -10%, rgba(88, 229, 203, .12), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 90% 10%, rgba(157, 140, 255, .1), transparent 70%),
+    var(--bg);
+}
+.wrap { max-width: 1180px; margin: 0 auto; }
+.kicker { margin: 0 0 10px; color: var(--teal); font: 11px/1.6 var(--mono); letter-spacing: 3px; }
+h1 { margin: 0; font-size: 34px; line-height: 1.25; font-weight: 650; letter-spacing: -.5px; }
+h1 em { font-style: normal; color: var(--teal); }
+.lead { max-width: 760px; margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tag { padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); font: 11px/1.7 var(--mono); }
+.tag.on { border-color: rgba(88, 229, 203, .45); color: var(--teal); }
+
+h2 { display: flex; align-items: center; gap: 12px; margin: 56px 0 6px; font-size: 21px; font-weight: 600; }
+h2 span { color: var(--dim); font: 11px/1 var(--mono); letter-spacing: 2px; }
+h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+.sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--dim); font: 11px/1.5 var(--mono); letter-spacing: 1px; font-weight: 400; }
+td.pg { color: var(--text); white-space: nowrap; font-family: var(--mono); font-size: 12px; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 4px; font: 10px/1.8 var(--mono); }
+.p0 { background: rgba(255, 207, 110, .14); color: var(--amber); }
+.p1 { background: rgba(110, 168, 255, .14); color: var(--blue); }
+.p2 { background: rgba(157, 140, 255, .14); color: var(--violet); }
+.bad { color: #ff9a9a; }
+
+/* 方案卡 */
+.plan {
+  display: grid;
+  grid-template-columns: 460px minmax(0, 1fr);
+  gap: 22px;
+  margin: 18px 0 34px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(150deg, rgba(13, 24, 34, .9), rgba(7, 12, 18, .9));
+}
+.mock {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 46%, rgba(24, 62, 82, .5), transparent 68%), linear-gradient(155deg, #061019, #03080f 62%, #050d16);
+}
+.mock__bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid rgba(120, 170, 200, .1); }
+.mock__dot { width: 6px; height: 6px; border-radius: 50%; background: #24404f; }
+.mock__url { margin-left: 6px; color: var(--dim); font: 9px/1 var(--mono); letter-spacing: .5px; }
+.mock__body { position: relative; height: 236px; }
+
+.info h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.info .where { color: var(--dim); font: 11px/1.6 var(--mono); letter-spacing: 1px; }
+.info p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.info dl { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 6px 12px; margin: 14px 0 0; font-size: 13px; }
+.info dt { color: var(--dim); font: 11px/1.8 var(--mono); }
+.info dd { margin: 0; color: #c8dbe9; }
+.info .why { margin-top: 12px; padding: 10px 12px; border-left: 2px solid rgba(88, 229, 203, .5); background: rgba(88, 229, 203, .05); color: #a9c4d4; font-size: 12.5px; }
+
+/* 通用图形元素 */
+.stars { position: absolute; inset: 0; background-image:
+  radial-gradient(1px 1px at 12% 22%, #cfe9ff, transparent),
+  radial-gradient(1px 1px at 28% 68%, #9fd8ff, transparent),
+  radial-gradient(1px 1px at 44% 18%, #e7f7ff, transparent),
+  radial-gradient(1px 1px at 62% 52%, #bfe4ff, transparent),
+  radial-gradient(1px 1px at 78% 30%, #d9f4ff, transparent),
+  radial-gradient(1px 1px at 88% 72%, #a9c9ff, transparent),
+  radial-gradient(1px 1px at 18% 84%, #cfe9ff, transparent),
+  radial-gradient(1px 1px at 68% 86%, #b7d8ff, transparent);
+  opacity: .7;
+}
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(88, 229, 203, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(88, 229, 203, .07) 1px, transparent 1px); background-size: 34px 34px; mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 78%); }
+.hudline { position: absolute; left: 10px; bottom: 8px; color: var(--dim); font: 8.5px/1.5 var(--mono); letter-spacing: .8px; }
+
+/* 1. 首页 */
+.hero-mock { position: absolute; inset: 12px 12px auto; height: 74px; border: 1px solid var(--line-2); border-radius: 8px; background: linear-gradient(120deg, rgba(10, 22, 32, .95), rgba(16, 46, 44, .8)); overflow: hidden; }
+.hero-mock h4 { position: absolute; left: 14px; top: 12px; margin: 0; font-size: 15px; }
+.hero-mock .btnrow { position: absolute; right: 12px; top: 22px; display: flex; gap: 6px; }
+.hero-mock .btn { padding: 5px 12px; border-radius: 5px; font-size: 10px; background: rgba(88, 229, 203, .16); border: 1px solid rgba(88, 229, 203, .4); color: var(--teal); }
+.hero-mock .btn.ghost { background: transparent; border-color: var(--line-2); color: var(--muted); }
+.core { position: absolute; right: 150px; top: 20px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, #eafffb 0 16%, rgba(88, 229, 203, .85) 30%, rgba(88, 229, 203, .08) 62%, transparent 72%);
+  box-shadow: 0 0 26px rgba(88, 229, 203, .5); }
+.core::before, .core::after { content: ''; position: absolute; inset: -14px; border: 1px solid rgba(110, 168, 255, .45); border-radius: 50%; transform: rotate(-18deg) scaleY(.38); }
+.core::after { inset: -22px; border-color: rgba(88, 229, 203, .3); transform: rotate(24deg) scaleY(.3); }
+.tiles { position: absolute; left: 12px; right: 12px; top: 94px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.tile { padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: rgba(10, 18, 26, .9); }
+.tile b { display: block; color: var(--text); font-size: 9.5px; font-weight: 600; }
+.tile span { color: var(--dim); font-size: 8px; }
+.spark { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 5px; }
+.spark i { flex: 1; background: linear-gradient(180deg, var(--teal), rgba(88, 229, 203, .15)); border-radius: 1px; opacity: .8; }
+.pulse { position: absolute; left: 12px; right: 12px; top: 196px; height: 30px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.pulse svg { display: block; width: 100%; height: 100%; }
+
+/* 2. 文章库 */
+.nebula { position: absolute; inset: 10px; border-radius: 8px; }
+.cluster { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(88, 229, 203, .16), transparent 68%); }
+.nodeDot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px rgba(88, 229, 203, .8); }
+.nodeDot.b { background: var(--blue); box-shadow: 0 0 8px rgba(110, 168, 255, .8); }
+.nodeDot.v { background: var(--violet); box-shadow: 0 0 8px rgba(157, 140, 255, .8); }
+.bars { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; align-items: flex-end; gap: 2px; height: 34px; }
+.bars i { flex: 1; background: linear-gradient(180deg, rgba(110, 168, 255, .9), rgba(110, 168, 255, .12)); border-radius: 1px; }
+.bars i.sel { background: linear-gradient(180deg, var(--teal), rgba(88, 229, 203, .16)); }
+.card-ghost { position: absolute; right: 10px; top: 12px; width: 120px; padding: 7px; border: 1px solid var(--line-2); border-radius: 6px; background: rgba(8, 15, 22, .92); }
+.card-ghost b { display: block; font-size: 8.5px; line-height: 1.5; color: #cfe6f5; }
+.card-ghost span { color: var(--dim); font-size: 7.5px; }
+
+/* 3. 工具箱 */
+.radial { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; transform: translate(-50%, -50%); }
+.radial .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(110, 168, 255, .16); }
+.radial .ring.r2 { inset: 18px; border-color: rgba(88, 229, 203, .2); }
+.radial .ring.r3 { inset: 38px; border-color: rgba(157, 140, 255, .22); }
+.radial .seg { position: absolute; left: 50%; top: 50%; width: 3px; height: 95px; margin-left: -1.5px; transform-origin: 50% 0; background: linear-gradient(180deg, transparent, var(--teal)); opacity: .55; }
+.radial .hub { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, #eafffb, rgba(88, 229, 203, .5) 45%, transparent 72%); box-shadow: 0 0 24px rgba(88, 229, 203, .6); }
+.legend { position: absolute; left: 10px; bottom: 8px; display: grid; gap: 3px; color: var(--dim); font: 8px/1.4 var(--mono); }
+.legend i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 4px; }
+
+/* 4. 标签 */
+.label-chip { position: absolute; padding: 2px 6px; border: 1px solid rgba(120, 180, 210, .22); border-radius: 4px; background: rgba(5, 11, 17, .85); color: #cfe6f5; font-size: 8px; }
+
+/* 5. 时间线 */
+.trail { position: absolute; left: 12px; right: 12px; top: 40px; height: 130px; }
+.trail svg { width: 100%; height: 100%; }
+
+/* 6. 文章详情 */
+.doc { position: absolute; left: 10px; top: 12px; right: 118px; bottom: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(8, 14, 21, .92); }
+.doc .h { height: 7px; width: 62%; margin-bottom: 8px; border-radius: 2px; background: rgba(232, 244, 255, .82); }
+.doc .l { height: 4px; margin-bottom: 5px; border-radius: 2px; background: rgba(139, 164, 184, .3); }
+.doc .l.s { width: 78%; }
+.doc .l.m { width: 90%; }
+.doc .quote { margin: 7px 0; padding: 5px 7px; border-left: 2px solid var(--teal); background: rgba(88, 229, 203, .07); color: var(--muted); font-size: 8px; }
+.toc { position: absolute; right: 10px; top: 12px; width: 96px; }
+.toc .ring { width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 50%; border: 2px solid rgba(88, 229, 203, .18); border-top-color: var(--teal); transform: rotate(-40deg); }
+.toc p { margin: 0 0 4px; color: var(--dim); font-size: 7.5px; }
+.toc .act { color: var(--teal); }
+
+/* 7. 留言板 */
+.wave { position: absolute; left: 12px; right: 12px; top: 14px; height: 44px; }
+.msg { position: absolute; left: 12px; right: 12px; display: flex; gap: 8px; padding: 7px; border: 1px solid var(--line); border-radius: 7px; background: rgba(9, 16, 23, .92); }
+.msg .av { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, rgba(88, 229, 203, .8), rgba(88, 229, 203, .1)); box-shadow: 0 0 10px rgba(88, 229, 203, .5); }
+.msg .tx { flex: 1; }
+.msg .tx b { display: block; height: 4px; width: 40px; border-radius: 2px; background: rgba(232, 244, 255, .55); }
+.msg .tx i { display: block; height: 3px; width: 80%; margin-top: 5px; border-radius: 2px; background: rgba(139, 164, 184, .3); }
+
+/* 8. 关于 */
+.idcard { position: absolute; left: 50%; top: 50%; width: 250px; transform: translate(-50%, -50%); padding: 14px; border: 1px solid rgba(88, 229, 203, .3); border-radius: 10px; background: linear-gradient(150deg, rgba(12, 30, 38, .95), rgba(6, 12, 19, .95)); box-shadow: 0 0 40px rgba(88, 229, 203, .1); }
+.idcard .top { display: flex; align-items: center; gap: 10px; }
+.idcard .ava { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #d8fff8, rgba(88, 229, 203, .45) 55%, transparent 76%); box-shadow: 0 0 18px rgba(88, 229, 203, .5); }
+.idcard strong { display: block; font-size: 12px; }
+.idcard small { color: var(--dim); font: 8px/1.5 var(--mono); }
+.idcard .skills { display: flex; gap: 4px; margin-top: 10px; }
+.idcard .skills i { flex: 1; height: 3px; border-radius: 2px; background: rgba(110, 168, 255, .3); }
+.idcard .skills i:nth-child(1) { background: rgba(88, 229, 203, .8); }
+.idcard .skills i:nth-child(2) { background: rgba(88, 229, 203, .6); }
+.idcard .skills i:nth-child(3) { background: rgba(110, 168, 255, .6); }
+.idcard .status { display: flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--muted); font-size: 8px; }
+.idcard .status em { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+
+/* 规范与清单 */
+.specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.spec { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.spec h4 { margin: 0 0 8px; font-size: 13px; }
+.spec ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12.5px; }
+.spec li { margin: 3px 0; }
+.swatches { display: flex; gap: 8px; margin-top: 8px; }
+.sw { width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .12); }
+
+.check { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 16px; font-size: 13px; }
+.check div { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.check .k { color: var(--dim); font: 11px/1.7 var(--mono); }
+.check ul { margin: 0; padding-left: 16px; color: #c8dbe9; }
+.check li { margin: 2px 0; }
+.note { margin-top: 14px; padding: 12px 14px; border: 1px solid rgba(255, 207, 110, .25); border-radius: 8px; background: rgba(255, 207, 110, .06); color: #ffdda8; font-size: 12.5px; }
+
+@media (max-width: 980px) {
+  body { padding: 32px 18px 60px; }
+  .plan { grid-template-columns: minmax(0, 1fr); }
+  .specs { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">VISUAL REDESIGN · 2026</p>
+  <h1>让每个页面<em>只讲一件事</em>，用不同的可视化语言</h1>
+  <p class="lead">现状是：脑图页撑起了全部视觉记忆点，其余页面基本是"深色皮肤 + 文字"。这份规划给每个页面一种<strong>专属的视觉隐喻</strong>——首页是驾驶舱、文章库是星云、工具箱是能力矩阵、标签是星系、时间线是星轨、文章页是阅读舱、留言板是信号塔、关于页是身份卡。同一个深空美学，不同的叙事结构。</p>
+  <div class="meta">
+    <span class="tag on">8 个页面</span>
+    <span class="tag">零新框架依赖</span>
+    <span class="tag">three.js 仍只在 3 页按需加载</span>
+    <span class="tag">每页可视化均为装饰层，数据仍在 DOM</span>
+  </div>
+
+  <h2><span>01</span>现状诊断</h2>
+  <p class="sub">用浏览器实测的结论，不是主观感觉。</p>
+  <table>
+    <tr><th>页面</th><th>当前可视化</th><th>问题</th><th>优先级</th></tr>
+    <tr><td class="pg">/</td><td>1 个 3D 首屏</td><td>首屏以下仍是卡片 + 文字列表，进页 3 秒后就没有记忆点</td><td><span class="pill p0">P0</span></td></tr>
+    <tr><td class="pg">/articles/</td><td><span class="bad">0 个</span>，51 张纯文字卡</td><td>这是最大流量入口，却完全没有"知识结构"的呈现，385 篇像一堆平铺文件</td><td><span class="pill p0">P0</span></td></tr>
+    <tr><td class="pg">/skills/</td><td><span class="bad">0 个</span>，12 张卡 + 分页</td><td>165 项资产看不出分类占比和能力边界，翻页成本高</td><td><span class="pill p1">P1</span></td></tr>
+    <tr><td class="pg">/tags/</td><td>3D 星系 + 索引</td><td>已有星系，但标签之间的<strong>共现关系</strong>没有表达，点开才知道关联</td><td><span class="pill p1">P1</span></td></tr>
+    <tr><td class="pg">/timeline/</td><td>3D 星轨 + 归档</td><td>星轨好看但偏装饰，没有"随时间推进"的叙事感</td><td><span class="pill p2">P2</span></td></tr>
+    <tr><td class="pg">/articles/**</td><td>文末关系球（仅部分页）</td><td>正文长段落纯文字；TOC 是静态列表；AI 可视化组件只覆盖十几篇</td><td><span class="pill p1">P1</span></td></tr>
+    <tr><td class="pg">/comments/</td><td><span class="bad">0 个</span>，Waline 默认表单</td><td>与全站气质脱节，像嵌了第三方控件</td><td><span class="pill p2">P2</span></td></tr>
+    <tr><td class="pg">/about/</td><td><span class="bad">0 个</span>，三行文字</td><td>没有"人"的呈现，不利于建立信任</td><td><span class="pill p2">P2</span></td></tr>
+  </table>
+
+  <h2><span>02</span>每页一种可视化语言</h2>
+  <p class="sub">同一套色板与运动曲线，不同的信息结构。下面是逐页方案与效果图（CSS 绘制的示意，非最终实现）。</p>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/ · 驾驶舱</span></div>
+      <div class="mock__body">
+        <div class="stars"></div><div class="grid"></div>
+        <div class="hero-mock">
+          <h4>保持好奇，探索技术边界。</h4>
+          <div class="core"></div>
+          <div class="btnrow"><span class="btn">探索文章</span><span class="btn ghost">AI 工具箱</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><b>语言与标准</b><span>42 篇</span><div class="spark"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:75%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:70%"></i></div></div>
+          <div class="tile"><b>框架与工程</b><span>68 篇</span><div class="spark"><i style="height:45%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:95%"></i><i style="height:70%"></i><i style="height:85%"></i></div></div>
+          <div class="tile"><b>AI 与智能应用</b><span>51 篇</span><div class="spark"><i style="height:20%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:85%"></i><i style="height:75%"></i><i style="height:100%"></i><i style="height:92%"></i></div></div>
+          <div class="tile"><b>图形与交互</b><span>17 篇</span><div class="spark"><i style="height:25%"></i><i style="height:35%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:80%"></i></div></div>
+        </div>
+        <div class="pulse">
+          <svg viewBox="0 0 400 30" preserveAspectRatio="none">
+            <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#58e5cb" stop-opacity=".1"/><stop offset=".5" stop-color="#58e5cb" stop-opacity=".7"/><stop offset="1" stop-color="#6ea8ff" stop-opacity=".1"/></linearGradient></defs>
+            <path d="M0 22 L40 22 L48 9 L56 26 L64 18 L120 18 L128 6 L136 25 L144 16 L210 16 L218 8 L226 24 L234 15 L300 15 L308 5 L316 26 L324 17 L400 17" fill="none" stroke="url(#pg)" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <p class="hudline">LIVE TELEMETRY · 34 篇 / 90 天</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">首页 / · COCKPIT</span>
+      <h3>AI 驾驶舱</h3>
+      <p>把首页从"封面"变成"仪表盘"：不是更多装饰，而是让读者一眼看到<strong>这个站有多厚、最近在写什么</strong>。</p>
+      <dl>
+        <dt>可视化</dt><dd>3D 知识核心（保留）+ 专题卡内嵌迷你趋势条 + 底部一条"写作脉冲"折线（按周聚合更新量）</dd>
+        <dt>交互</dt><dd>悬停专题卡 → 核心对应轨道节点放大并连出一条弧线；滚动首屏 → 脉冲条从左到右点亮</dd>
+        <dt>技术</dt><dd>趋势条用 SVG（可 SSR、零依赖），脉冲条用一条 path 的 stroke-dashoffset 动画触发</dd>
+        <dt>验收</dt><dd>首屏 LCP &lt; 2.5s；&lt;900px 不初始化 three；减少动效时全部静态</dd>
+      </dl>
+      <p class="why">为什么值得：首页决定跳出率。现在的首屏只有一句标题和三颗按钮，缺少"内容量"的可信证明。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/articles/ · 星云检索台</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div class="cluster" style="left:52px;top:38px;width:96px;height:96px"></div>
+        <div class="cluster" style="left:148px;top:52px;width:78px;height:78px;background:radial-gradient(circle,rgba(110,168,255,.18),transparent 68%)"></div>
+        <div class="cluster" style="left:210px;top:96px;width:86px;height:86px;background:radial-gradient(circle,rgba(157,140,255,.16),transparent 68%)"></div>
+        <div class="nodeDot" style="left:88px;top:70px"></div><div class="nodeDot" style="left:106px;top:96px"></div>
+        <div class="nodeDot" style="left:74px;top:104px"></div><div class="nodeDot b" style="left:176px;top:80px"></div>
+        <div class="nodeDot b" style="left:196px;top:104px"></div><div class="nodeDot v" style="left:238px;top:126px"></div>
+        <div class="nodeDot v" style="left:262px;top:146px"></div><div class="nodeDot" style="left:300px;top:64px"></div>
+        <div class="card-ghost" style="right:12px;top:16px"><b>从一次参数更新开始</b><span>AI · 2026-11 · 关联 7</span></div>
+        <div class="card-ghost" style="right:12px;top:64px"><b>RAG 的知识库分块</b><span>AI · 2026-10 · 关联 12</span></div>
+        <div class="bars">
+          <i style="height:20%"></i><i style="height:14%"></i><i style="height:26%"></i><i style="height:34%"></i><i style="height:22%"></i><i style="height:40%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:62%"></i><i class="sel" style="height:88%"></i><i style="height:50%"></i><i style="height:70%"></i><i style="height:46%"></i><i style="height:36%"></i><i style="height:58%"></i>
+        </div>
+        <p class="hudline">385 篇 · 6 簇 · 2016—2026</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">文章库 / · NEBULA INDEX</span>
+      <h3>星云检索台</h3>
+      <p>385 篇文章不该是一列卡片。把它们按<strong>专题聚簇</strong>铺在一张星图上，读的是结构，不是文件列表。</p>
+      <dl>
+        <dt>可视化</dt><dd>左侧 2D 力导向星图：6 个专题光团，每篇文章是一颗星，点大小 = 关联文章数；底部时间直方图兼作时间筛选</dd>
+        <dt>交互</dt><dd>悬停星点 → 右侧卡片高亮并滚动到位；点击光团 → 只留该专题；拖动直方图 → 按年段过滤</dd>
+        <dt>技术</dt><dd>Canvas2D 复用现有投影与星场工具（不引入 three），DOM 卡片列表仍是真实内容与键盘入口</dd>
+        <dt>验收</dt><dd>385 点稳定 60fps；筛选后计数与列表一致；纯键盘可完成筛选与跳转</dd>
+      </dl>
+      <p class="why">为什么值得：这是 SEO 与转化入口。结构可视化会让人"想继续点"，而卡片墙只会让人滚到底。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/skills/ · 能力矩阵</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div class="radial">
+          <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="seg" style="transform:rotate(0deg) translateY(0)"></div>
+          <div class="seg" style="transform:rotate(36deg)"></div>
+          <div class="seg" style="transform:rotate(72deg)"></div>
+          <div class="seg" style="transform:rotate(108deg)"></div>
+          <div class="seg" style="transform:rotate(144deg)"></div>
+          <div class="seg" style="transform:rotate(180deg)"></div>
+          <div class="seg" style="transform:rotate(216deg);background:linear-gradient(180deg,transparent,#6ea8ff)"></div>
+          <div class="seg" style="transform:rotate(252deg);background:linear-gradient(180deg,transparent,#6ea8ff)"></div>
+          <div class="seg" style="transform:rotate(288deg);background:linear-gradient(180deg,transparent,#9d8cff)"></div>
+          <div class="seg" style="transform:rotate(324deg);background:linear-gradient(180deg,transparent,#9d8cff)"></div>
+          <div class="hub"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#58e5cb"></i>Skills 146</span>
+          <span><i style="background:#6ea8ff"></i>Plugins 13 · MCP 6</span>
+          <span><i style="background:#9d8cff"></i>Agent / Rules</span>
+        </div>
+        <p class="hudline">165 ASSETS · 5 CHANNELS</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">AI 工具箱 / · CAPABILITY MATRIX</span>
+      <h3>能力矩阵</h3>
+      <p>165 个技能、插件、MCP 不该靠翻 28 页去理解。用一个<strong>环形能力图</strong>把"我覆盖了哪些能力"一次讲清。</p>
+      <dl>
+        <dt>可视化</dt><dd>同心环 = 来源（系统 / 个人 / 插件 / MCP / 规则），每段弧长 = 条目数，颜色区分通道；卡片区保留，增加"能力标签"</dd>
+        <dt>交互</dt><dd>点击弧段 → 直接切筛选；悬停环段 → 卡片列表预筛并显示数量；搜索时环图高亮匹配扇区</dd>
+        <dt>技术</dt><dd>纯 SVG + 极坐标计算（SSR 可直出，无 canvas、无额外 JS 包）</dd>
+        <dt>验收</dt><dd>弧长与 165 项计数一致；键盘 Tab 可切通道；对比度 ≥ 4.5</dd>
+      </dl>
+      <p class="why">为什么值得：这是你相对其他博客最有差异化的资产，现在却埋在一堆卡片里。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/tags/ · 共现星系</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div style="position:absolute;left:50%;top:46%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid rgba(88,229,203,.18)"></div>
+        <div style="position:absolute;left:50%;top:46%;width:150px;height:56px;margin:-28px 0 0 -75px;border-radius:50%;border:1px solid rgba(110,168,255,.22);transform:rotate(-14deg)"></div>
+        <span class="label-chip" style="left:118px;top:52px;border-color:rgba(88,229,203,.6);color:#58e5cb">WebGL 47</span>
+        <span class="label-chip" style="left:222px;top:96px">Three.js 17</span>
+        <span class="label-chip" style="left:70px;top:132px">Canvas 1</span>
+        <span class="label-chip" style="left:196px;top:158px">Vue 27</span>
+        <span class="label-chip" style="left:286px;top:56px">AI 19</span>
+        <svg style="position:absolute;inset:0" viewBox="0 0 320 200">
+          <line x1="160" y1="70" x2="248" y2="106" stroke="#58e5cb" stroke-width=".8" opacity=".7"/>
+          <line x1="160" y1="70" x2="96" y2="142" stroke="#58e5cb" stroke-width=".5" opacity=".4"/>
+          <line x1="160" y1="70" x2="222" y2="168" stroke="#6ea8ff" stroke-width=".7" opacity=".5"/>
+        </svg>
+        <div style="position:absolute;left:50%;top:46%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#eafffb,rgba(88,229,203,.5) 45%,transparent 72%);box-shadow:0 0 22px rgba(88,229,203,.6)"></div>
+        <p class="hudline">NEIGHBORHOOD · 选中 WebGL 时显示共现</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">标签 / · CO-OCCURRENCE</span>
+      <h3>共现星系</h3>
+      <p>星系已经做好了，缺的是<strong>标签之间的关系</strong>。选中一个标签，把它和常一起出现的标签用光连线接起来。</p>
+      <dl>
+        <dt>可视化</dt><dd>保留 98 点球面布局；新增共现连线，线宽 = 共同文章数；选中节点后无关星点降到 8% 亮度</dd>
+        <dt>交互</dt><dd>点击星点 / 标签胶囊 → 聚光灯效果 + 侧栏列出"常一起出现"的前 5 个标签</dd>
+        <dt>技术</dt><dd>现有 three 场景内加一个 LineSegments，数据由 385 篇的标签集合在构建期算好</dd>
+        <dt>验收</dt><dd>连线不遮挡标签文字；拖拽旋转不误触选中；98 点不掉帧</dd>
+      </dl>
+      <p class="why">为什么值得：标签页现在是"索引"，加上共现后变成"知识地图"，这是 AI 博客该有的样子。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/timeline/ · 年度星座</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div class="trail">
+          <svg viewBox="0 0 420 130" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#6ea8ff" stop-opacity=".25"/><stop offset=".55" stop-color="#58e5cb" stop-opacity=".85"/><stop offset="1" stop-color="#9d8cff" stop-opacity=".3"/></linearGradient>
+            </defs>
+            <path d="M6 96 C 60 30, 96 30, 140 70 S 210 118, 250 74 S 320 26, 414 62" fill="none" stroke="url(#tg)" stroke-width="1.6"/>
+            <circle cx="140" cy="70" r="2.4" fill="#58e5cb"/><circle cx="182" cy="92" r="1.8" fill="#58e5cb"/>
+            <circle cx="250" cy="74" r="2.4" fill="#58e5cb"/><circle cx="300" cy="44" r="1.8" fill="#9d8cff"/>
+            <circle cx="358" cy="52" r="1.8" fill="#9d8cff"/>
+            <circle cx="140" cy="70" r="9" fill="none" stroke="#58e5cb" stroke-opacity=".35"/>
+            <circle cx="250" cy="74" r="9" fill="none" stroke="#58e5cb" stroke-opacity=".35"/>
+          </svg>
+        </div>
+        <span class="label-chip" style="left:24px;top:150px">2020 · 166</span>
+        <span class="label-chip" style="left:126px;top:118px;border-color:rgba(88,229,203,.55);color:#58e5cb">2021 · 17</span>
+        <span class="label-chip" style="left:222px;top:150px">2024 · 48</span>
+        <span class="label-chip" style="left:300px;top:120px">2026 · 128</span>
+        <p class="hudline">SCROLL-DRIVEN · 滚动推进镜头</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">时间线 / · CONSTELLATION</span>
+      <h3>年度星座</h3>
+      <p>现在的星轨是静态装饰。改成<strong>滚动驱动的叙事</strong>：读到哪一年，镜头就推进到哪一段。</p>
+      <dl>
+        <dt>可视化</dt><dd>每年一段独立弧线（星座感），年份节点带光晕；当年文章数决定弧线亮度与节点密度</dd>
+        <dt>交互</dt><dd>页面滚动 → 相机沿轨推进 + 当前年份放大；点击年份 → 平滑定位对应归档</dd>
+        <dt>技术</dt><dd>在现有星轨基础上加 ScrollTrigger 式进度（IntersectionObserver + requestAnimationFrame，不引第三方库）</dd>
+        <dt>验收</dt><dd>滚动不抖动（60fps）；减少动效时退化为静态全景；年份锚点不重叠</dd>
+      </dl>
+      <p class="why">为什么值得：时间线最能体现"长期主义"，但必须让人感觉到"时间在流动"。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/articles/** · 阅读舱</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div class="doc">
+          <div class="h"></div>
+          <div class="l m"></div><div class="l"></div><div class="l s"></div>
+          <div class="quote">一次参数更新，其实是三件事同时发生</div>
+          <div class="l m"></div><div class="l"></div><div class="l s"></div><div class="l"></div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <div style="flex:1;height:30px;border:1px solid rgba(88,229,203,.3);border-radius:4px;background:rgba(88,229,203,.06)"></div>
+            <div style="flex:1;height:30px;border:1px solid rgba(110,168,255,.3);border-radius:4px;background:rgba(110,168,255,.06)"></div>
+            <div style="flex:1;height:30px;border:1px solid rgba(157,140,255,.3);border-radius:4px;background:rgba(157,140,255,.06)"></div>
+          </div>
+        </div>
+        <div class="toc">
+          <div class="ring"></div>
+          <p class="act">01 模型到底在学什么</p>
+          <p>02 用数字看懂一次更新</p>
+          <p>03 向量、概率</p>
+          <p>04 泛化</p>
+        </div>
+        <p class="hudline">READING 42% · 8 MIN LEFT</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">文章详情 / · KNOWLEDGE CABIN</span>
+      <h3>阅读舱</h3>
+      <p>文章页的目标不是炫技，而是<strong>降低长文疲劳</strong>：进度可感知、章节可跳、概念可展开。</p>
+      <dl>
+        <dt>可视化</dt><dd>右侧 TOC 换成"章节环 + 滚动进度"；顶部一条 2px 阅读进度光带；关键概念处插入已有 15 个 AI 可视化组件的迷你版</dd>
+        <dt>交互</dt><dd>滚动 → 环进度增长、当前章节点亮；代码块悬停 → 数据流边框；文末关系球（已做）扩展到全部文章</dd>
+        <dt>技术</dt><dd>IntersectionObserver 驱动进度；组件按需异步加载，正文首屏不加载 three</dd>
+        <dt>验收</dt><dd>长文滚动 60fps；无 JS 时 TOC 仍可用；打印时隐藏装饰层</dd>
+      </dl>
+      <p class="why">为什么值得：文章是留存的核心。现在的长文视觉节奏是"一堵墙"，读者平均停留不会超过 90 秒。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/comments/ · 信号塔</span></div>
+      <div class="mock__body">
+        <div class="stars"></div>
+        <div class="wave">
+          <svg viewBox="0 0 400 44" preserveAspectRatio="none">
+            <path d="M0 30 Q 20 10 40 30 T 80 30 T 120 30 T 160 30 T 200 30 T 240 30 T 280 30 T 320 30 T 360 30 T 400 30" fill="none" stroke="#58e5cb" stroke-opacity=".5" stroke-width="1.2"/>
+            <path d="M0 36 Q 24 24 48 36 T 96 36 T 144 36 T 192 36 T 240 36 T 288 36 T 336 36 T 384 36 T 432 36" fill="none" stroke="#6ea8ff" stroke-opacity=".25" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="msg" style="top:74px"><span class="av"></span><span class="tx"><b></b><i></i><i style="width:60%"></i></span></div>
+        <div class="msg" style="top:118px"><span class="av" style="background:radial-gradient(circle,rgba(110,168,255,.8),rgba(110,168,255,.1));box-shadow:0 0 10px rgba(110,168,255,.5)"></span><span class="tx"><b></b><i></i><i style="width:72%"></i></span></div>
+        <div class="msg" style="top:162px"><span class="av" style="background:radial-gradient(circle,rgba(157,140,255,.8),rgba(157,140,255,.1));box-shadow:0 0 10px rgba(157,140,255,.5)"></span><span class="tx"><b></b><i></i><i style="width:48%"></i></span></div>
+        <p class="hudline">SIGNAL ONLINE · Waline 功能不变</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">留言板 / · SIGNAL TOWER</span>
+      <h3>信号塔</h3>
+      <p>不重写 Waline，只做<strong>外框与卡片皮肤</strong>，让它看起来属于这个站。</p>
+      <dl>
+        <dt>可视化</dt><dd>顶部一条缓慢呼吸的信号波带；留言卡头像外发光环 + 时间轴式排布；提交后一次"信号发出"的涟漪反馈</dd>
+        <dt>交互</dt><dd>保持 Waline 全部能力（登录、表情、回复），只换容器样式与入场动画</dd>
+        <dt>技术</dt><dd>CSS + 少量 class 钩子，不 patch 第三方脚本</dd>
+        <dt>验收</dt><dd>登录 / 提交 / 回复回归；无 JS 时仍可看到提示；移动端单列</dd>
+      </dl>
+      <p class="why">为什么值得：评论区是"人味"最重的地方，现在的默认样式会瞬间打回"模板站"。</p>
+    </div>
+  </div>
+
+  <div class="plan">
+    <div class="mock">
+      <div class="mock__bar"><i class="mock__dot"></i><i class="mock__dot"></i><i class="mock__dot"></i><span class="mock__url">/about/ · 身份卡</span></div>
+      <div class="mock__body">
+        <div class="stars"></div><div class="grid"></div>
+        <div class="idcard">
+          <div class="top">
+            <span class="ava"></span>
+            <span><strong>前端 · AI 工程</strong><small>FRONTEND / AI ENGINEERING</small></span>
+          </div>
+          <div class="skills"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="status"><em></em>正在研究中 · RAG 检索与 Agent 编排</div>
+          <div class="status" style="margin-top:6px;color:var(--dim)">2016 入行 · 385 篇笔记 · 98 个标签</div>
+        </div>
+        <p class="hudline">IDENTITY · 静态数据，无网络请求</p>
+      </div>
+    </div>
+    <div class="info">
+      <span class="where">关于 / · IDENTITY CARD</span>
+      <h3>身份卡</h3>
+      <p>把三行文字变成一张有信息密度的<strong>名片</strong>：你是谁、在做什么、写了多少。</p>
+      <dl>
+        <dt>可视化</dt><dd>玻璃质感身份卡：头像光环、技能维度条、当前研究状态、站点数据（385 篇 / 98 标签 / 起始年份）</dd>
+        <dt>交互</dt><dd>悬停技能条显示具体技术；卡片轻微跟随指针倾斜（reduced-motion 关闭）</dd>
+        <dt>技术</dt><dd>纯 CSS + 现有 tokens，数据在构建期注入</dd>
+        <dt>验收</dt><dd>纯文本可读（卡片只是容器）；移动端单列；无横向滚动</dd>
+      </dl>
+      <p class="why">为什么值得：要把网站"推销出去"，得先让人相信屏幕后面有个真实的人。</p>
+    </div>
+  </div>
+
+  <h2><span>03</span>统一规范</h2>
+  <div class="specs">
+    <div class="spec">
+      <h4>色彩与运动</h4>
+      <div class="swatches">
+        <span class="sw" style="background:#58e5cb"></span>
+        <span class="sw" style="background:#6ea8ff"></span>
+        <span class="sw" style="background:#9d8cff"></span>
+        <span class="sw" style="background:#0f766e"></span>
+        <span class="sw" style="background:#05090f"></span>
+      </div>
+      <ul style="margin-top:10px">
+        <li>青 / 蓝 / 紫三色分工固定：青=主结构，蓝=次级关联，紫=远景与装饰</li>
+        <li>入场 480ms，悬停 160ms，自动旋转 ≤ 0.2 rad/s</li>
+        <li>所有动效在 prefers-reduced-motion 下静止</li>
+      </ul>
+    </div>
+    <div class="spec">
+      <h4>性能预算</h4>
+      <ul>
+        <li>three.js 仍只允许在 首页 / 标签 / 时间线 / 文末 按需加载</li>
+        <li>单页新增同步 JS ≤ 30KB，canvas ≤ 2 个</li>
+        <li>文章库星图用 Canvas2D，不用 WebGL</li>
+        <li>可视化首帧必须在 200ms 内出现，否则就是设计错误</li>
+      </ul>
+    </div>
+    <div class="spec">
+      <h4>可访问性底线</h4>
+      <ul>
+        <li>可视化一律 aria-hidden，真实数据永远在 DOM（链接 / 列表 / 按钮）</li>
+        <li>键盘可完成：筛选、切换年份、跳文章</li>
+        <li>正文对比度 ≥ 4.5:1，图形与背景 ≥ 3:1</li>
+        <li>无 WebGL 时自动降级为列表，不出现空白面板</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span>04</span>实施顺序</h2>
+  <table>
+    <tr><th>阶段</th><th>内容</th><th>为什么先做</th><th>完成标志</th></tr>
+    <tr><td class="pg"><span class="pill p0">P0</span></td><td>文章库星云检索台</td><td>流量与 SEO 入口，当前最空</td><td>385 点星图 + 列表联动，60fps</td></tr>
+    <tr><td class="pg"><span class="pill p0">P0</span></td><td>首页驾驶舱（趋势条 + 脉冲）</td><td>首屏决定跳出率</td><td>首屏出现真实数据，LCP 不退化</td></tr>
+    <tr><td class="pg"><span class="pill p1">P1</span></td><td>工具箱能力矩阵</td><td>最强差异化资产</td><td>SVG 环图与 165 项计数一致</td></tr>
+    <tr><td class="pg"><span class="pill p1">P1</span></td><td>文章页阅读舱（进度环 + 概念图）</td><td>留存核心</td><td>长文滚动 60fps，TOC 可跳转</td></tr>
+    <tr><td class="pg"><span class="pill p1">P1</span></td><td>标签共现连线</td><td>把索引变成知识地图</td><td>选中后邻接高亮，标签不重叠</td></tr>
+    <tr><td class="pg"><span class="pill p2">P2</span></td><td>时间线滚动叙事 + 留言板 + 关于</td><td>体验收尾与人格化</td><td>滚动不抖动，评论区功能回归</td></tr>
+  </table>
+
+  <h2><span>05</span>每页验收清单（回应“做完要测试”）</h2>
+  <div class="check">
+    <div class="k">自动化</div>
+    <div><ul>
+      <li>每个新可视化组件：SSR 快照测试（标题、计数、aria-hidden、无空白面板）</li>
+      <li>数据一致性：星图节点数 = 文章数、环图弧长 = 工具箱条目数、年份计数 = 归档条数</li>
+      <li>构建守卫：扩展 check-build，禁止新增页面出现“0 可视化”的纯文字主区</li>
+      <li>回归：pnpm test + pnpm build 必须全绿才算完成</li>
+    </ul></div>
+    <div class="k">分辨率矩阵</div>
+    <div><ul>
+      <li>2560×1440 / 1440×900 / 1280×720 / 1024×768 / 390×844</li>
+      <li>每个断点检查：不裁切、不横向滚动、文字不被图形遮挡</li>
+      <li>light / dark 双主题各一张截图存档</li>
+    </ul></div>
+    <div class="k">性能</div>
+    <div><ul>
+      <li>Lighthouse 移动端 Performance ≥ 85，TBT ≤ 200ms</li>
+      <li>Canvas 帧率 ≥ 55fps（Chrome Performance 面板实测）</li>
+      <li>离屏 / 后台标签页自动暂停渲染</li>
+    </ul></div>
+    <div class="k">交互回归</div>
+    <div><ul>
+      <li>键盘：Tab 顺序、Esc 退出、方向键旋转</li>
+      <li>触屏：拖拽不触发页面滚动、点击不误触</li>
+      <li>降级：禁用 WebGL / 减少动效 / 断网后的表现</li>
+    </ul></div>
+  </div>
+
+  <p class="note">建议节奏：每次只做一个 P0/P1 页面，做完立刻跑测试 + 三档分辨率截图，你确认视觉后再进下一个。不要一次铺开全部页面——上一轮的问题正是“功能都做了，但没有逐页验收”。</p>
+</div>
+</body>
+</html>

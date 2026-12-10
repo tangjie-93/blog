@@ -15,6 +15,15 @@ body { display:flow-root; margin:0; padding:24px; font:14px/1.6 system-ui,sans-s
 .comment-date { display:inline-block; margin-inline-start:8px; color:var(--muted); font-size:12px; }
 .comment-author { margin-inline-start:8px; color:var(--brand); font-size:12px; }
 @media (max-width:600px) { body { padding:16px; } }
+/* 信号塔皮肤：时间轴节点、头像光晕与新留言入场，只覆盖外观。 */
+.wl-cards { position:relative; }
+.wl-cards:not(:empty)::before { content:''; position:absolute; inset-block:1.6em 1.9em; inset-inline-start:calc(.5em + 1.625rem); width:1px; background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 45%,transparent),var(--border) 40%,transparent); pointer-events:none; }
+.wl-cards .wl-user .wl-user-avatar { border:1px solid color-mix(in srgb,var(--brand) 52%,var(--border)); box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 10%,transparent),0 0 16px color-mix(in srgb,var(--brand) 26%,transparent); }
+.wl-cards > .wl-card-item > .wl-card { margin:0 0 .55em; padding:.7em .9em .55em; border:1px solid var(--border); border-radius:.7em; background:color-mix(in srgb,var(--soft) 65%,transparent); }
+.wl-card-item { animation:signal-card-in .45s ease-out both; }
+@keyframes signal-card-in { from { opacity:0; transform:translateY(7px); } }
+@media (max-width:600px) { .wl-cards:not(:empty)::before { inset-inline-start:calc(.5em + 1.125rem); } }
+@media (prefers-reduced-motion:reduce) { .wl-card-item { animation:none; } }
 /* 评论链接和表单控件保持原位，保留组件自身的悬停与聚焦反馈。 */
 a[href],button,input,textarea,select,[role="button"] { transition:color 180ms ease,background-color 180ms ease; }
 @media (prefers-reduced-motion:reduce) { a[href],button,input,textarea,select,[role="button"] { transition:none; } }

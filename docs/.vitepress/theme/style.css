@@ -162,6 +162,18 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     transition: border-color 160ms ease, background-color 160ms ease;
     &:hover { border-color: var(--blog-border-hover); background: var(--blog-hover-bg); }
 }
+/* 768–959 段导航项已排满，搜索收成图标按钮，否则会撑出横向滚动。 */
+@media (min-width: 768px) and (max-width: 959px) {
+    .VPNavBarSearch { flex-shrink: 0; }
+    .VPNavBarSearch .DocSearch-Button {
+        justify-content: center;
+        width: 40px;
+        min-width: 40px;
+        padding: 0;
+    }
+    .VPNavBarSearch .DocSearch-Button-Placeholder,
+    .VPNavBarSearch .DocSearch-Button-Keys { display: none; }
+}
 .VPNavBarMenuGroup .VPMenuGroup .title {
     display: block;
     margin: 0 0 8px;

@@ -46,7 +46,6 @@ blog/
 │   ├── README.md                  # 站点首页，渲染 HomePage 组件
 │   ├── timeline/README.md         # 旧文章归档地址，跳转至 articles/
 │   ├── tags/README.md             # 标签页
-│   ├── about/README.md            # 关于页
 │   └── comments/README.md         # 留言页
 ├── src/types/blog.ts              # 文章、组件参数和评论配置的类型定义
 ├── scripts/check-build.mjs        # 检查构建页面及本地链接、资源路径

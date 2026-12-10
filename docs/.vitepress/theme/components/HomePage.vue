@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog } from '../tags'
 import HomeReadingPaths from './components/HomeReadingPaths.vue'
+import HeroDeepSpace from './HeroDeepSpace.vue'
 
 const recentPosts = posts.slice(0, 6)
 const tagCount = createTagCatalog(posts).entries.length
@@ -34,6 +35,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 <template>
     <main class="home-page">
         <section class="home-page__hero" aria-labelledby="home-title">
+            <HeroDeepSpace />
             <div class="home-page__intro">
                 <p class="home-page__eyebrow"><span /> A DEVELOPER’S DIGITAL GARDEN</p>
                 <h1 id="home-title">保持好奇，探索<span>技术边界。</span></h1>
@@ -59,7 +61,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
             <section id="home-topics" class="home-page__panel home-page__section" :class="{ 'is-active': activePanel === 'home-topics' }" aria-labelledby="topics-title">
                 <div class="home-page__heading"><h2 id="topics-title">让知识，彼此连接。</h2><a :href="withBase('/articles/')">全部文章 <span aria-hidden="true">↗</span></a></div>
                 <div class="home-page__topics">
-                    <a v-for="topic in topics" :key="topic.title" class="home-page__topic" :href="withBase(topic.url)">
+                    <a v-for="(topic, index) in topics" :key="topic.title" class="home-page__topic" :class="{ 'home-page__topic--wide': index === topics.length - 1 }" :href="withBase(topic.url)">
                         <h3><span class="home-page__icon" aria-hidden="true">{{ topic.icon }}</span>{{ topic.title }}</h3>
                         <p class="home-page__topic-summary">{{ topic.summary }}</p>
                         <p class="home-page__topic-tech">{{ topic.description }}</p>
@@ -93,6 +95,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     overflow-wrap: anywhere;
 }
 .home-page__hero {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -101,6 +104,17 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     border: 1px solid var(--blog-border);
     border-radius: 14px;
     background: linear-gradient(120deg, var(--blog-panel), var(--vp-c-brand-soft));
+    overflow: hidden;
+    isolation: isolate;
+}
+/* 三维场景作为背景层，正文与操作区始终压在其上并保持可读。 */
+.home-page__hero > .home-page__intro,
+.home-page__hero > .home-page__hero-controls,
+.home-page__hero > .home-page__eyebrow,
+.home-page__hero > h1,
+.home-page__hero > .home-page__description {
+    position: relative;
+    z-index: 1;
 }
 .home-page__eyebrow {
     display: flex;
@@ -195,6 +209,20 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 }
 .home-page__topic:hover { border-color: var(--blog-border-hover); background: var(--blog-hover-bg); }
 .home-page__topic h3 { display: flex; align-items: baseline; gap: 5px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+/* 三列与两列布局下第七张卡片独占整行，改为横向专题条，避免半屏空白。 */
+@media (max-width: 1279px) {
+    .home-page__topic--wide {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 14px;
+        padding-block: 11px;
+    }
+    .home-page__topic--wide h3 { flex: none; }
+    .home-page__topic--wide .home-page__topic-summary { margin: 0; }
+    .home-page__topic--wide .home-page__topic-tech { margin: 0 0 0 auto; text-align: right; }
+    .home-page__topic--wide::after { content: '↗'; color: var(--vp-c-brand-1); font: 15px/1 var(--vp-font-family-mono); }
+}
 .home-page__icon { flex: none; color: var(--vp-c-brand-1); font: 13px/1 var(--vp-font-family-mono); white-space: nowrap; }
 .home-page__topic-summary { margin-top: 4px; color: var(--vp-c-text-2); font-size: 12px; line-height: 1.5; }
 .home-page__topic-tech { margin-top: 4px; color: var(--blog-muted); font-size: 11px; line-height: 1.5; }

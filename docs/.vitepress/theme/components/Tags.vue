@@ -7,6 +7,7 @@
             </div>
             <ElInput v-model="query" type="search" clearable aria-label="搜索标签" placeholder="查找标签…"><template #prefix><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></template></ElInput>
         </header>
+        <TagGalaxy class="tag-index__galaxy" :entries="catalog.entries" :visible="visibleTagNames" :active="selectedTag" :links="links" @select="selectTag" />
         <template v-if="!selectedTag">
             <div class="tag-index__groups">
                 <section v-for="group in visibleGroups" :key="group.id" class="tag-index__group" :aria-label="group.label">
@@ -17,6 +18,10 @@
             <p v-if="!visibleGroups.length" class="tag-index__empty" role="status">没有匹配的标签，试试其他关键词。</p>
         </template>
         <section v-else class="tag-index__results" aria-label="标签相关文章">
+            <div v-if="relatedTags.length" class="tag-index__related">
+                <span class="tag-index__related-label">常一起出现</span>
+                <button v-for="item in relatedTags" :key="item.name" type="button" :aria-label="`${item.name}，与本标签共同出现在 ${item.weight} 篇`" @click="selectTag(item.name)">{{ item.name }}<small>{{ item.weight }}</small></button>
+            </div>
             <div class="tag-index__result-heading"><button type="button" @click="selectedTag = ''">← 全部标签</button><h2>{{ selectedTag }} <small>{{ matchingPosts.length }} 篇</small></h2></div>
             <ul><li v-for="post in matchingPosts" :key="post.url"><a :href="withBase(post.url)"><span>{{ post.title }}</span><time v-if="post.date" :datetime="post.date">{{ post.date }}</time><span class="tag-index__arrow" aria-hidden="true">↗</span></a></li></ul>
         </section>
@@ -24,23 +29,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { ElInput } from 'element-plus'
 import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
-import { createTagCatalog, normalizeTag } from '../tags'
+import { createTagCatalog, createTagCooccurrence, normalizeTag } from '../tags'
 import { filterPosts } from '../blog'
+
+/** 三维星系按需加载，three.js 只在标签页进入时下载。 */
+const TagGalaxy = defineAsyncComponent(() => import('./TagGalaxy.vue'))
 
 const groupSymbols: Record<string, string> = { frontend: '{ }', ai: '✳', backend: '>_', engineering: '⌘', foundations: 'ƒ', practice: '↗' }
 const groupCodes: Record<string, string> = { frontend: 'INTERFACE', ai: 'INTELLIGENCE', backend: 'DATA LAYER', engineering: 'SYSTEMS', foundations: 'LOGIC', practice: 'EXPLORATION' }
 const query = ref('')
 const selectedTag = ref('')
 const catalog = computed(() => createTagCatalog(posts))
+/** 共现关系只依赖静态文章集合，算一次即可。 */
+const cooccurrence = computed(() => createTagCooccurrence(posts))
+const links = computed(() => cooccurrence.value.links)
+const relatedTags = computed(() => cooccurrence.value.neighbors[selectedTag.value]?.slice(0, 5) ?? [])
 const visibleGroups = computed(() => {
     const keyword = query.value.trim().toLocaleLowerCase()
     const canonical = normalizeTag(query.value).toLocaleLowerCase()
     return catalog.value.groups.map(group => ({ ...group, entries: group.entries.filter(tag => !keyword || tag.name.toLocaleLowerCase().includes(keyword) || !!canonical && tag.name.toLocaleLowerCase().includes(canonical)) })).filter(group => group.entries.length)
 })
+const visibleTags = computed(() => {
+    const seen = new Set<string>()
+    return visibleGroups.value.flatMap(group => group.entries).filter(entry => {
+        if (seen.has(entry.name)) return false
+        seen.add(entry.name)
+        return true
+    })
+})
+const visibleTagNames = computed(() => visibleTags.value.map(entry => entry.name))
 const matchingPosts = computed(() => {
     const seen = new Set<string>()
     return filterPosts(posts, { tag: selectedTag.value }).filter(post => {
@@ -90,6 +111,11 @@ watch(query, () => { selectedTag.value = '' })
 .tag-index__tag-mark { color: var(--vp-c-brand-1); font: 11px/1 var(--vp-font-family-mono); opacity: .75; }
 .tag-index__tags small { padding-left: 8px; border-left: 1px solid var(--blog-border); color: var(--vp-c-text-2); font: 10px/1 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
 @keyframes tag-orbit { to { transform: rotate(360deg); } }
+.tag-index__related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px 0 4px; border-bottom: 1px solid var(--blog-border); }
+.tag-index__related-label { margin-right: 2px; color: var(--vp-c-text-2); font: 10px/1.5 var(--vp-font-family-mono); letter-spacing: 1.4px; }
+.tag-index__related button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--vp-c-brand-1) 30%, var(--blog-border)); border-radius: 999px; background: color-mix(in srgb, var(--vp-c-brand-1) 8%, var(--blog-panel)); color: var(--vp-c-text-1); font-size: 12px; line-height: 1.6; cursor: pointer; transition: border-color .18s, box-shadow .18s; }
+.tag-index__related button:hover, .tag-index__related button:focus-visible { border-color: var(--vp-c-brand-1); box-shadow: 0 0 14px var(--tag-glow); }
+.tag-index__related button small { color: var(--vp-c-brand-1); font: 10px/1 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
 .tag-index__empty { padding: 50px 0; color: var(--vp-c-text-2); font-size: 14px; text-align: center; }
 .tag-index__result-heading { display: flex; align-items: baseline; gap: 24px; padding: 24px 0 18px; }
 .tag-index__result-heading button { color: var(--vp-c-text-2); font-size: 12px; cursor: pointer; }
@@ -134,5 +160,8 @@ watch(query, () => { selectedTag.value = '' })
 @media (prefers-reduced-motion: reduce) {
     .tag-index__core i:nth-child(2) { animation: none; }
     .tag-index__tags button, .tag-index__tags button::after { transition: none; }
+}
+@media (max-width: 640px) {
+    .tag-index__galaxy { display: none; }
 }
 </style>

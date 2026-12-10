@@ -8,6 +8,7 @@ import DefaultTheme from 'vitepress/theme'
 import BlogList from './components/BlogList.vue'
 import ArticleDates from './components/ArticleDates.vue'
 import ArticleConnections from './components/ArticleConnections.vue'
+import ArticleReadingCabin from './components/ArticleReadingCabin.vue'
 import { data as posts } from '../posts.data'
 import { getPostPageUrl } from './blog'
 import Tags from './components/Tags.vue'
@@ -54,9 +55,13 @@ export default {
     extends: DefaultTheme,
     Layout: () => {
         const { page } = useData()
+        const isArticle = () => page.value.relativePath.startsWith('articles/') && !hasPageClass(page.value.frontmatter.pageClass, 'blog-archive')
         return h(ElConfigProvider, { locale: zhCn }, () => h(DefaultTheme.Layout, null, {
+            // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环。
+            'doc-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'band' }) : null,
+            'aside-outline-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'ring' }) : null,
             'doc-after': () => {
-                if (!page.value.relativePath.startsWith('articles/') || hasPageClass(page.value.frontmatter.pageClass, 'blog-archive')) return null
+                if (!isArticle()) return null
                 const url = getPostPageUrl(page.value.relativePath)
                 const post = posts.find(post => post.url === url)
                 return [post ? h(ArticleDates, { post, class: 'article-footer-dates' }) : null,

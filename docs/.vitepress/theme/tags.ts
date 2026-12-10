@@ -54,3 +54,39 @@ export function createTagCatalog(posts: BlogPost[]) {
     const other = entries.filter(entry => !assigned.has(entry.name))
     return { entries, groups: [...groups, ...(other.length ? [{ id: 'other', label: '其他主题', description: '保留尚未归组的专业概念', tags: other.map(entry => entry.name), entries: other }] : [])] }
 }
+
+export interface TagLink { a: string; b: string; weight: number }
+export interface TagNeighbor { name: string; weight: number }
+
+/**
+ * 每篇文章只打一个主标签的情况占多数，因此同现一次也算关系；
+ * 连线亮度按 weight 分档，偶然同现不会压过高频组合。
+ */
+export function createTagCooccurrence(posts: BlogPost[]) {
+    const pairs = new Map<string, number>()
+    const seen = new Set<string>()
+    for (const post of posts) {
+        if (seen.has(post.url) || /\/$|\/(?:README|index)\.html$/.test(post.url)) continue
+        seen.add(post.url)
+        const tags = normalizeTags(post.tags).sort()
+        for (let i = 0; i < tags.length; i += 1) {
+            for (let j = i + 1; j < tags.length; j += 1) {
+                const key = `${tags[i]}\u0000${tags[j]}`
+                pairs.set(key, (pairs.get(key) ?? 0) + 1)
+            }
+        }
+    }
+    const links: TagLink[] = []
+    const neighbors: Record<string, TagNeighbor[]> = {}
+    const push = (from: string, to: string, weight: number) => {
+        ;(neighbors[from] ??= []).push({ name: to, weight })
+    }
+    for (const [key, weight] of pairs) {
+        const [a, b] = key.split('\u0000')
+        links.push({ a, b, weight })
+        push(a, b, weight)
+        push(b, a, weight)
+    }
+    for (const list of Object.values(neighbors)) list.sort((left, right) => right.weight - left.weight || left.name.localeCompare(right.name, 'zh-CN'))
+    return { links, neighbors }
+}
