@@ -37,13 +37,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { filterSkills, skillCategories, skills } from '../skillCatalog'
+import { filterSkills, skillCategories, skillCategoryColor, skills } from '../skillCatalog'
 
 const props = defineProps<{ query: string; source: string; category: string; active: boolean; total: number }>()
 defineEmits<{ select: [category: string] }>()
 
-const HUE_START = 172
-const HUE_SPAN = 100
 const CENTER = 80
 const INNER = 25
 const OUTER = 72
@@ -51,11 +49,11 @@ const OUTER = 72
 const hovered = ref('')
 
 /** 当前关键词与来源下的分布；忽略已选领域，雷达才不会被自己压扁。 */
-const counts = computed(() => skillCategories.map((item, index) => ({
+const counts = computed(() => skillCategories.map(item => ({
     id: item.id,
     title: item.title,
     count: filterSkills(skills, props.query, item.id, props.source).length,
-    color: `hsl(${HUE_START + (HUE_SPAN * index) / Math.max(1, skillCategories.length - 1)}, 76%, 64%)`,
+    color: skillCategoryColor(item.id),
 })))
 
 /** 八个顶点：角度固定，半径线性映射条目数，短项就该显得短。 */

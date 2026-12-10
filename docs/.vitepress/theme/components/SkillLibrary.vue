@@ -3,7 +3,7 @@
         <div ref="resultsHeader" class="skill-library__toolbar">
             <ElInput v-model="query" class="skill-library__search" size="large" clearable aria-label="搜索任务或工具" placeholder="搜索名称、场景或关键词…" />
             <div class="skill-library__kinds" role="group" aria-label="资产类型">
-                <button v-for="item in kinds" :key="item.id" type="button" class="blog-choice" :aria-pressed="kind === item.id" @click="selectKind(item.id)">
+                <button v-for="item in kinds" :key="item.id" type="button" class="blog-choice" :aria-pressed="kind === item.id" :disabled="!item.count" :title="item.count ? undefined : '暂无内容'" @click="selectKind(item.id)">
                     {{ item.label }} <small>{{ item.count }}</small>
                 </button>
             </div>
@@ -17,7 +17,7 @@
                     <ElOption v-for="item in sources" :key="item" :value="item" :label="sourceLabel(item)" />
                 </ElSelect>
             </div>
-            <p class="skill-library__count" role="status">匹配 {{ results.length }} 项<span v-if="results.length"> · 展示 {{ visible.length }} 项</span></p>
+            <p class="skill-library__count" role="status"><template v-if="query || category || source || kind !== 'all'">匹配 {{ results.length }} 项<span v-if="results.length"> · 展示 {{ visible.length }} 项</span></template></p>
         </div>
         <CapabilityMatrix :query="query" :source="source" :category="category" :active="kind === 'skill'" :total="kinds[0].count" @select="selectCategory" />
         <div id="toolbox-results" ref="resultsViewport" class="skill-library__viewport blog-scrollbar">
@@ -76,13 +76,15 @@ const resultsHeader = useTemplateRef<HTMLElement>('resultsHeader')
 const resultsViewport = useTemplateRef<HTMLElement>('resultsViewport')
 const { pageSize, rowHeight, gridStyle, active: fitActive } = useFitPageSize(resultsViewport, {
     enabled: true,
-    fallbackSize: 6,
+    fallbackSize: 8,
     minCardWidth: 288,
-    // 卡片内容已在 compact 模式截断；技能卡允许在宽屏显示四行，连接卡保留更高的阅读空间。
-    minCardHeight: () => kind.value === 'plugin' || kind.value === 'mcp' ? 230 : 150,
+    // 卡片内容已在 compact 模式截断；技能卡多了场景行，高度下限随内容提高。
+    minCardHeight: () => kind.value === 'plugin' || kind.value === 'mcp' ? 230 : 196,
     maxColumns: 5,
     maxRows: () => kind.value === 'plugin' || kind.value === 'mcp' ? 3 : 4,
     minViewportWidth: 960,
+    // 矮屏优先保证内容完整：退回正常翻页与内部滚动，不把卡片压到裁字。
+    minViewportHeight: 820,
 })
 const sources = computed(() => {
     const entries = kind.value === 'skill' ? skills : kind.value === 'plugin' ? pluginEntries : mcpEntries
@@ -179,6 +181,9 @@ useToolboxHistory(props.entryHash, () => ({ kind: kind.value, query: query.value
     & .skill-library__search { flex: 0 0 150px; min-width: 0; }
     & .skill-library__kinds, & .skill-library__filters { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     & .skill-library__kinds button { min-height: 34px; padding: 5px 9px; border-radius: 6px; font-size: 13px; }
+    /* 空类型保留位置但不可点，避免点进去只看到空状态。 */
+    & .skill-library__kinds button:disabled { opacity: .42; cursor: not-allowed; }
+    & .skill-library__kinds button:disabled:hover { color: var(--vp-c-text-2); background: transparent; }
     & .skill-library__kinds small { font: 11px var(--vp-font-family-mono); }
     & .skill-library__filters :deep(.el-select) { width: 150px; }
     & .skill-library__count { flex: none; margin-left: auto; color: var(--blog-muted); font-size: 13px; }

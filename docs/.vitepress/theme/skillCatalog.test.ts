@@ -39,10 +39,12 @@ test('overview stats and skill distribution stay consistent with the catalog', (
 })
 
 test('library adapts card rows to available height and preserves room for connection cards', () => {
-    assert.match(librarySource, /minCardHeight: \(\) => kind\.value === 'plugin' \|\| kind\.value === 'mcp' \? 230 : 150/)
+    assert.match(librarySource, /minCardHeight: \(\) => kind\.value === 'plugin' \|\| kind\.value === 'mcp' \? 230 : 196/)
     assert.match(librarySource, /maxRows: \(\) => kind\.value === 'plugin' \|\| kind\.value === 'mcp' \? 3 : 4/)
     assert.match(librarySource, /gridAutoRows: `minmax\(0, \$\{rowHeight\.value\}px\)`/)
     assert.match(librarySource, /maxColumns: 5/)
+    // 矮屏不再压扁卡片，而是退回正常翻页与内部滚动。
+    assert.match(librarySource, /minViewportHeight: 820/)
 })
 
 test('search combines words, category and source and keeps same-name skills distinct', () => {

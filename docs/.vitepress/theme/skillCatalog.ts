@@ -24,6 +24,13 @@ export function skillInvocation(skill: SkillEntry): string {
     return skill.kind === 'plugin' ? `${skill.source}:${skill.name}` : skill.name
 }
 
+/** 能力矩阵与卡片共用同一条色相序列，分类颜色才能跨视图对应。 */
+export function skillCategoryColor(category: string): string {
+    const index = skillCategories.findIndex(item => item.id === category)
+    if (index < 0) return 'var(--blog-muted)'
+    return `hsl(${172 + (100 * index) / Math.max(1, skillCategories.length - 1)}, 76%, 64%)`
+}
+
 /** 按任务分类、来源和全部关键词筛选，中文场景和英文调用名均可检索。 */
 export function filterSkills(entries: SkillEntry[], query = '', category = '', source = ''): SkillEntry[] {
     const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
