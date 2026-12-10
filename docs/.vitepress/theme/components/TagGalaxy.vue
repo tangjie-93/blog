@@ -3,7 +3,7 @@
         <div ref="surface" class="tag-galaxy__stage" :class="{ 'is-ready': ready }" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @click="pickNode" @keydown="onKeydown">
             <canvas :key="canvasKey" ref="canvas" aria-hidden="true" />
             <div class="tag-galaxy__targets">
-                <button v-for="tag in nodes" :key="tag.name" type="button" :ref="element => setTarget(tag.name, element)" class="tag-galaxy__target" :class="{ 'is-active': hovered === tag.name || active === tag.name }" :style="{ '--tag-color': tag.css }" :aria-pressed="active === tag.name" :aria-label="`${tag.name}，${tag.count} 篇文章`" @pointerenter="hovered = tag.name" @pointerleave="hovered = ''" @focus="hovered = tag.name" @blur="hovered = ''" @click.stop="emit('select', tag.name)">
+                <button v-for="tag in nodes" :key="tag.name" type="button" :ref="element => setTarget(tag.name, element)" class="tag-galaxy__target" :class="{ 'is-active': highlighted === tag.name }" :style="{ '--tag-color': tag.css }" :aria-pressed="active === tag.name" :aria-label="`${tag.name}，${tag.count} 篇文章`" @pointerenter="setHover(tag.name)" @pointerleave="setHover('')" @focus="setHover(tag.name)" @blur="setHover('')" @click.stop="emit('select', tag.name)">
                     <span class="tag-galaxy__label"><span class="tag-galaxy__dot" aria-hidden="true" />{{ tag.name }}<small>{{ tag.count }}</small></span>
                 </button>
             </div>
@@ -33,8 +33,8 @@ interface GalaxyEntry { name: string; count: number }
 interface GalaxyNode extends GalaxyEntry { css: string; color: number; base: number }
 interface GalaxyLink { a: string; b: string; weight: number }
 
-const props = defineProps<{ entries: GalaxyEntry[]; active: string; visible: string[]; links: GalaxyLink[] }>()
-const emit = defineEmits<{ select: [name: string] }>()
+const props = defineProps<{ entries: GalaxyEntry[]; active: string; focused?: string; visible: string[]; links: GalaxyLink[] }>()
+const emit = defineEmits<{ select: [name: string]; hover: [name: string] }>()
 
 const groupStyles: Record<string, { css: string; color: number }> = {
     frontend: { css: '#58e5cb', color: 0x58e5cb },
@@ -68,6 +68,8 @@ const neighborNames = computed(() => [...(neighborSet.value ?? [])].filter(name 
 const surface = useTemplateRef<HTMLElement>('surface')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const hovered = ref('')
+/** 星系自身悬停、下方索引悬停和已选中标签统一成一个高亮目标。 */
+const highlighted = computed(() => hovered.value || props.focused || props.active)
 const autoRotate = ref(true)
 const zoom = ref(1)
 const ready = ref(false)
@@ -100,6 +102,13 @@ function spherePosition(index: number, total: number, radius: number): THREE.Vec
 function setTarget(name: string, element: unknown): void {
     if (element instanceof HTMLElement) targets.set(name, element)
     else targets.delete(name)
+}
+
+/** 同时更新星系内高亮并通知下方索引，形成上下联动。 */
+function setHover(name: string): void {
+    hovered.value = name
+    emit('hover', name)
+    stage?.requestRender()
 }
 
 function applyCamera(): void {
@@ -170,7 +179,12 @@ function pickNode(event: MouseEvent): void {
         const current = Math.hypot(projected.x - event.offsetX, projected.y - event.offsetY)
         if (current < distance) { distance = current; nearest = item.name }
     }
-    if (nearest) emit('select', nearest)
+    if (nearest) { emit('select', nearest); return }
+    // 点击空白处：取消选中并恢复自动旋转，避免拖动或选中后一直停住。
+    if (props.active) emit('select', '')
+    autoRotate.value = true
+    stage?.setPaused(false)
+    stage?.requestRender()
 }
 
 /** 共现网按同现次数分档上色：一次同现只留一层极淡的星尘连线。 */
@@ -269,9 +283,9 @@ function build(): void {
     stage.onFrame(({ elapsed, delta, reducedMotion }) => {
         if (!group) return
         // 面板越宽横向铺得越开，避免星系在大屏上缩成一小团。
-        const stretch = Math.min(1.55, Math.max(1, stage!.aspect / 2.5))
+        const stretch = Math.min(2.1, Math.max(1, stage!.aspect / 2.2))
         group.scale.x += (stretch - group.scale.x) * .12
-        if (!reducedMotion && autoRotate.value && !drag && !props.active) yaw += delta * .12
+        if (!reducedMotion && autoRotate.value && !drag && !props.active && !highlighted.value) yaw += delta * .12
         group.rotation.y += (yaw - group.rotation.y) * .18
         group.rotation.x += (pitch - group.rotation.x) * .18
         dust.rotation.y = elapsed * .01
@@ -283,12 +297,13 @@ function build(): void {
             if (!element) continue
             item.sprite.getWorldPosition(world)
             const projected = projectPoint(world, stage!.camera, stage!.width, stage!.height)
-            const focused = hovered.value === item.name || props.active === item.name
+            const focused = highlighted.value === item.name
             const matched = visibleSet.value.has(item.name)
-            // 选中标签后，与它没有共现关系的星点退成背景，只留邻居参与阅读。
-            const dim = neighborSet.value && !neighborSet.value.has(item.name) ? .14 : 1
+            // 选中标签后，与它没有共现关系的星点退成背景；仅悬停时轻度压暗其余星点。
+            const dim = neighborSet.value && !neighborSet.value.has(item.name) ? .14 : (highlighted.value && !focused ? .55 : 1)
             const depth = Math.max(0, Math.min(1, 1 - (projected.depth + 1) / 2))
-            element.style.transform = `translate3d(${projected.x - 6}px, ${projected.y - 6}px, 0)`
+            // 取整到整像素，避免亚像素位移导致标签文字发虚。
+            element.style.transform = `translate3d(${Math.round(projected.x) - 6}px, ${Math.round(projected.y) - 6}px, 0)`
             element.style.zIndex = String(Math.round(1000 - projected.depth * 500))
             element.style.opacity = String((focused ? 1 : (matched ? .35 + depth * .65 : .08)) * dim)
             element.classList.toggle('is-match', pingable && matched)
@@ -298,8 +313,8 @@ function build(): void {
             const label = element.firstElementChild as HTMLElement | null
             if (!label) continue
             const node = nodeMap.get(item.name)
-            const width = Math.max(52, [...item.name].reduce((sum, char) => sum + (/[^\x00-\xff]/.test(char) ? 11 : 6.6), 20))
-            const height = 22
+            const width = Math.max(56, [...item.name].reduce((sum, char) => sum + (/[^\x00-\xff]/.test(char) ? 12 : 7.2), 20))
+            const height = 29
             const box = { x: projected.x + 8, y: projected.y - height / 2, w: width, h: height }
             const crowded = boxes.some(other => box.x < other.x + other.w + 6 && box.x + box.w + 6 > other.x && box.y < other.y + other.h + 4 && box.y + box.h + 4 > other.y)
             const show = dim === 1 && (focused || (matched && !crowded && !!node && node.count >= 5 && projected.x > 4 && projected.x < stage!.width - width - 10 && projected.y > 26 && projected.y < stage!.height - 40))
@@ -331,6 +346,9 @@ watch([() => props.active, visibleSet], () => {
     if (coLinks) (coLinks.material as THREE.LineBasicMaterial).opacity = visibleSet.value.size === props.entries.length ? .1 : .035
     stage?.requestRender()
 })
+
+/** 下方索引悬停时立即重绘一帧，减少动效模式下也能看到高亮变化。 */
+watch(() => props.focused, () => stage?.requestRender())
 
 onMounted(() => {
     build()
@@ -396,17 +414,18 @@ onBeforeUnmount(() => {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 9px;
+    padding: 5px 9px;
     transform: translateY(-50%);
     border: 1px solid color-mix(in srgb, var(--tag-color) 32%, transparent);
-    border-radius: 5px;
-    background: #040a12d9;
+    border-radius: 8px;
+    background: #050d16f2;
     color: #eef8ff;
-    font-size: 11px;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1.4;
     white-space: nowrap;
     pointer-events: none;
-    backdrop-filter: blur(4px);
+    -webkit-font-smoothing: antialiased;
 }
 .tag-galaxy__label small { color: var(--tag-color); font: 9px/1.4 var(--vp-font-family-mono); }
 .tag-galaxy__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--tag-color); box-shadow: 0 0 7px var(--tag-color); }
