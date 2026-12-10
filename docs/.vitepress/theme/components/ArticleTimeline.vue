@@ -1,5 +1,5 @@
 <template>
-    <main class="timeline-page">
+    <main ref="page" class="timeline-page">
         <header class="timeline-page__head">
             <div class="timeline-page__identity">
                 <p>CHRONICLE / CONSTELLATION</p>
@@ -30,7 +30,7 @@
                 </div>
             </section>
 
-            <ol class="timeline-list" aria-label="按年份归档的文章">
+            <ol ref="list" class="timeline-list" aria-label="按年份归档的文章">
                 <li v-for="(item, index) in chapters" :id="`timeline-year-${item.year}`" :key="item.year" :ref="element => setSection(item.year, element)" class="timeline-list__year" :class="{ 'is-active': activeYear === item.year }">
                     <header>
                         <h2>{{ item.year }}</h2>
@@ -71,22 +71,22 @@ const chapters = createTimeline(posts).slice().reverse().map(item => ({
 const total = chapters.reduce((sum, item) => sum + item.count, 0)
 const latest = posts.find(post => !/\/$/.test(post.url))?.date ?? ''
 
-/** 星轨按真实年份跨度铺开，2021 → 2024 的空白在几何上也是空白。 */
-const TRAIL_WIDTH = 22
-const TRAIL_HEIGHT = 7
-const CURVE_SEGMENTS = 220
+/** 星轨沿竖直方向铺开：早期年份在上、近期在下，与右侧归档的阅读方向一致。 */
+const TRAIL_SPAN = 22
+const TRAIL_WIDTH = 9
+const CURVE_SEGMENTS = 240
 const firstYear = chapters[0]?.year ?? 0
 const lastYear = chapters[chapters.length - 1]?.year ?? firstYear
 const yearSpan = Math.max(1, lastYear - firstYear)
-const trailY = (x: number) => Math.sin(x * .3) * 1.7 + Math.sin(x * .12 + .8) * .65
-const xForYear = (year: number) => ((year - firstYear) / yearSpan - .5) * TRAIL_WIDTH
-const xForChapter = (index: number) => xForYear(chapters[index]?.year ?? firstYear)
+const yForYear = (year: number) => (.5 - (year - firstYear) / yearSpan) * TRAIL_SPAN
+const trailX = (y: number) => Math.sin(y * .32) * 3.4 + Math.sin(y * .11 + .8) * 1.3
+const yForChapter = (index: number) => yForYear(chapters[index]?.year ?? firstYear)
 /** 章节序号可为小数，用于在两年之间插值机位。 */
-const xForFocus = (value: number) => {
+const yForFocus = (value: number) => {
     const lower = Math.max(0, Math.min(chapters.length - 1, Math.floor(value)))
     const upper = Math.min(chapters.length - 1, lower + 1)
     const ratio = Math.max(0, Math.min(1, value - lower))
-    return xForChapter(lower) + (xForChapter(upper) - xForChapter(lower)) * ratio
+    return yForChapter(lower) + (yForChapter(upper) - yForChapter(lower)) * ratio
 }
 
 const activeIndex = ref(0)
@@ -97,6 +97,8 @@ const ready = ref(false)
 const unavailable = ref(false)
 const canvasKey = ref(0)
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
+const list = useTemplateRef<HTMLOListElement>('list')
+const page = useTemplateRef<HTMLElement>('page')
 const anchors = ref<{ year: number; index: number }[]>([])
 const anchorElements = new Map<number, HTMLElement>()
 const sectionElements = new Map<number, HTMLElement>()
@@ -110,8 +112,8 @@ let halo: THREE.Sprite | null = null
 let dust: THREE.Points | null = null
 let starCount = 0
 const nodePositions: { year: number; x: number; y: number; z: number }[] = []
-/** 每颗星按时间顺序排列的横坐标，用于把“点亮进度”换算成曲线长度。 */
-const starXs: number[] = []
+/** 每颗星按时间顺序排列的纵坐标，用于把“点亮进度”换算成曲线长度。 */
+const starYs: number[] = []
 const starEnds: number[] = []
 let smoothFocus = 0
 let focusWeight = 0
@@ -149,10 +151,20 @@ function chapterZoom(index: number): number {
     return Math.max(1.18, Math.min(1.72, 1.78 - Math.sqrt(count) * .048))
 }
 
-/** 阅读线（视口 52%）落在哪一章，同时给出章内进度，用于推进机位与亮度。 */
+/** 桌面整屏模式下右侧列表独立滚动，阅读线跟随列表视口；窄屏仍跟随窗口。 */
+function readingLine(): number {
+    const element = list.value
+    if (element && element.scrollHeight > element.clientHeight + 1) {
+        const rect = element.getBoundingClientRect()
+        return rect.top + rect.height * .4
+    }
+    return window.innerHeight * .52
+}
+
+/** 阅读线落在哪一章，同时给出章内进度，用于推进机位与亮度。 */
 function settle(): void {
     if (!chapters.length) return
-    const line = window.innerHeight * .52
+    const line = readingLine()
     let index = 0
     let fraction = 0
     chapters.forEach((chapter, position) => {
@@ -180,36 +192,47 @@ function onScroll(): void {
     })
 }
 
+/** 整屏模式下页面本身不滚动，滚轮落在标题或左侧星轨上时转交给右侧归档。 */
+function onWheel(event: WheelEvent): void {
+    const element = list.value
+    if (!element || event.ctrlKey || element.scrollHeight <= element.clientHeight + 1) return
+    if (event.target instanceof Node && element.contains(event.target)) return
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1
+    element.scrollTop += event.deltaY * unit
+    event.preventDefault()
+}
+
 function build(): void {
     if (disposed || !canvas.value || !chapters.length) return
     stage = createSpaceStage({ canvas: canvas.value, camera: { fov: 40, position: [0, 0, 13] }, maxPixelRatio: 1.6 })
     if (!stage) { unavailable.value = true; return }
-    stage.setFrame({ width: TRAIL_WIDTH + 1.8, height: TRAIL_HEIGHT })
+    // 留出上下边距，让首尾年份的标签不被画布裁切。
+    stage.setFrame({ width: TRAIL_WIDTH, height: TRAIL_SPAN + 6 })
     const glow = createGlowTexture()
     group = new THREE.Group()
     stage.scene.add(group)
 
-    // 星点：每年一簇，散布在时间曲线上；数量决定疏密，年份间距保持真实。
+    // 星点：每年一簇，沿竖直时间轴散布；数量决定疏密，年份间距保持真实。
     const spots: { x: number; y: number; z: number }[] = []
     nodePositions.length = 0
     starEnds.length = 0
     chapters.forEach(chapter => {
-        const cx = xForYear(chapter.year)
+        const cy = yForYear(chapter.year)
         const yearPosts = chapter.months.flatMap(month => month.posts)
-        const spread = Math.min(2.7, 1.15 + Math.sqrt(yearPosts.length) * .15)
+        const spread = Math.min(3.2, 1.4 + Math.sqrt(yearPosts.length) * .15)
         yearPosts.forEach((_, index) => {
             const ratio = yearPosts.length > 1 ? index / (yearPosts.length - 1) : .5
             const drift = noise(index + chapter.year * 1.7)
             const tilt = noise(index * 2.3 + chapter.year)
-            const x = cx + (ratio - .5) * spread + (drift - .5) * .3
-            spots.push({ x, y: trailY(x) + (tilt - .5) * 1.15, z: (drift - .5) * 1.5 })
+            const y = cy + (.5 - ratio) * spread + (drift - .5) * .3
+            spots.push({ x: trailX(y) + (tilt - .5) * 1.15, y, z: (drift - .5) * 1.5 })
         })
         starEnds.push(spots.length)
-        nodePositions.push({ year: chapter.year, x: cx, y: trailY(cx), z: .4 })
+        nodePositions.push({ year: chapter.year, x: trailX(cy), y: cy, z: .4 })
     })
     starCount = spots.length
-    starXs.length = 0
-    starXs.push(...spots.map(spot => spot.x))
+    starYs.length = 0
+    starYs.push(...spots.map(spot => spot.y))
 
     const positions = new Float32Array(starCount * 3)
     const colors = new Float32Array(starCount * 3)
@@ -218,7 +241,7 @@ function build(): void {
         positions[index * 3] = spot.x
         positions[index * 3 + 1] = spot.y
         positions[index * 3 + 2] = spot.z
-        const depth = spot.x / TRAIL_WIDTH + .5
+        const depth = Math.max(0, Math.min(1, .5 - spot.y / TRAIL_SPAN))
         color.setHSL((SPACE_HUE.leaf + depth * 22) / 360, .68, .6 + depth * .12)
         colors[index * 3] = color.r
         colors[index * 3 + 1] = color.g
@@ -232,7 +255,7 @@ function build(): void {
     litGeometry.setAttribute('color', geometry.getAttribute('color'))
 
     group.add(new THREE.Points(geometry, new THREE.PointsMaterial({
-        map: glow, size: .26, sizeAttenuation: true, transparent: true, opacity: .3,
+        map: glow, size: .26, sizeAttenuation: true, transparent: true, opacity: .42,
         depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending,
     })))
     litStars = new THREE.Points(litGeometry, new THREE.PointsMaterial({
@@ -241,13 +264,13 @@ function build(): void {
     }))
     group.add(litStars)
 
-    // 时间曲线：平滑弧线，随滚动逐段点亮。
+    // 时间曲线：从早期年份向下延伸到近期年份，随滚动逐段点亮。
     const curve = new THREE.BufferGeometry().setFromPoints(Array.from({ length: CURVE_SEGMENTS + 1 }, (_, index) => {
-        const x = (index / CURVE_SEGMENTS - .5) * TRAIL_WIDTH
-        return new THREE.Vector3(x, trailY(x), 0)
+        const y = (.5 - index / CURVE_SEGMENTS) * TRAIL_SPAN
+        return new THREE.Vector3(trailX(y), y, 0)
     }))
     group.add(new THREE.Line(curve, new THREE.LineBasicMaterial({
-        color: SPACE_COLOR.blue, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false,
+        color: SPACE_COLOR.blue, transparent: true, opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false,
     })))
     litTrail = new THREE.Line(curve.clone(), new THREE.LineBasicMaterial({
         color: SPACE_COLOR.teal, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -291,14 +314,15 @@ function build(): void {
         smoothFocus += (targetFocus - smoothFocus) * ease(5)
         focusWeight += (targetWeight - focusWeight) * ease(4)
         const focus = Math.max(0, Math.min(chapters.length - 1, smoothFocus))
-        const cx = xForFocus(focus)
+        const cy = yForFocus(focus)
+        const cx = trailX(cy)
         const zoom = 1 + (chapterZoom(Math.round(focus)) - 1) * focusWeight
         group.scale.setScalar(zoom)
         // 未进入正文时停在全景，进入后把当前年份推到画面中心。
         group.position.x = -cx * zoom * focusWeight
-        group.position.y = -trailY(cx) * zoom * focusWeight
-        group.rotation.x = -.08 + Math.sin(focus * .7) * .04
-        group.rotation.y = Math.sin(focus * .55) * .12
+        group.position.y = -cy * zoom * focusWeight
+        group.rotation.x = -.05 + Math.sin(focus * .7) * .03
+        group.rotation.y = Math.sin(focus * .55) * .1
 
         const lower = Math.max(0, Math.min(chapters.length - 1, Math.floor(focus)))
         const upper = Math.min(chapters.length - 1, lower + 1)
@@ -307,10 +331,11 @@ function build(): void {
             : starEnds[lower] + (starEnds[upper] - starEnds[lower]) * (focus - lower)
         const litCount = Math.max(4, Math.min(starCount, Math.round(reveal)))
         litStars?.geometry.setDrawRange(0, litCount)
-        const boundary = starXs[Math.min(starXs.length - 1, litCount - 1)] ?? 0
-        litTrail?.geometry.setDrawRange(0, Math.max(2, Math.round((boundary / TRAIL_WIDTH + .5) * CURVE_SEGMENTS)))
+        const boundary = starYs[Math.min(starYs.length - 1, litCount - 1)] ?? 0
+        const reach = Math.max(0, Math.min(1, .5 - boundary / TRAIL_SPAN))
+        litTrail?.geometry.setDrawRange(0, Math.max(2, Math.round(reach * CURVE_SEGMENTS)))
         if (halo) {
-            halo.position.set(cx, trailY(cx), .6)
+            halo.position.set(cx, cy, .6)
             const pulse = reducedMotion ? 1 : 1 + Math.sin(elapsed * 1.8) * .07
             const size = (1.9 + Math.sqrt(chapters[Math.round(focus)]?.count ?? 1) * .11) * pulse
             halo.scale.set(size, size, 1)
@@ -339,15 +364,15 @@ function layoutAnchors(world: THREE.Vector3): void {
         if (!element || !node) continue
         world.set(node.x, node.y, node.z).applyMatrix4(activeGroup.matrixWorld)
         const projected = projectPoint(world, activeStage.camera, width, height)
-        // 全景时首尾年份贴着画布边缘，把标签收进安全区而不是直接隐藏。
-        const left = Math.max(10, Math.min(width - 58, projected.x - 16))
-        // 标签压在年份光晕上方，避免遮住最亮的星点。
-        let top = projected.y - 21
-        if (left + 48 > width - 168 && top < 124) top = 126
-        while (placed.some(point => Math.abs(point.x - left) < 56 && Math.abs(point.y - top) < 18)) top += 19
+        // 标签贴在节点右侧；会撞上右上角读盘时改放左侧。
+        let left = projected.x + 14
+        let top = projected.y - 10
+        if (left + 46 > width - 156 && top < 112) left = projected.x - 62
+        left = Math.max(8, Math.min(width - 54, left))
+        while (placed.some(point => Math.abs(point.x - left) < 52 && Math.abs(point.y - top) < 17)) top += 18
         const visible = projected.onScreen
             && projected.x > -24 && projected.x < width + 24
-            && top > 34 && top < height - 38
+            && top > 24 && top < height - 30
         placed.push({ x: left, y: top })
         element.style.transform = `translate3d(${left}px, ${top}px, 0)`
         element.style.opacity = visible ? String(Math.max(.45, Math.min(1, 1.1 - Math.abs(projected.depth) * .45))) : '0'
@@ -362,6 +387,8 @@ onMounted(async () => {
     build()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    list.value?.addEventListener('scroll', onScroll, { passive: true })
+    page.value?.addEventListener('wheel', onWheel, { passive: false })
 })
 
 onBeforeUnmount(() => {
@@ -369,6 +396,8 @@ onBeforeUnmount(() => {
     if (scrollFrame) cancelAnimationFrame(scrollFrame)
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onScroll)
+    list.value?.removeEventListener('scroll', onScroll)
+    page.value?.removeEventListener('wheel', onWheel)
     stage?.dispose()
     stage = null
     group = null
@@ -385,7 +414,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .timeline-page {
-    --timeline-stage-height: clamp(250px, 34vh, 360px);
+    --timeline-stage-height: clamp(420px, calc(100dvh - var(--timeline-rail-top) - 128px), 660px);
     /* 移动端顶部是 48px 的本地导航条，桌面端才是完整导航高度。 */
     --timeline-rail-top: var(--vp-nav-height);
     width: 100%;
@@ -430,18 +459,19 @@ onBeforeUnmount(() => {
 }
 .timeline-page__years button.is-active small { color: var(--vp-c-brand-1); }
 
-.timeline-story { position: relative; margin-top: 16px; }
-.timeline-rail { position: sticky; top: calc(var(--timeline-rail-top) + var(--vp-layout-top-height, 0px)); z-index: 6; }
-/* 下方列表从舞台底部滑出，用一层底色渐变做淡入，避免生硬截断。 */
-.timeline-rail::after {
-    content: '';
-    position: absolute;
-    top: calc(100% - 1px);
-    left: 0;
-    right: 0;
-    height: 22px;
-    background: linear-gradient(var(--vp-c-bg), transparent);
-    pointer-events: none;
+/* 左侧星轨常驻、右侧归档滚动；两栏各自独立阅读。 */
+.timeline-story {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    margin-top: 20px;
+}
+.timeline-rail {
+    position: sticky;
+    top: calc(var(--timeline-rail-top) + var(--vp-layout-top-height, 0px) + 16px);
+    z-index: 6;
 }
 .timeline-rail__stage {
     position: relative;
@@ -470,7 +500,7 @@ onBeforeUnmount(() => {
     border-radius: 4px;
     background: #050c16cc;
     color: #cfe4f5;
-    font: 10px/1.4 var(--vp-font-family-mono);
+    font: 11px/1.4 var(--vp-font-family-mono);
     letter-spacing: 1px;
     pointer-events: auto;
     cursor: pointer;
@@ -503,12 +533,12 @@ onBeforeUnmount(() => {
 .timeline-rail__hint { position: absolute; left: 16px; bottom: 12px; margin: 0; color: #7f97ac; font-size: 10px; pointer-events: none; }
 .timeline-rail__fallback { position: absolute; inset: 44% 10% auto; margin: 0; text-align: center; color: #cfe0f5; font-size: 13px; }
 
-.timeline-list { margin: 34px 0 0; padding: 0; list-style: none; }
+.timeline-list { margin: 0; padding: 0; list-style: none; }
 .timeline-list__year {
     position: relative;
     padding: 0 0 32px 28px;
     border-left: 1px solid var(--blog-border);
-    scroll-margin-top: calc(var(--timeline-rail-top) + var(--vp-layout-top-height, 0px) + var(--timeline-stage-height) + 30px);
+    scroll-margin-top: calc(var(--timeline-rail-top) + var(--vp-layout-top-height, 0px) + 16px);
 }
 .timeline-list__year + .timeline-list__year { margin-top: 26px; }
 .timeline-list__year::before {
@@ -542,19 +572,74 @@ onBeforeUnmount(() => {
 .timeline-list__meta { display: flex; flex-shrink: 0; align-items: center; gap: 8px; color: var(--vp-c-text-2); font: 11px/1.5 var(--vp-font-family-mono); }
 .timeline-list__tag { padding: 1px 6px; border: 1px solid var(--blog-border); border-radius: 4px; }
 .timeline-list__meta time { font-variant-numeric: tabular-nums; }
-@media (max-height: 720px) {
-    .timeline-page { --timeline-stage-height: clamp(200px, 27vh, 280px); }
+/* 桌面整屏：标题与年份导航固定，右侧归档独立滚动。 */
+@media (min-width: 900px) and (min-height: 640px) {
+    .timeline-page {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        padding-bottom: 20px;
+    }
+    .timeline-page__head { flex-shrink: 0; }
+    .timeline-story {
+        flex: 1;
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        min-height: 0;
+        margin-top: 16px;
+    }
+    .timeline-rail {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+    .timeline-rail__stage {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+    }
+    .timeline-list {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--blog-border) transparent;
+    }
+    .timeline-list::-webkit-scrollbar { width: 8px; }
+    .timeline-list::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--blog-border); }
+    .timeline-list::-webkit-scrollbar-track { background: transparent; }
+    .timeline-list__year { scroll-margin-top: 8px; }
 }
 /* 960px 以下导航随页面滚走，顶部只剩 48px 的本地导航条。 */
 @media (max-width: 959px) {
     .timeline-page { --timeline-rail-top: 48px; }
+}
+/* 窄屏收成单列：星轨回到顶部常驻，归档在下方滚动。 */
+@media (max-width: 899px) {
+    .timeline-page { --timeline-stage-height: clamp(300px, 42dvh, 400px); }
+    .timeline-story { display: block; margin-top: 16px; }
+    .timeline-rail::after {
+        content: '';
+        position: absolute;
+        top: calc(100% - 1px);
+        left: 0;
+        right: 0;
+        height: 22px;
+        background: linear-gradient(var(--vp-c-bg), transparent);
+        pointer-events: none;
+    }
+    .timeline-list { margin-top: 28px; }
+    .timeline-list__year { scroll-margin-top: calc(var(--timeline-rail-top) + var(--vp-layout-top-height, 0px) + var(--timeline-stage-height) + 30px); }
 }
 @media (max-width: 767px) {
     .timeline-page { padding-top: 18px; }
     .timeline-page__head { align-items: flex-start; }
     .timeline-rail__readout { width: 112px; padding: 6px 8px 8px; }
     .timeline-rail__year { font-size: 21px; }
-    .timeline-list { margin-top: 28px; }
     .timeline-list__month a { flex-direction: column; gap: 2px; }
     .timeline-list__meta { flex-wrap: wrap; }
 }

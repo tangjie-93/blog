@@ -49,7 +49,8 @@ export default defineConfig({
       { text: '脑图', link: '/mindmap/' },
       { text: '标签', link: '/tags/' },
       { text: '时间线', link: '/timeline/' },
-      { text: '留言板', link: '/comments/' }
+      { text: '留言板', link: '/comments/' },
+      { text: '关于', link: '/about/' }
     ],
     sidebar,
     socialLinks: [{ icon: 'github', link: 'https://github.com/tangjie-93/blog' }],
