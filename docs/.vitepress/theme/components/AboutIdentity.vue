@@ -71,9 +71,10 @@
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog } from '../tags'
+import { uniqueArticles } from '../blog'
 import { createTimeline } from '../timeline'
 
-const articleCount = posts.filter(post => !/\/$/.test(post.url)).length
+const articleCount = uniqueArticles(posts).length
 const tagCount = createTagCatalog(posts).entries.length
 const years = createTimeline(posts)
 const startYear = years[years.length - 1]?.year ?? ''

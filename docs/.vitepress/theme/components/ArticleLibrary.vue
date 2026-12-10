@@ -2,12 +2,16 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
-import { data as posts } from '../../posts.data'
+import { data as allPosts } from '../../posts.data'
 import ArticleNebula from './ArticleNebula.vue'
 import BlogList from './BlogList.vue'
 import { parseArticleFilters, serializeArticleFilters } from '../articleDiscovery'
 import type { PostYearFilter } from '../blog'
+import { uniqueArticles } from '../blog'
 import { createTagCatalog } from '../tags'
+
+/** 侧栏、星图与列表共用同一批真实文章，目录首页不再计入篇数。 */
+const posts = uniqueArticles(allPosts)
 
 /** 同一套线性图标，颜色继承分类按钮，文字仍提供完整语义。 */
 const groupIcons: Record<string, string> = {

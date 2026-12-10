@@ -61,9 +61,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElButton, ElSelect, ElOption } from 'element-plus'
 import { withBase } from 'vitepress'
-import { data as posts } from '../../posts.data'
+import { data as allPosts } from '../../posts.data'
 import ArticleDates from './ArticleDates.vue'
-import { filterPosts, postYearCounts, renderInlineMarkdown, sortPostsByDate } from '../blog'
+import { filterPosts, postYearCounts, renderInlineMarkdown, sortPostsByDate, uniqueArticles } from '../blog'
 import type { PostDateOrder, PostYearFilter } from '../blog'
 import type { BlogListProps, ArticleViewMode as ViewMode } from '../../../../src/types/blog'
 import { searchArticles } from '../articleDiscovery'
@@ -72,6 +72,8 @@ import { useFitPageSize } from '../useFitPageSize'
 
 const props = defineProps<BlogListProps & { year?: 'all' | number | 'unknown', highlight?: string }>()
 const emit = defineEmits<{ 'update:year': [value: 'all' | number | 'unknown'] }>()
+/** 列表只展示真实文章，目录首页由专题入口承担，统计口径与其他页面一致。 */
+const posts = uniqueArticles(allPosts)
 const viewMode = ref<ViewMode>('cards')
 const viewStorageKey = 'blog-article-view'
 function setViewMode(mode: ViewMode): void {

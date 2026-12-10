@@ -154,6 +154,15 @@ export function filterPosts(posts: BlogPost[], filters: BlogListProps): BlogPost
     return posts.filter(post => (!filters.type || post.type === filters.type) && (!filters.tag || !/\/$|\/(?:README|index)\.html$/.test(post.url) && post.tags.includes(normalizeTag(filters.tag))))
 }
 
+/** 目录首页不是文章；同一 URL 只计一次，列表与统计共用这一口径。 */
+export function uniqueArticles(posts: BlogPost[]): BlogPost[] {
+    return [...new Map(
+        posts
+            .filter(post => !/\/$|\/(?:README|index)\.html$/.test(post.url))
+            .map(post => [post.url, post]),
+    ).values()]
+}
+
 export type PostYearFilter = 'all' | number | 'unknown'
 export type PostDateOrder = 'newest' | 'oldest'
 
