@@ -56,10 +56,10 @@
                 <section class="about-panel">
                     <h2>{{ tr('站点数据') }}</h2>
                     <dl class="about-stats">
-                        <div><dt>{{ tr('笔记') }}</dt><dd>{{ articleCount }}</dd><span>{{ isEn ? 'notes' : '篇' }}</span></div>
-                        <div><dt>{{ tr('标签') }}</dt><dd>{{ tagCount }}</dd><span>{{ isEn ? 'tags' : '个' }}</span></div>
-                        <div><dt>{{ tr('起始') }}</dt><dd>{{ startYear }}</dd><span>{{ isEn ? 'since' : '年' }}</span></div>
-                        <div><dt>{{ tr('最近') }}</dt><dd>{{ latestYear }}</dd><span>{{ isEn ? 'latest' : '年' }}</span></div>
+                        <div><dt>{{ tr('笔记') }}</dt><dd>{{ articleCount }}</dd><span v-if="!isEn">篇</span></div>
+                        <div><dt>{{ tr('标签') }}</dt><dd>{{ tagCount }}</dd><span v-if="!isEn">个</span></div>
+                        <div><dt>{{ tr('起始') }}</dt><dd>{{ startYear }}</dd><span v-if="!isEn">年</span></div>
+                        <div><dt>{{ tr('最近') }}</dt><dd>{{ latestYear }}</dd><span v-if="!isEn">年</span></div>
                     </dl>
                     <p class="about-panel__foot">{{ tr('数据来自文章归档，构建期静态注入。') }}</p>
                 </section>

@@ -69,8 +69,9 @@ export default {
             'aside-outline-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'ring' }) : null,
             'doc-after': () => {
                 if (!isArticle()) return null
-                const url = getPostPageUrl(page.value.relativePath)
-                const post = posts.find(post => post.url === url)
+                // cleanUrls 下文章链接没有 .html，而 getPostPageUrl 仍带后缀，需要归一后比较。
+                const url = getPostPageUrl(page.value.relativePath).replace(/\.html$/, '')
+                const post = posts.find(post => post.url.replace(/\.html$/, '') === url)
                 return [post ? h(ArticleDates, { post, class: 'article-footer-dates' }) : null,
                     post && !post.url.endsWith('/') ? h(ArticleConnections, { post }) : null, h(Valine)]
             },

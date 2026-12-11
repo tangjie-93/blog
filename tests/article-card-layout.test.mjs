@@ -51,7 +51,7 @@ test('list rows omit navigation arrows and reclaim the title spacing', () => {
 test('article toolbar pairs the active title and result count with time and view controls', () => {
   const template = parse(source).descriptor.template.content
   const toolbar = template.slice(template.indexOf('class="blog-list__view-toolbar"'), template.indexOf('ref="gridViewport"'))
-  assert.match(toolbar, /<h1>\{\{ props.title \|\| tr\('全部文章'\) \}\}<\/h1><span>\{\{ filteredPosts.length \}\} \{\{ isEn \? 'articles' : '篇' \}\}<\/span>/)
+  assert.match(toolbar, /<h1>\{\{ props.title \|\| tr\('全部文章'\) \}\}<\/h1><span>\{\{ filteredPosts.length \}\} \{\{ isEn \? 'posts' : '篇' \}\}<\/span>/)
   assert.match(toolbar, /class="blog-list__view-controls"[\s\S]*v-model="selectedYear"[^>]+:aria-label="tr\('筛选创建年份'\)"/)
   assert.match(toolbar, /<template #header><span class="blog-list__year-hint">\{\{ tr\('按创建日期统计'\) \}\}<\/span><\/template>/)
   assert.match(toolbar, /v-model="dateOrder"[^>]+:aria-label="tr\('按创建日期排序'\)"/)
@@ -100,8 +100,9 @@ test('article topics, resources and time controls share one scrollable toolbar r
   const toolbar = library.indexOf('<template v-if="activeGroup" #toolbar>')
   const template = parse(source).descriptor.template.content
   assert.match(template, /class="blog-list__view-toolbar"[\s\S]*<slot name="toolbar" \/>\s*<div class="blog-list__view-controls">/)
-  assert.match(source, /\.blog-list__view-toolbar \{[^}]*overflow-x: auto;/)
-  assert.doesNotMatch(source, /\.blog-list__view-toolbar \{[^}]*flex-wrap: wrap/)
+  const baseToolbar = source.match(/\.blog-list__view-toolbar \{[^}]*overflow-x: auto;[^}]*\}/)
+  assert.ok(baseToolbar)
+  assert.doesNotMatch(baseToolbar[0], /flex-wrap: wrap/)
   assert.ok(library.indexOf('<BlogList') < toolbar)
   const topics = library.indexOf('class="library-topics"', toolbar)
   const resources = library.indexOf('class="library-resources"', topics)

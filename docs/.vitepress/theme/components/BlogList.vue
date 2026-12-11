@@ -1,8 +1,8 @@
 <template>
-    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list' }" :aria-label="tr('文章列表')">
+    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list', 'blog-list--en': isEn }" :aria-label="tr('文章列表')">
         <div class="blog-list__view-toolbar">
             <div class="blog-list__heading">
-                <h1>{{ props.title || tr('全部文章') }}</h1><span>{{ filteredPosts.length }} {{ isEn ? 'articles' : '篇' }}</span>
+                <h1>{{ props.title || tr('全部文章') }}</h1><span>{{ filteredPosts.length }} {{ isEn ? 'posts' : '篇' }}</span>
             </div>
             <slot name="toolbar" />
             <div class="blog-list__view-controls">
@@ -386,6 +386,10 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         & .blog-list__pagination-controls { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; }
         & .el-button { min-width: 0; padding-inline: 8px; }
         & .blog-list__page-select { width: 130px; }
+        /* 窄屏下英文标签更长，工具栏改为换行，避免下拉与视图切换被裁掉。 */
+        & .blog-list__view-toolbar { flex-wrap: wrap; overflow-x: visible; gap: 10px; }
+        & .blog-list__view-controls { width: 100%; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; }
+        & .blog-list__view-switch { margin-left: auto; }
     }
     & .blog-list__view-toolbar { display: flex; align-items: center; gap: 16px; flex-shrink: 0; min-width: 0; padding: 2px 0 12px; overflow-x: auto; }
     & .blog-list__heading {
@@ -397,6 +401,9 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
     & .blog-list__view-controls { margin-left: auto; }
     & .blog-list__year-select { width: 160px; }
     & .blog-list__sort-select { width: 136px; }
+    /* 英文年份标签更长，加宽下拉避免出现省略号。 */
+    &.blog-list--en .blog-list__year-select { width: 200px; }
+    &.blog-list--en .blog-list__sort-select { width: 150px; }
     & .blog-list__view-switch {
         display: inline-flex; flex-shrink: 0; gap: 3px; height: 44px; box-sizing: border-box; padding: 3px; border: 1px solid var(--blog-border); border-radius: 8px; background: var(--blog-panel);
         & button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border-radius: 5px; color: var(--vp-c-text-2); font-size: 12px; line-height: 1.5; cursor: pointer; }

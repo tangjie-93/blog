@@ -33,6 +33,7 @@ const EN_TEXT: Record<string, string> = {
     '文章': 'Articles',
     'AI 工具箱': 'AI Toolbox',
     '脑图': 'Mind map',
+    '文章脑图': 'Mind map',
     '标签': 'Tags',
     '时间线': 'Timeline',
     '留言板': 'Guestbook',

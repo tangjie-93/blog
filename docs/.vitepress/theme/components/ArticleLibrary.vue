@@ -167,7 +167,7 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
         display: grid; gap: 6px;
         & button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 11px 12px; border-radius: 9px; text-align: left; font-size: 15px; line-height: 1.5; cursor: pointer; }
         & .library-group-icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-        & button > span { flex: 1; white-space: nowrap; }
+        & button > span { flex: 1; min-width: 0; white-space: normal; }
         & small { min-width: 26px; text-align: right; color: var(--blog-muted); font: 12px/1.5 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
         & button[aria-pressed='true'] small { color: inherit; }
     }

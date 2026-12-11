@@ -395,7 +395,7 @@ function paint(now: number): void {
         const active = !focus || focus === cluster.id
         // 簇间距放不下标签时只保留当前命中的那个，其余靠悬停/点击确认。
         if (width / clusters.length < 92 && !(focus && active)) continue
-        const text = `${cluster.label} · ${activeCountIn(cluster)}`
+        const text = `${clusterText(cluster)} · ${activeCountIn(cluster)}`
         const bottom = Math.min(height - 10, cluster.cy + cluster.radius + 9)
         const textWidth = paint.measureText(text).width
         const centerX = clamp(cluster.cx, textWidth / 2 + 8, width - textWidth / 2 - 8)
@@ -408,6 +408,22 @@ function paint(now: number): void {
         paint.fillText(text, centerX, bottom + .5)
     }
     paint.globalAlpha = 1
+}
+
+/** 星云标签空间有限，英文用短名，避免相邻星簇的标签互相重叠。 */
+const EN_CLUSTER_LABEL: Record<string, string> = {
+    languages: 'Languages',
+    engineering: 'Frameworks',
+    ai: 'AI',
+    backend: 'Backend',
+    graphics: 'Graphics',
+    source: 'Algorithms',
+    indie: 'Indie',
+    other: 'Other',
+}
+
+function clusterText(cluster: NebulaCluster): string {
+    return isEn.value ? EN_CLUSTER_LABEL[cluster.id] ?? cluster.label : cluster.label
 }
 
 function requestPaint(): void {

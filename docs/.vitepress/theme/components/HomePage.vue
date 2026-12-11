@@ -89,7 +89,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
             <HeroDeepSpace />
             <div class="home-page__intro">
                 <p class="home-page__eyebrow"><span /> A DEVELOPER’S DIGITAL GARDEN</p>
-                <h1 id="home-title">{{ tr('保持好奇，探索') }}<span>{{ tr('技术边界。') }}</span></h1>
+                <h1 id="home-title">{{ tr('保持好奇，探索') }}<span v-if="isEn" aria-hidden="true">&nbsp;</span><span>{{ tr('技术边界。') }}</span></h1>
                 <p class="home-page__description">{{ tr('你好，我是 Tang Jie。记录前端、AI 与工程实践。') }}</p>
             </div>
             <div class="home-page__hero-controls">
@@ -186,8 +186,6 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 .home-page__eyebrow > span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .home-page h1 { margin: 0; font-size: clamp(20px, 2vw, 32px); line-height: 1.25; font-weight: 700; letter-spacing: -.7px; }
 .home-page h1 span, .home-page__post-arrow { color: var(--vp-c-brand-1); }
-/* 中英文案拼接时补一个空格，中文标题不需要。 */
-.home-page--en h1 span::before { content: ' '; }
 .home-page__description { margin-top: 4px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6; }
 .home-page__hero-controls { display: flex; align-items: center; gap: clamp(12px, 1.5vw, 20px); }
 .home-page__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

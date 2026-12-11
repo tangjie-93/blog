@@ -91,6 +91,20 @@ function isoDate(value: unknown): string {
   return ''
 }
 
+/** 中英两个文件都存在才输出 hreflang，避免单向标记被搜索引擎忽略。 */
+function localeAlternates(page: string): { zh: string; en: string } | null {
+  if (page === '404.md') return null
+  const isEn = page.startsWith('en/')
+  const zhPage = isEn ? page.slice(3) : page
+  const enPage = isEn ? page : `en/${page}`
+  const exists = (value: string) => {
+    const dir = value.replace(/(^|\/)(?:README|index)\.md$/i, '$1')
+    return [dir, `${dir}README.md`, `${dir}index.md`].some(path => existsSync(join(docsDir, path)) && path.endsWith('.md'))
+  }
+  if (!exists(zhPage) || !exists(enPage)) return null
+  return { zh: absoluteUrl(zhPage), en: absoluteUrl(enPage) }
+}
+
 const homeUrl = new URL(`${canonicalBasePath}/`, siteUrl).href
 const articleIndexUrl = new URL(`${canonicalBasePath}/articles/`, siteUrl).href
 
@@ -180,7 +194,7 @@ export default defineConfig({
   sitemap: {
     hostname: siteUrl,
     transformItems: items => items
-      .filter(item => !/(?:^|\/)(?:en\/)?stats(?:\/|$)/.test(item.url))
+      .filter(item => !/(?:^|\/)(?:en\/)?stats(?:\/|$)/.test(item.url) && !/\/examples\//.test(item.url))
       .map(item => {
         let path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
         if (canonicalClean) path = path.replace(/\.html$/, '')
@@ -232,6 +246,17 @@ export default defineConfig({
     if (page === '404.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
     // 访问统计属于运营面板，不参与搜索收录。
     if (/^(?:en\/)?stats\/(?:README|index)\.md$/i.test(page) || page === 'stats.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
+    // RAG 示例数据只服务于演示，内容极薄，不参与收录。
+    if (/\/examples\//.test(page)) head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
+    const alternates = localeAlternates(page)
+    if (alternates) {
+      head.push(
+        ['link', { rel: 'alternate', hreflang: 'zh-CN', href: alternates.zh }],
+        ['link', { rel: 'alternate', hreflang: 'en-US', href: alternates.en }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: alternates.zh }],
+        ['meta', { property: 'og:locale:alternate', content: isEn ? 'zh_CN' : 'en_US' }]
+      )
+    }
     if (page === 'index.md' || page === 'en/index.md') {
       head.push(jsonLd({
         '@context': 'https://schema.org',
