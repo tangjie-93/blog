@@ -22,12 +22,13 @@ interface VisitRow {
 interface StatsResponse {
     generatedAt: number
     days: number
+    authorized: boolean
     today: Counts & { day: string }
     total: Counts
     trend: TrendDay[]
     pages: PageRow[]
     referrers: ReferrerRow[]
-    visits: { total: number; limit: number; offset: number; rows: VisitRow[] }
+    visits: { total: number; limit: number; offset: number; rows: VisitRow[] } | null
 }
 
 const TOKEN_KEY = 'tj-analytics-token'
@@ -36,6 +37,7 @@ const PAGE_SIZE = 50
 const token = ref('')
 const loading = ref(false)
 const error = ref('')
+const tokenRejected = ref(false)
 const data = ref<StatsResponse | null>(null)
 const days = ref(30)
 const offset = ref(0)
@@ -47,8 +49,25 @@ const endpoint = computed(() => apiOrigin.value === null
 
 const titleMap = new Map(posts.map(post => [post.url, post.title]))
 
+function decodePath(value: string): string {
+    try {
+        return decodeURIComponent(value)
+    } catch {
+        return value
+    }
+}
+
+/** 上报路径是编码形式，查标题前统一解码，否则中文路径匹配不上。 */
+const decodedTitleMap = new Map(posts.map(post => [decodePath(post.url), post.title]))
+
+/** 旧 GitHub Pages 的路径带 /blog 前缀和 .html 后缀，统一还原成站内逻辑路径。 */
+function normalizeInternalPath(value: string): string {
+    const path = decodePath(value).replace(/^\/blog(?=\/|$)/, '').replace(/\.html$/, '')
+    return path || '/'
+}
+
 function pageTitle(path: string): string {
-    return titleMap.get(path) ?? path
+    return titleMap.get(path) ?? decodedTitleMap.get(normalizeInternalPath(path)) ?? decodePath(path)
 }
 
 const timeFormat = new Intl.DateTimeFormat('zh-CN', {
@@ -67,10 +86,13 @@ function formatDay(day: string): string {
 
 function referrerLabel(referrer: string): string {
     if (!referrer) return '直接访问'
-    if (referrer.startsWith('/')) return `站内 · ${referrer}`
+    if (referrer.startsWith('/')) {
+        const path = normalizeInternalPath(referrer)
+        return `站内 · ${decodedTitleMap.get(path) ?? (path === '/' ? '首页' : path)}`
+    }
     try {
         const url = new URL(referrer)
-        return `${url.hostname}${url.pathname === '/' ? '' : url.pathname}`
+        return `${url.hostname}${url.pathname === '/' ? '' : decodePath(url.pathname)}`
     } catch {
         return referrer
     }
@@ -100,19 +122,26 @@ const pageMax = computed(() => Math.max(1, data.value?.pages[0]?.pv ?? 1))
 
 const weekPv = computed(() => trendSeries.value.slice(-7).reduce((sum, day) => sum + day.pv, 0))
 
-const pageCount = computed(() => data.value ? Math.max(1, Math.ceil(data.value.visits.total / PAGE_SIZE)) : 1)
-const pageIndex = computed(() => data.value ? Math.floor(data.value.visits.offset / PAGE_SIZE) : 0)
+const pageCount = computed(() => data.value?.visits ? Math.max(1, Math.ceil(data.value.visits.total / PAGE_SIZE)) : 1)
+const pageIndex = computed(() => data.value?.visits ? Math.floor(data.value.visits.offset / PAGE_SIZE) : 0)
 
-async function load(nextOffset = offset.value): Promise<void> {
+async function load(nextOffset = offset.value, useToken = token.value): Promise<void> {
     // 本地开发时默认查询线上 Cloudflare 接口，便于随时查看真实数据。
     const origin = apiOrigin.value ?? DEFAULT_ANALYTICS_ORIGIN
     loading.value = true
     error.value = ''
     try {
         const response = await fetch(`${origin}/api/stats?days=${days.value}&limit=${PAGE_SIZE}&offset=${nextOffset}`, {
-            headers: { 'x-analytics-token': token.value },
+            headers: useToken ? { 'x-analytics-token': useToken } : {},
         })
         if (response.status === 401) {
+            // 令牌失效时退回公开汇总，避免整个页面只剩一个错误提示。
+            if (useToken) {
+                token.value = ''
+                tokenRejected.value = true
+                try { sessionStorage.removeItem(TOKEN_KEY) } catch { /* 忽略 */ }
+                return load(nextOffset, '')
+            }
             data.value = null
             error.value = '访问令牌不正确。'
             return
@@ -121,14 +150,15 @@ async function load(nextOffset = offset.value): Promise<void> {
             const detail = await response.json().catch(() => ({}))
             error.value = detail.error === 'missing_binding'
                 ? '统计接口尚未绑定 D1 数据库（ANALYTICS_DB）。'
-                : detail.error === 'missing_token'
-                    ? 'Cloudflare 尚未配置 ANALYTICS_TOKEN。'
-                    : `请求失败（HTTP ${response.status}）。`
+                : `请求失败（HTTP ${response.status}）。`
             return
         }
         data.value = await response.json() as StatsResponse
         offset.value = nextOffset
-        try { sessionStorage.setItem(TOKEN_KEY, token.value) } catch { /* 忽略隐私模式下的存储失败 */ }
+        if (data.value.authorized) {
+            tokenRejected.value = false
+            try { sessionStorage.setItem(TOKEN_KEY, token.value) } catch { /* 忽略隐私模式下的存储失败 */ }
+        }
     } catch {
         error.value = `无法连接统计接口：${endpoint.value}`
     } finally {
@@ -143,38 +173,28 @@ function changeDays(): void {
 function resetToken(): void {
     try { sessionStorage.removeItem(TOKEN_KEY) } catch { /* 忽略 */ }
     token.value = ''
-    data.value = null
-    error.value = ''
+    void load(0, '')
 }
 
 onMounted(() => {
     apiOrigin.value = resolveAnalyticsOrigin(window.location, import.meta.env.VITE_ANALYTICS_ORIGIN)
     try {
         const saved = sessionStorage.getItem(TOKEN_KEY)
-        if (saved) {
-            token.value = saved
-            void load(0)
-        }
+        if (saved) token.value = saved
     } catch { /* 忽略 */ }
+    void load(0)
 })
 </script>
 
 <template>
     <main class="visit-stats">
         <header class="visit-stats__head">
-            <p class="visit-stats__kicker">ANALYTICS / PRIVATE</p>
+            <p class="visit-stats__kicker">ANALYTICS / PUBLIC</p>
             <h1>访问统计</h1>
-            <p class="visit-stats__intro">记录每一次访问的页面、来源、IP 与时间，数据只保存在你的 Cloudflare D1。</p>
+            <p class="visit-stats__intro">汇总数据（浏览量、趋势、热门页面、来源）对所有人开放；访问明细含 IP 与地区，输入令牌后才会显示。</p>
         </header>
 
-        <form v-if="!data" class="visit-stats__token" @submit.prevent="load(0)">
-            <label>
-                <span>访问令牌</span>
-                <input v-model="token" type="password" autocomplete="current-password" placeholder="ANALYTICS_TOKEN">
-            </label>
-            <button type="submit" :disabled="loading || !token.trim()">{{ loading ? '查询中…' : '查看统计' }}</button>
-            <p class="visit-stats__hint">令牌仅保存在当前浏览器会话，接口地址：<code>{{ endpoint }}</code></p>
-        </form>
+        <p v-if="loading && !data" class="visit-stats__loading">统计数据加载中…</p>
 
         <p v-if="error" class="visit-stats__error">{{ error }}</p>
 
@@ -185,7 +205,7 @@ onMounted(() => {
                 </div>
                 <div class="visit-stats__actions">
                     <button type="button" :disabled="loading" @click="load()">{{ loading ? '刷新中…' : '刷新' }}</button>
-                    <button type="button" @click="resetToken">更换令牌</button>
+                    <button v-if="data.visits" type="button" @click="resetToken">更换令牌</button>
                 </div>
             </section>
 
@@ -230,7 +250,7 @@ onMounted(() => {
                     <header><h2>热门页面</h2><p>近 {{ data.days }} 天</p></header>
                     <ol class="visit-stats__pages">
                         <li v-for="page in data.pages.slice(0, 10)" :key="page.page">
-                            <a :href="withBase(page.page)" :title="page.page">
+                            <a :href="withBase(page.page)" :title="decodePath(page.page)">
                                 <span>{{ pageTitle(page.page) }}</span>
                                 <em>{{ page.pv }} PV · {{ page.uv }} UV</em>
                                 <i :style="{ width: `${Math.max(4, Math.round(page.pv / pageMax * 100))}%` }" />
@@ -252,7 +272,7 @@ onMounted(() => {
                 </section>
             </div>
 
-            <section class="visit-stats__panel">
+            <section v-if="data.visits" class="visit-stats__panel">
                 <header>
                     <h2>访问明细</h2>
                     <p>{{ data.visits.total }} 条 · 第 {{ pageIndex + 1 }} / {{ pageCount }} 页</p>
@@ -263,12 +283,12 @@ onMounted(() => {
                         <tbody>
                             <tr v-for="row in data.visits.rows" :key="`${row.created_at}-${row.ip}-${row.page}`">
                                 <td class="visit-stats__time">{{ formatTime(row.created_at) }}</td>
-                                <td>
+                                <td class="visit-stats__page">
                                     <a :href="withBase(row.page)" :title="row.url">{{ pageTitle(row.page) }}</a>
                                 </td>
                                 <td class="visit-stats__ip">{{ row.ip || '—' }}</td>
-                                <td>{{ place(row) }}</td>
-                                <td class="visit-stats__ref" :title="row.referrer">{{ referrerLabel(row.referrer) }}</td>
+                                <td class="visit-stats__place">{{ place(row) }}</td>
+                                <td class="visit-stats__ref" :title="decodePath(row.referrer)">{{ referrerLabel(row.referrer) }}</td>
                             </tr>
                             <tr v-if="!data.visits.rows.length"><td colspan="5" class="is-empty">暂无访问记录。</td></tr>
                         </tbody>
@@ -278,6 +298,22 @@ onMounted(() => {
                     <button type="button" :disabled="pageIndex <= 0 || loading" @click="load(offset - PAGE_SIZE)">上一页</button>
                     <button type="button" :disabled="pageIndex + 1 >= pageCount || loading" @click="load(offset + PAGE_SIZE)">下一页</button>
                 </div>
+            </section>
+
+            <section v-else class="visit-stats__panel">
+                <header>
+                    <h2>访问明细</h2>
+                    <p>含 IP 与地区，仅限本人查看</p>
+                </header>
+                <form class="visit-stats__token" @submit.prevent="load(0, token.trim())">
+                    <label>
+                        <span>访问令牌</span>
+                        <input v-model="token" type="password" autocomplete="current-password" placeholder="ANALYTICS_TOKEN">
+                    </label>
+                    <button type="submit" :disabled="loading || !token.trim()">{{ loading ? '校验中…' : '解锁明细' }}</button>
+                    <p v-if="tokenRejected" class="visit-stats__hint visit-stats__hint--warn">上次输入的令牌不正确，已显示公开统计。</p>
+                    <p class="visit-stats__hint">令牌只保存在当前浏览器会话；接口：<code>{{ endpoint }}</code></p>
+                </form>
             </section>
         </template>
     </main>
@@ -336,8 +372,11 @@ onMounted(() => {
 .visit-stats__token button:disabled,
 .visit-stats__pager button:disabled { opacity: .45; cursor: not-allowed; }
 .visit-stats__hint { margin: 0; font-size: 12px; color: var(--vp-c-text-3); }
+.visit-stats__hint--warn { color: #f0a34a; }
 .visit-stats__hint code { font-size: 11px; }
 .visit-stats__error { margin: 18px 0 0; padding: 10px 12px; border-radius: 8px; background: #ef444412; color: #ef4444; font-size: 13px; }
+.visit-stats__loading { margin: 18px 0 0; color: var(--vp-c-text-3); font-size: 13px; }
+.visit-stats__panel .visit-stats__token { margin-top: 0; padding: 0; border: 0; background: none; }
 .visit-stats__bar { margin-top: 24px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .visit-stats__range, .visit-stats__actions { display: flex; gap: 8px; }
 .visit-stats__range button.is-active { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); background: color-mix(in srgb, var(--vp-c-brand-1) 10%, transparent); }
@@ -396,8 +435,8 @@ onMounted(() => {
 .visit-stats__referrers li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--blog-border); font-size: 13px; }
 .visit-stats__referrers span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visit-stats__referrers em { font: 12px/1.5 var(--vp-font-family-mono); color: var(--vp-c-text-3); font-style: normal; }
-.visit-stats__table-wrap { overflow-x: auto; }
-.visit-stats__table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.visit-stats__table-wrap { overflow-x: hidden; }
+.visit-stats__table-wrap table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .visit-stats__table-wrap th {
     text-align: left;
     padding: 8px 10px;
@@ -410,12 +449,26 @@ onMounted(() => {
 .visit-stats__table-wrap td { padding: 9px 10px; border-bottom: 1px solid var(--blog-border); vertical-align: top; }
 .visit-stats__table-wrap a { color: inherit; text-decoration: none; }
 .visit-stats__table-wrap a:hover { color: var(--vp-c-brand-1); }
-.visit-stats__time, .visit-stats__ip { font-family: var(--vp-font-family-mono); white-space: nowrap; }
-.visit-stats__ref { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vp-c-text-2); }
+/* 固定列宽：时间/IP 定量，页面列收窄并单行省略，地区与来源按比例加宽，地区允许换行完整显示。 */
+.visit-stats__table-wrap th:nth-child(1), .visit-stats__table-wrap td:nth-child(1) { width: 128px; }
+.visit-stats__table-wrap th:nth-child(2), .visit-stats__table-wrap td:nth-child(2) { width: 36%; }
+.visit-stats__table-wrap th:nth-child(3), .visit-stats__table-wrap td:nth-child(3) { width: 132px; }
+.visit-stats__table-wrap th:nth-child(4), .visit-stats__table-wrap td:nth-child(4) { width: 22%; }
+.visit-stats__table-wrap th:nth-child(5), .visit-stats__table-wrap td:nth-child(5) { width: 22%; }
+.visit-stats__time, .visit-stats__ip { font-family: var(--vp-font-family-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visit-stats__page a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-stats__place { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.visit-stats__ref { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--vp-c-text-2); }
 .visit-stats__pager { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .is-empty { color: var(--vp-c-text-3); text-align: center; padding: 12px 0; }
 @media (max-width: 767px) {
     .visit-stats__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .visit-stats__grid { grid-template-columns: minmax(0, 1fr); }
+    .visit-stats__table-wrap th:nth-child(1), .visit-stats__table-wrap td:nth-child(1) { width: 84px; }
+    .visit-stats__table-wrap th:nth-child(2), .visit-stats__table-wrap td:nth-child(2) { width: 38%; }
+    .visit-stats__table-wrap th:nth-child(3), .visit-stats__table-wrap td:nth-child(3) { width: 82px; }
+    .visit-stats__table-wrap th:nth-child(4), .visit-stats__table-wrap td:nth-child(4) { width: 24%; }
+    .visit-stats__table-wrap th:nth-child(5), .visit-stats__table-wrap td:nth-child(5) { width: 24%; }
+    .visit-stats__time, .visit-stats__ip { white-space: normal; overflow-wrap: anywhere; }
 }
 </style>

@@ -13,7 +13,7 @@ test('explicit comment embeds render on the guestbook as well as articles', asyn
   for (const relativePath of ['comments/README.md', 'comments/index.md', 'articles/vue/test.md']) {
     const html = await renderToString(Vue.createSSRApp({
       render,
-      setup: () => ({ page: { relativePath }, error: '', documentHtml: '', commentPath: '', commentFrame: null, syncCommentTheme() {} }),
+      setup: () => ({ page: { relativePath }, error: '', documentHtml: '', commentPath: '', commentFrame: null, syncCommentTheme() {}, tr: text => text }),
     }))
     assert.match(html, /class="blog-comments"/, relativePath)
     assert.match(html, /正在加载评论/, relativePath)

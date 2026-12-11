@@ -1,10 +1,20 @@
 import type { CommentSettings } from '../../../src/types/blog.ts'
 
 /** 构建隔离评论文档；转义脚本输入以保护包含特殊字符的标题和路径。 */
-export function createCommentDocument(scriptUrl: string, styleUrl: string, path: string, title: string, settings: CommentSettings): string {
+export function createCommentDocument(scriptUrl: string, styleUrl: string, path: string, title: string, settings: CommentSettings, lang = 'zh-CN'): string {
+    const isEn = lang.toLowerCase().startsWith('en')
+    const text = {
+        htmlLang: isEn ? 'en' : 'zh-CN',
+        loading: isEn ? 'Loading comments…' : '正在加载评论…',
+        views: isEn ? 'Views: ' : '阅读量：',
+        failed: isEn ? 'Comments are unavailable. Please refresh and try again.' : '评论暂时无法加载，请刷新页面重试。',
+        placeholder: isEn ? 'Leave your thoughts…' : '留下你的想法…',
+        published: isEn ? 'Published (Beijing time UTC+8)' : '发布时间（北京时间 UTC+8）',
+        author: isEn ? 'Author' : '博主'
+    }
     const config = JSON.stringify({ ...settings, path, title, scriptUrl, styleUrl }).replace(/</g, '\\u003c')
     return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${text.htmlLang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root { --panel:#fff; --text:#152b32; --muted:#597179; --border:#d5e2e3; --soft:#eef3f3; --brand:#087d70; }
 :root[data-theme="dark"] { color-scheme:dark; --panel:#101b25; --text:#f1f5f9; --muted:#adbdcc; --border:#344657; --soft:#0d151e; --brand:#58e5cb; }
@@ -28,7 +38,7 @@ body { display:flow-root; margin:0; padding:24px; font:14px/1.6 system-ui,sans-s
 a[href],button,input,textarea,select,[role="button"] { transition:color 180ms ease,background-color 180ms ease; }
 @media (prefers-reduced-motion:reduce) { a[href],button,input,textarea,select,[role="button"] { transition:none; } }
 </style></head>
-<body><p id="message" role="status">正在加载评论…</p><p class="comment-visitors">阅读量：<span class="waline-pageview-count">—</span></p><div id="comments"></div>
+<body><p id="message" role="status">${text.loading}</p><p class="comment-visitors">${text.views}<span class="waline-pageview-count">—</span></p><div id="comments"></div>
 <script>
 const config=${config};
 document.title=config.title;
@@ -43,9 +53,9 @@ function renderMetadata(){
         if(!item||!head)return;
         let date=head.querySelector('.comment-date');
         if(!date){date=document.createElement('time');date.className='comment-date';head.querySelector('.wl-time')?.after(date);}
-        if(date.dateTime!==item.iso){date.dateTime=item.iso;date.textContent=item.text;date.title='发布时间（北京时间 UTC+8）';}
+        if(date.dateTime!==item.iso){date.dateTime=item.iso;date.textContent=item.text;date.title='${text.published}';}
         let badge=head.querySelector('.comment-author');
-        if(item.admin&&!badge){badge=document.createElement('span');badge.className='comment-author';badge.textContent='博主';head.querySelector('.wl-nick')?.after(badge);}
+        if(item.admin&&!badge){badge=document.createElement('span');badge.className='comment-author';badge.textContent='${text.author}';head.querySelector('.wl-nick')?.after(badge);}
         if(!item.admin)badge?.remove();
     });
 }
@@ -78,12 +88,12 @@ addEventListener('pagehide',()=>{resizeObserver.disconnect();metadataObserver.di
 document.querySelector('.waline-pageview-count').dataset.path=config.path;
 const script=document.createElement('script');
 script.src=config.scriptUrl;
-script.onerror=()=>{document.getElementById('message').textContent='评论暂时无法加载，请刷新页面重试。'};
+script.onerror=()=>{document.getElementById('message').textContent='${text.failed}'};
 script.onload=()=>{
     try {
-        instance=Waline.init({el:'#comments',serverURL:config.serverURL,path:config.path,pageview:true,lang:'zh-CN',dark:'html[data-theme="dark"]',meta:['nick','mail'],requiredMeta:[],login:'disable',locale:{placeholder:'留下你的想法…'},emoji:false,search:false,imageUploader:false});
+        instance=Waline.init({el:'#comments',serverURL:config.serverURL,path:config.path,pageview:true,lang:'${isEn ? 'en' : 'zh-CN'}',dark:'html[data-theme="dark"]',meta:['nick','mail'],requiredMeta:[],login:'disable',locale:{placeholder:'${text.placeholder}'},emoji:false,search:false,imageUploader:false});
         document.getElementById('message').remove();
-    } catch(error) { document.getElementById('message').textContent='评论暂时无法加载，请刷新页面重试。'; }
+    } catch(error) { document.getElementById('message').textContent='${text.failed}'; }
 };
 const style=document.createElement('link');
 style.rel='stylesheet';

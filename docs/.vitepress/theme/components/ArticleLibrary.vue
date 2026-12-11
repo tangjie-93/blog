@@ -9,6 +9,9 @@ import { parseArticleFilters, serializeArticleFilters } from '../articleDiscover
 import type { PostYearFilter } from '../blog'
 import { uniqueArticles } from '../blog'
 import { createTagCatalog } from '../tags'
+import { useI18n } from '../i18n'
+
+const { tr } = useI18n()
 
 /** 侧栏、星图与列表共用同一批真实文章，目录首页不再计入篇数。 */
 const posts = uniqueArticles(allPosts)
@@ -40,7 +43,9 @@ const highlightedUrl = ref('')
 const tagOptions = createTagCatalog(posts).entries
 const hasFilters = computed(() => Boolean(query.value || selectedTag.value || selectedGroup.value || selectedCategory.value))
 const activeGroup = computed(() => articleGroups.find(group => group.id === selectedGroup.value))
-const title = computed(() => selectedCategory.value ? categoryLabels[selectedCategory.value] || selectedCategory.value : activeGroup.value?.text || '全部文章')
+const title = computed(() => selectedCategory.value
+    ? tr(categoryLabels[selectedCategory.value] || selectedCategory.value)
+    : tr(activeGroup.value?.text || '全部文章'))
 const count = (categories: string[]) => posts.filter(post => categories.includes(postCategory(post.url))).length
 /** 切换文章方向与专题，其余查询条件保持不变。 */
 function select(group: string, category = ''): void {
@@ -92,24 +97,24 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
 
 <template>
     <div class="article-library">
-        <aside class="library-sidebar" aria-label="技术分类">
-            <div class="library-sidebar__heading"><span>LIBRARY</span><strong>按方向探索</strong></div>
-            <nav class="library-groups" aria-label="选择文章大类">
-                <button type="button" class="blog-choice" :aria-pressed="!selectedGroup" @click="select('')"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg><span>全部文章</span><small>{{ posts.length }}</small></button>
-                <button v-for="group in articleGroups" :key="group.id" type="button" class="blog-choice" :aria-pressed="selectedGroup === group.id" @click="select(group.id)"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="groupIcons[group.id]" /></svg><span>{{ group.text }}</span><small>{{ count(group.categories) }}</small></button>
+        <aside class="library-sidebar" :aria-label="tr('技术分类')">
+            <div class="library-sidebar__heading"><span>LIBRARY</span><strong>{{ tr('按方向探索') }}</strong></div>
+            <nav class="library-groups" :aria-label="tr('选择文章大类')">
+                <button type="button" class="blog-choice" :aria-pressed="!selectedGroup" @click="select('')"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg><span>{{ tr('全部文章') }}</span><small>{{ posts.length }}</small></button>
+                <button v-for="group in articleGroups" :key="group.id" type="button" class="blog-choice" :aria-pressed="selectedGroup === group.id" @click="select(group.id)"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="groupIcons[group.id]" /></svg><span>{{ tr(group.text) }}</span><small>{{ count(group.categories) }}</small></button>
             </nav>
-            <p class="library-sidebar__hint">分类找方向，搜索找问题。</p>
+            <p class="library-sidebar__hint">{{ tr('分类找方向，搜索找问题。') }}</p>
         </aside>
-        <main class="library-content" :aria-label="`${title} · 文章浏览`">
-            <div class="library-search" role="search" aria-label="筛选文章">
-                <input v-model="query" class="library-search__input" type="search" aria-label="搜索文章标题、摘要或标签" placeholder="搜索标题、摘要或标签，多个关键词用空格分隔…" />
-                <select v-model="selectedTag" class="library-search__tag" aria-label="按知识标签筛选">
-                    <option value="">全部标签</option>
+        <main class="library-content" :aria-label="`${title} · ${tr('文章浏览')}`">
+            <div class="library-search" role="search" :aria-label="tr('筛选文章')">
+                <input v-model="query" class="library-search__input" type="search" :aria-label="tr('搜索文章标题、摘要或标签')" :placeholder="tr('搜索标题、摘要或标签，多个关键词用空格分隔…')" />
+                <select v-model="selectedTag" class="library-search__tag" :aria-label="tr('按知识标签筛选')">
+                    <option value="">{{ tr('全部标签') }}</option>
                     <option v-if="selectedTag && !tagOptions.some(tag => tag.name === selectedTag)" :value="selectedTag">{{ selectedTag }}</option>
                     <option v-for="tag in tagOptions" :key="tag.name" :value="tag.name">{{ tag.name }} · {{ tag.count }}</option>
                 </select>
-                <button v-if="hasFilters" type="button" @click="resetFilters">清除筛选</button>
-                <button type="button" @click="openFullTextSearch">搜索正文 <span aria-hidden="true">↗</span></button>
+                <button v-if="hasFilters" type="button" @click="resetFilters">{{ tr('清除筛选') }}</button>
+                <button type="button" @click="openFullTextSearch">{{ tr('搜索正文') }} <span aria-hidden="true">↗</span></button>
             </div>
             <ArticleNebula
                 :posts="posts"
@@ -125,15 +130,15 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
             <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory" :key="resetKey" :query="query" :tag="selectedTag" :year="selectedYear" :highlight="highlightedUrl" @update:year="selectYear">
                 <template v-if="activeGroup" #toolbar>
                     <div class="library-toolbar-content">
-                        <div class="library-topics" role="group" aria-label="选择具体专题">
-                            <button type="button" class="blog-choice" :aria-pressed="!selectedCategory" @click="select(selectedGroup)">全部</button>
+                        <div class="library-topics" role="group" :aria-label="tr('选择具体专题')">
+                            <button type="button" class="blog-choice" :aria-pressed="!selectedCategory" @click="select(selectedGroup)">{{ tr('全部') }}</button>
                             <div v-for="category in activeGroup.categories" :key="category" class="library-topic" :class="{ 'is-selected': selectedCategory === category }">
-                                <button type="button" class="blog-choice" :aria-pressed="selectedCategory === category" @click="select(selectedGroup, category)">{{ categoryLabels[category] || category }}</button>
-                                <a v-if="categoryHome(category)" class="library-topic__home" :href="withBase(categoryHome(category))" :aria-label="`${categoryLabels[category] || category} 专题首页`" :title="`打开 ${categoryLabels[category] || category} 专题首页`"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                                <button type="button" class="blog-choice" :aria-pressed="selectedCategory === category" @click="select(selectedGroup, category)">{{ tr(categoryLabels[category] || category) }}</button>
+                                <a v-if="categoryHome(category)" class="library-topic__home" :href="withBase(categoryHome(category))" :aria-label="`${tr(categoryLabels[category] || category)} ${tr('专题首页')}`" :title="`${tr('打开')} ${tr(categoryLabels[category] || category)} ${tr('专题首页')}`"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                             </div>
                         </div>
                         <div v-if="activeGroup.resources?.length" class="library-resources">
-                            <a v-for="resource in activeGroup.resources" :key="resource.link" :href="withBase(resource.link)" :title="resource.description">{{ resource.text }} <span aria-hidden="true">↗</span></a>
+                            <a v-for="resource in activeGroup.resources" :key="resource.link" :href="withBase(resource.link)" :title="tr(resource.description)">{{ tr(resource.text) }} <span aria-hidden="true">↗</span></a>
                         </div>
                     </div>
                 </template>

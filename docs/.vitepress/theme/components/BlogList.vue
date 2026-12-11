@@ -1,24 +1,24 @@
 <template>
-    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list' }" aria-label="文章列表">
+    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list' }" :aria-label="tr('文章列表')">
         <div class="blog-list__view-toolbar">
             <div class="blog-list__heading">
-                <h1>{{ props.title || '全部文章' }}</h1><span>{{ filteredPosts.length }} 篇</span>
+                <h1>{{ props.title || tr('全部文章') }}</h1><span>{{ filteredPosts.length }} {{ isEn ? 'articles' : '篇' }}</span>
             </div>
             <slot name="toolbar" />
             <div class="blog-list__view-controls">
-                <div class="blog-list__date-controls" role="group" aria-label="按时间浏览文章">
-                    <ElSelect v-model="selectedYear" class="blog-list__year-select" aria-label="筛选创建年份">
-                        <template #header><span class="blog-list__year-hint">按创建日期统计</span></template>
-                        <ElOption v-for="{ value, count } in yearCounts" :key="value" :value="value" :label="`${yearLabel(value)} · ${count} 篇`" />
+                <div class="blog-list__date-controls" role="group" :aria-label="tr('按时间浏览文章')">
+                    <ElSelect v-model="selectedYear" class="blog-list__year-select" :aria-label="tr('筛选创建年份')">
+                        <template #header><span class="blog-list__year-hint">{{ tr('按创建日期统计') }}</span></template>
+                        <ElOption v-for="{ value, count } in yearCounts" :key="value" :value="value" :label="`${yearLabel(value)} · ${count} ${isEn ? 'articles' : '篇'}`" />
                     </ElSelect>
-                    <ElSelect v-model="dateOrder" class="blog-list__sort-select" aria-label="按创建日期排序">
-                        <ElOption value="newest" label="从新到旧" />
-                        <ElOption value="oldest" label="从旧到新" />
+                    <ElSelect v-model="dateOrder" class="blog-list__sort-select" :aria-label="tr('按创建日期排序')">
+                        <ElOption value="newest" :label="tr('从新到旧')" />
+                        <ElOption value="oldest" :label="tr('从旧到新')" />
                     </ElSelect>
                 </div>
-                <div class="blog-list__view-switch" role="group" aria-label="文章展示形式">
-                    <button type="button" :aria-pressed="viewMode === 'cards'" @click="setViewMode('cards')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>卡片</button>
-                    <button type="button" :aria-pressed="viewMode === 'list'" @click="setViewMode('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" /></svg>列表</button>
+                <div class="blog-list__view-switch" role="group" :aria-label="tr('文章展示形式')">
+                    <button type="button" :aria-pressed="viewMode === 'cards'" @click="setViewMode('cards')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>{{ tr('卡片') }}</button>
+                    <button type="button" :aria-pressed="viewMode === 'list'" @click="setViewMode('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" /></svg>{{ tr('列表') }}</button>
                 </div>
             </div>
         </div>
@@ -26,7 +26,7 @@
             <div :key="`${props.tag || ''}-${props.type || ''}-${page}`" class="blog-list__grid" :style="gridStyle">
                 <a v-for="(post, index) in visiblePosts" :key="post.url" class="blog-list__card" :href="withBase(post.url)" :aria-label="displayTitle(post.title)" :data-linked="highlight === post.url || undefined">
                     <div class="blog-list__eyebrow">
-                        <span class="blog-list__type" :title="viewMode === 'list' ? categoryLabel(post) : undefined"><i class="blog-list__type-dot" :style="{ '--type-hue': categoryHue(post.url) }" aria-hidden="true" />{{ viewMode === 'cards' ? categoryLabel(post) : (post.type || '技术笔记') }}</span>
+                        <span class="blog-list__type" :title="viewMode === 'list' ? categoryLabel(post) : undefined"><i class="blog-list__type-dot" :style="{ '--type-hue': categoryHue(post.url) }" aria-hidden="true" />{{ viewMode === 'cards' ? categoryLabel(post) : (post.type || tr('技术笔记')) }}</span>
                         <span class="blog-list__index" aria-hidden="true">{{ String((page - 1) * pageSize + index + 1).padStart(2, '0') }}</span>
                     </div>
                     <h2 class="blog-list__title" :title="displayTitle(post.title)"><span class="blog-list__title-text">{{ displayTitle(post.title) }}<span v-if="viewMode === 'cards'" class="blog-list__arrow" aria-hidden="true">↗</span></span></h2>
@@ -40,18 +40,18 @@
                     </div>
                 </a>
             </div>
-            <p v-if="!filteredPosts.length" class="blog-list__empty">没有匹配的文章，试试减少关键词或清除筛选。</p>
+            <p v-if="!filteredPosts.length" class="blog-list__empty">{{ tr('没有匹配的文章，试试减少关键词或清除筛选。') }}</p>
             <footer ref="pagination" class="blog-list__pagination">
                 <p class="blog-list__count" role="status" aria-live="polite" aria-atomic="true">
-                    <strong>共 {{ filteredPosts.length }} 篇文章</strong>
-                    <span v-if="filteredPosts.length">当前 {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, filteredPosts.length) }} 篇</span>
+                    <strong>{{ isEn ? `${filteredPosts.length} articles` : `共 ${filteredPosts.length} 篇文章` }}</strong>
+                    <span v-if="filteredPosts.length">{{ isEn ? `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredPosts.length)}` : `当前 ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, filteredPosts.length)} 篇` }}</span>
                 </p>
                 <div class="blog-list__pagination-controls">
-                    <ElButton native-type="button" :disabled="page === 1" @click="changePage(page - 1)">上一页</ElButton>
-                    <ElSelect :model-value="page" class="blog-list__page-select" aria-label="选择页码" @change="changePage">
-                        <ElOption v-for="number in pageCount" :key="number" :value="number" :label="`第 ${number} / ${pageCount} 页`" />
+                    <ElButton native-type="button" :disabled="page === 1" @click="changePage(page - 1)">{{ tr('上一页') }}</ElButton>
+                    <ElSelect :model-value="page" class="blog-list__page-select" :aria-label="tr('选择页码')" @change="changePage">
+                        <ElOption v-for="number in pageCount" :key="number" :value="number" :label="isEn ? `Page ${number} / ${pageCount}` : `第 ${number} / ${pageCount} 页`" />
                     </ElSelect>
-                    <ElButton native-type="button" :disabled="page === pageCount" @click="changePage(page + 1)">下一页</ElButton>
+                    <ElButton native-type="button" :disabled="page === pageCount" @click="changePage(page + 1)">{{ tr('下一页') }}</ElButton>
                 </div>
             </footer>
         </div>
@@ -70,6 +70,9 @@ import type { BlogListProps, ArticleViewMode as ViewMode } from '../../../../src
 import { searchArticles } from '../articleDiscovery'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { useFitPageSize } from '../useFitPageSize'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 const props = defineProps<BlogListProps & { year?: 'all' | number | 'unknown', highlight?: string }>()
 const emit = defineEmits<{ 'update:year': [value: 'all' | number | 'unknown'] }>()
@@ -107,9 +110,9 @@ const filteredPosts = computed(() => sortPostsByDate(
 ))
 
 function yearLabel(year: PostYearFilter): string {
-    if (year === 'all') return '全部年份'
-    if (year === 'unknown') return '未注明年份'
-    return `${year} 年`
+    if (year === 'all') return tr('全部年份')
+    if (year === 'unknown') return tr('未注明年份')
+    return isEn.value ? String(year) : `${year} 年`
 }
 
 const { pageSize, gridStyle, active: fitActive } = useFitPageSize(gridViewport, {
@@ -152,7 +155,7 @@ onBeforeUnmount(() => summaryObserver?.disconnect())
 /** 分类名比每张卡都重复的“技术”更有辨识度，色相与星图聚类保持一致。 */
 function categoryLabel(post: { url: string, type?: string }): string {
     const category = postCategory(post.url)
-    return categoryLabels[category] || post.type || '技术笔记'
+    return tr(categoryLabels[category] || post.type || '技术笔记')
 }
 function categoryHue(url: string): number {
     const category = postCategory(url)

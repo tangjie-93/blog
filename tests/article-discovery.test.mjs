@@ -47,7 +47,7 @@ test('article library wires search, tag filters, reset and the existing full-tex
   const library = readFileSync(new URL('../docs/.vitepress/theme/components/ArticleLibrary.vue', import.meta.url), 'utf8')
   assert.deepEqual(parse(library).errors, [])
   assert.match(library, /v-model="query"[^>]+type="search"/)
-  assert.match(library, /v-model="selectedTag"[^>]+aria-label="按知识标签筛选"/)
+  assert.match(library, /v-model="selectedTag"[^>]+:aria-label="tr\('按知识标签筛选'\)"/)
   assert.match(library, /:query="query" :tag="selectedTag"/)
   assert.match(library, /@click="resetFilters"/)
   assert.match(library, /@click="openFullTextSearch"/)

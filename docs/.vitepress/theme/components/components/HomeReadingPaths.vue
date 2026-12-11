@@ -1,8 +1,8 @@
 <template>
     <section class="home-reading-paths" aria-labelledby="reading-paths-title">
         <div class="home-reading-paths__heading">
-            <div><p class="home-reading-paths__eyebrow">03 / READING PATHS</p><h2 id="reading-paths-title">选一个方向，深入一点。</h2></div>
-            <p>从一个问题出发，把零散的知识串起来。</p>
+            <div><p class="home-reading-paths__eyebrow">03 / READING PATHS</p><h2 id="reading-paths-title">{{ tr('选一个方向，深入一点。') }}</h2></div>
+            <p>{{ tr('从一个问题出发，把零散的知识串起来。') }}</p>
         </div>
         <div class="home-reading-paths__grid">
             <a v-for="path in paths" :key="path.title" class="home-reading-paths__card" :href="withBase(path.url)">
@@ -16,9 +16,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { withBase } from 'vitepress'
+import { useI18n } from '../../i18n'
 
-const paths = [
+const { isEn, tr } = useI18n()
+
+/** 目录筛选进入英文归档；具体专题文章仍指向中文原文。 */
+const paths = computed(() => [
     {
         label: '01 / JAVASCRIPT', title: '读懂 JavaScript 的运行逻辑',
         description: '从语法到异步执行',
@@ -43,7 +48,13 @@ const paths = [
         stages: ['验证需求', '交付首版', '持续经营'],
         url: '/articles/going-global/',
     },
-]
+].map(path => ({
+    ...path,
+    title: tr(path.title),
+    description: tr(path.description),
+    stages: path.stages.map(tr),
+    url: isEn.value && path.url.includes('?') ? `/en${path.url}` : path.url,
+})))
 </script>
 
 <style scoped>

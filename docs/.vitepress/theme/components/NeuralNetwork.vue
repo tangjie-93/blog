@@ -22,7 +22,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import type { ArticleGraph } from '../../../../src/types/articleGraph'
 import { createDeepSpaceField, createNeuralScene, projectNeuron, projectSpaceStar, spaceNoise, SPACE_MOTION } from '../neuralGraph'
-import type { NeuralNode, Vector3 } from '../neuralGraph'
+import type { NeuralFiber, NeuralNode, Vector3 } from '../neuralGraph'
 
 const props = defineProps<{ graph: ArticleGraph; zoom: number; hovered: string; motionPaused: boolean; showLabels: boolean }>()
 const emit = defineEmits<{ 'update:hovered': [value: string]; 'update:zoom': [value: number]; category: [value: string] }>()
@@ -44,7 +44,24 @@ let drag: { id: number; x: number; y: number; startX: number; startY: number; mo
 let suppressClick = false
 const glows = new Map<number, HTMLCanvasElement>()
 const stars = createDeepSpaceField()
+const twinkles = stars.filter(star => star.layer === 2)
+const twinkleStyles = twinkles.map(star => `hsla(${star.hue}, 35%, 85%, ${star.alpha})`)
+const labelWidths = new Map<string, number>()
+let starLayer: HTMLCanvasElement | null = null
+let haloImage: HTMLCanvasElement | null = null
 let nebula: HTMLCanvasElement | null = null
+
+/** 投影结果按相机状态缓存：只有旋转、缩放、拖拽或尺寸变化时才重新计算。 */
+interface ProjectedPoint { x: number; y: number; z: number; depth: number }
+interface FiberDraw { fiber: NeuralFiber; points: ProjectedPoint[]; z: number; style: string; haloStyle: string; offshootStyle: string; lineWidth: number; haloWidth: number; selected: boolean; glow: HTMLCanvasElement }
+interface NodeDraw { node: NeuralNode; x: number; y: number; z: number; radius: number; size: number; alpha: number; glow: HTMLCanvasElement }
+let fiberDraws: FiberDraw[] = []
+let nodeDraws: NodeDraw[] = []
+let labelDraws: NodeDraw[] = []
+let cameraScale = 1, cameraSpread = 1
+let geometryDirty = true
+let domDirty = true
+let lastPaint = 0, lastDomSync = 0
 
 /** Build the soft dust cloud once per resize, never at animation-frame frequency. */
 function createNebula(): void {
@@ -91,28 +108,62 @@ function createNebula(): void {
     }
 }
 
-function drawDeepSpace(ctx: CanvasRenderingContext2D): void {
-    if (nebula) {
-        const offsetX = Math.sin(yaw) * 7, offsetY = Math.sin(pitch) * 5
-        ctx.drawImage(nebula, -width * .025 + offsetX, -height * .025 + offsetY, width * 1.05, height * 1.05)
-    }
+/** 暗星一次性烘焙进离屏图层，逐帧只做一次贴图；最亮的一层保留闪烁。 */
+function createStarLayer(): void {
+    starLayer = document.createElement('canvas')
+    starLayer.width = Math.max(1, Math.round(width * pixelRatio))
+    starLayer.height = Math.max(1, Math.round(height * pixelRatio))
+    const ctx = starLayer.getContext('2d')
+    if (!ctx) { starLayer = null; return }
+    ctx.scale(pixelRatio, pixelRatio)
     for (const star of stars) {
+        if (star.layer === 2) continue
+        ctx.fillStyle = `hsla(${star.hue}, 35%, 85%, ${star.alpha})`
+        ctx.beginPath(); ctx.arc(star.x * width, star.y * height, star.radius, 0, Math.PI * 2); ctx.fill()
+    }
+}
+
+/** 知识中枢的柔光预渲染成贴图，避免每帧创建径向渐变。 */
+function createHalo(): void {
+    const size = 256
+    haloImage = document.createElement('canvas')
+    haloImage.width = haloImage.height = size
+    const ctx = haloImage.getContext('2d')
+    if (!ctx) { haloImage = null; return }
+    const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+    gradient.addColorStop(0, 'rgba(210, 237, 255, .4)')
+    gradient.addColorStop(.12, 'rgba(133, 201, 255, .18)')
+    gradient.addColorStop(.45, 'rgba(70, 128, 218, .045)')
+    gradient.addColorStop(1, 'rgba(55, 99, 180, 0)')
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, size, size)
+}
+
+function drawDeepSpace(ctx: CanvasRenderingContext2D): void {
+    const offsetX = Math.sin(yaw) * 7, offsetY = Math.sin(pitch) * 5
+    if (nebula) ctx.drawImage(nebula, -width * .025 + offsetX, -height * .025 + offsetY, width * 1.05, height * 1.05)
+    if (starLayer) {
+        const driftX = Math.sin(yaw) * 12, driftY = Math.sin(pitch) * 10
+        ctx.drawImage(starLayer, driftX - width * .02, driftY - height * .02, width * 1.04, height * 1.04)
+    }
+    // 只有最亮的一层星逐帧重绘，保留细碎的闪烁。
+    for (let index = 0; index < twinkles.length; index++) {
+        const star = twinkles[index]
         const point = projectSpaceStar(star, width, height, yaw, pitch)
         const flicker = reducedMotion ? 1 : .88 + Math.sin(time * .4 + star.phase) * .12
-        const alpha = star.alpha * flicker
-        if (star.layer === 2) {
-            ctx.globalAlpha = alpha * .6
-            ctx.drawImage(glow(star.hue), point.x - 7, point.y - 7, 14, 14)
-            ctx.globalAlpha = 1
-        }
-        ctx.fillStyle = `hsla(${star.hue}, 35%, 85%, ${alpha})`
+        ctx.globalAlpha = star.alpha * flicker * .6
+        ctx.drawImage(glow(star.hue), point.x - 7, point.y - 7, 14, 14)
+        ctx.globalAlpha = flicker
+        ctx.fillStyle = twinkleStyles[index]
         ctx.beginPath(); ctx.arc(point.x, point.y, star.radius, 0, Math.PI * 2); ctx.fill()
-        if (star.layer === 2 && star.radius > 1.33) {
-            ctx.strokeStyle = `rgba(195, 218, 255, ${alpha * .3})`; ctx.lineWidth = .5
+        if (star.radius > 1.33) {
+            ctx.globalAlpha = star.alpha * flicker * .3
+            ctx.strokeStyle = 'rgba(195, 218, 255, 1)'; ctx.lineWidth = .5
             ctx.beginPath(); ctx.moveTo(point.x - 4, point.y); ctx.lineTo(point.x + 4, point.y)
             ctx.moveTo(point.x, point.y - 4); ctx.lineTo(point.x, point.y + 4); ctx.stroke()
         }
     }
+    ctx.globalAlpha = 1
 }
 
 function setTarget(id: string, element: unknown): void {
@@ -143,16 +194,100 @@ function glow(hue: number): HTMLCanvasElement {
 function requestDraw(): void {
     if (!frame && context && visible && !document.hidden) frame = requestAnimationFrame(draw)
 }
-function project(point: Vector3): ReturnType<typeof projectNeuron> {
-    const scale = Math.min(width / 960, height / 770) * props.zoom
-    // 宽屏在纵向被画布高度卡住，横向却空出一半；只放大 x 轴把星系铺开，避免纵向越界遮挡底部控制条。
-    const spread = Math.min(1.5, Math.max(1, width / height / 1.55))
-    const point2d = projectNeuron(point, yaw, pitch, scale)
-    return { ...point2d, x: point2d.x * spread + width / 2 + panX, y: point2d.y + height * .47 + panY }
+function invalidate(): void {
+    geometryDirty = true
+    domDirty = true
 }
-function trace(ctx: CanvasRenderingContext2D, points: Vector3[]): void {
+function projectPoint(point: Vector3): ProjectedPoint {
+    const projected = projectNeuron(point, yaw, pitch, cameraScale)
+    return { x: projected.x * cameraSpread + width / 2 + panX, y: projected.y + height * .47 + panY, z: projected.z, depth: projected.depth }
+}
+function labelWidth(text: string): number {
+    let cached = labelWidths.get(text)
+    if (cached === undefined) {
+        cached = Math.max(55, [...text].reduce((sum, char) => sum + (/[^\x00-\xff]/.test(char) ? 11 : 6.5), 18))
+        labelWidths.set(text, cached)
+    }
+    return cached
+}
+/**
+ * 相机静止时复用投影结果，避免每帧重复计算 7000 多个点。
+ * 只有旋转、缩放、拖拽、尺寸或悬停变化才重建。
+ */
+function rebuildGeometry(): void {
+    cameraScale = Math.min(width / 960, height / 770) * props.zoom
+    // 宽屏在纵向被画布高度卡住，横向却空出一半；只放大 x 轴把星系铺开，避免纵向越界遮挡底部控制条。
+    cameraSpread = Math.min(1.5, Math.max(1, width / height / 1.55))
+    const fibers: FiberDraw[] = []
+    for (const fiber of scene.value.fibers) {
+        const points = fiber.points.map(projectPoint)
+        const depth = Math.max(.25, Math.min(1, (points[9].z + 410) / 740))
+        const selected = related(fiber.target)
+        const highlighted = !!activeNode.value && selected
+        const alpha = (fiber.trunk ? .12 : .025) + depth * (highlighted ? .4 : .15)
+        fibers.push({
+            fiber, points, z: points[9].z, selected,
+            style: `hsla(${fiber.target.hue}, 90%, 66%, ${alpha})`,
+            haloStyle: `hsla(${fiber.target.hue}, 75%, 65%, .025)`,
+            offshootStyle: `hsla(${fiber.target.hue}, 90%, 70%, ${alpha * .5})`,
+            lineWidth: (fiber.trunk ? .9 : .5) * Math.min(props.zoom, 1.6),
+            haloWidth: fiber.trunk ? 7 : 4,
+            glow: glow(fiber.target.hue),
+        })
+    }
+    fibers.sort((a, b) => a.z - b.z)
+    fiberDraws = fibers
+
+    const nodes: NodeDraw[] = []
+    for (const node of scene.value.nodes) {
+        const point = projectPoint(node.position)
+        const isRoot = node.kind === 'root', isCategory = node.kind === 'category'
+        const radius = (isRoot ? 9 : isCategory ? 4.4 : 1.5) * point.depth * Math.sqrt(props.zoom)
+        nodes.push({
+            node, x: point.x, y: point.y, z: point.z, radius,
+            size: radius * (isRoot ? 18 : isCategory ? 14 : 8),
+            alpha: related(node) ? Math.max(isCategory ? .9 : .2, Math.min(1, (point.depth - .5) * (isRoot ? 2 : 1.3))) : .07,
+            glow: glow(node.hue),
+        })
+    }
+    nodes.sort((a, b) => a.z - b.z)
+    nodeDraws = nodes
+    // Reserve the hovered label first; normal labels cannot cover it.
+    labelDraws = [...nodes].sort((a, b) => Number(b.node.id === props.hovered) - Number(a.node.id === props.hovered) || Number(b.node.kind === 'root') - Number(a.node.kind === 'root') || Number(a.node.kind === 'article') - Number(b.node.kind === 'article') || b.z - a.z)
+    domDirty = true
+}
+/** 命中区与标签是绝对定位 DOM，按 30fps 同步即可，跟随手感由画布承担。 */
+function syncDom(timestamp: number): void {
+    if (timestamp - lastDomSync < 32) return
+    lastDomSync = timestamp
+    const boxes: { x: number; y: number; w: number; h: number }[] = []
+    for (const item of labelDraws) {
+        const { node, x, y, z } = item
+        const element = targets.get(node.id)
+        if (!element) continue
+        element.style.transform = `translate3d(${x - 12}px, ${y - 12}px, 0)`
+        element.style.zIndex = String(Math.round(z + 700))
+        element.style.opacity = related(node) ? '1' : '.12'
+        const label = element.firstElementChild as HTMLElement | null
+        if (!label) continue
+        const text = node.kind === 'root' ? '前端技术积累' : shortLabel(node.label)
+        const w = labelWidth(text)
+        const h = node.kind === 'article' ? 26 : 42
+        const box = { x: x - w / 2, y: y + 15, w, h }
+        const collision = boxes.some(b => box.x < b.x + b.w + 8 && box.x + box.w + 8 > b.x && box.y < b.y + b.h + 5 && box.y + box.h + 5 > b.y)
+        const show = node.id === props.hovered || (!collision && related(node) && box.x > 8 && box.x + w < width - 8 && box.y + h < height - 94)
+        label.style.visibility = show ? 'visible' : 'hidden'
+        if (show) boxes.push(box)
+    }
+    domDirty = false
+}
+function trace(ctx: CanvasRenderingContext2D, points: ProjectedPoint[]): void {
     ctx.beginPath()
-    points.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y))
+    for (let index = 0; index < points.length; index++) {
+        const point = points[index]
+        if (index) ctx.lineTo(point.x, point.y)
+        else ctx.moveTo(point.x, point.y)
+    }
 }
 /**
  * 按深度绘制网络，分类节点保留可辨识的亮芯，避免与背景星点混淆。
@@ -161,41 +296,41 @@ function trace(ctx: CanvasRenderingContext2D, points: Vector3[]): void {
 function draw(timestamp: number): void {
     frame = 0
     if (!context || !width || !height) return
+    const idle = !drag && !autoRotate.value && !props.hovered
+    // 纯脉冲动画时降到 30fps；拖拽、悬停与自动旋转保持满帧。
+    if (idle && timestamp - lastPaint < 30) { frame = requestAnimationFrame(draw); return }
+    lastPaint = timestamp
     const ctx = context
     const delta = lastFrame ? Math.min(timestamp - lastFrame, 50) : 0
     lastFrame = timestamp
     const animated = !props.motionPaused && !reducedMotion
     if (animated) {
         time += delta / 1000
-        if (autoRotate.value && !drag && !props.hovered) yaw += delta * SPACE_MOTION.autoRotate
+        if (autoRotate.value && !drag && !props.hovered) { yaw += delta * SPACE_MOTION.autoRotate; geometryDirty = true }
     }
+    if (geometryDirty) { rebuildGeometry(); geometryDirty = false }
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     ctx.clearRect(0, 0, width, height)
     drawDeepSpace(ctx)
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'
     ctx.globalCompositeOperation = 'lighter'
-    const orderedFibers = scene.value.fibers.map(fiber => ({ fiber, points: fiber.points.map(project) }))
-        .sort((a, b) => a.points[9].z - b.points[9].z)
-    for (const { fiber, points } of orderedFibers) {
-        const selected = related(fiber.target)
-        const depth = Math.max(.25, Math.min(1, (points[9].z + 410) / 740))
-        const highlighted = !!activeNode.value && selected
-        const alpha = (fiber.trunk ? .12 : .025) + depth * (highlighted ? .4 : .15)
+    for (const item of fiberDraws) {
+        const { fiber, points, selected } = item
         ctx.globalAlpha = selected ? 1 : .08
         trace(ctx, points)
-        ctx.strokeStyle = `hsla(${fiber.target.hue}, 90%, 66%, ${alpha})`
-        ctx.lineWidth = (fiber.trunk ? .9 : .5) * Math.min(props.zoom, 1.6)
+        ctx.strokeStyle = item.style
+        ctx.lineWidth = item.lineWidth
         ctx.stroke()
         if (fiber.trunk || props.hovered === fiber.target.id) {
-            ctx.strokeStyle = `hsla(${fiber.target.hue}, 75%, 65%, .025)`
-            ctx.lineWidth = fiber.trunk ? 7 : 4; ctx.stroke()
+            ctx.strokeStyle = item.haloStyle
+            ctx.lineWidth = item.haloWidth; ctx.stroke()
         }
         // Tiny offshoots visually distinguish dendrites from ordinary graph lines.
         if (!fiber.trunk) {
             const p = points[12], next = points[14]
             ctx.beginPath(); ctx.moveTo(p.x, p.y)
             ctx.quadraticCurveTo(p.x + (next.y - p.y) * .5, p.y - (next.x - p.x) * .5, p.x + (next.y - p.y) * .8 + (next.x - p.x) * .3, p.y - (next.x - p.x) * .8 + (next.y - p.y) * .3)
-            ctx.lineWidth = .45; ctx.strokeStyle = `hsla(${fiber.target.hue}, 90%, 70%, ${alpha * .5})`; ctx.stroke()
+            ctx.lineWidth = .45; ctx.strokeStyle = item.offshootStyle; ctx.stroke()
         }
         if (!reducedMotion && (animated || props.motionPaused)) {
             const progress = ((time * (fiber.trunk ? .18 : .12) + fiber.phase) % 1) * (points.length - 1)
@@ -203,67 +338,41 @@ function draw(timestamp: number): void {
             const x = a.x + (b.x - a.x) * (progress - index), y = a.y + (b.y - a.y) * (progress - index)
             const size = fiber.trunk ? 12 : 6
             ctx.globalAlpha = selected ? (fiber.trunk ? .7 : .25) : .025
-            ctx.drawImage(glow(fiber.target.hue), x - size / 2, y - size / 2, size, size)
+            ctx.drawImage(item.glow, x - size / 2, y - size / 2, size, size)
         }
     }
-    const projected = scene.value.nodes.map(node => ({ node, point: project(node.position) })).sort((a, b) => a.point.z - b.point.z)
-    const boxes: { x: number; y: number; w: number; h: number }[] = []
-    // Reserve the hovered label first; normal labels cannot cover it.
-    const labelOrder = [...projected].sort((a, b) => Number(b.node.id === props.hovered) - Number(a.node.id === props.hovered) || Number(b.node.kind === 'root') - Number(a.node.kind === 'root') || Number(a.node.kind === 'article') - Number(b.node.kind === 'article') || b.point.z - a.point.z)
-    for (const { node, point } of labelOrder) {
-        const element = targets.get(node.id)
-        if (!element) continue
-        element.style.transform = `translate3d(${point.x - 12}px, ${point.y - 12}px, 0)`
-        element.style.zIndex = String(Math.round(point.z + 700))
-        element.style.opacity = related(node) ? '1' : '.12'
-        const label = element.firstElementChild as HTMLElement | null
-        if (label) {
-            const text = node.kind === 'root' ? '前端技术积累' : shortLabel(node.label)
-            const w = Math.max(55, [...text].reduce((sum, char) => sum + (/[^\x00-\xff]/.test(char) ? 11 : 6.5), 18))
-            const h = node.kind === 'article' ? 26 : 42
-            const box = { x: point.x - w / 2, y: point.y + 15, w, h }
-            const collision = boxes.some(b => box.x < b.x + b.w + 8 && box.x + box.w + 8 > b.x && box.y < b.y + b.h + 5 && box.y + box.h + 5 > b.y)
-            const show = node.id === props.hovered || (!collision && related(node) && box.x > 8 && box.x + w < width - 8 && box.y + h < height - 94)
-            label.style.visibility = show ? 'visible' : 'hidden'
-            if (show) boxes.push(box)
-        }
-    }
-    for (const { node, point } of projected) {
+    for (const item of nodeDraws) {
+        const { node, x, y, radius } = item
         const focused = props.hovered === node.id
         const isRoot = node.kind === 'root', isCategory = node.kind === 'category'
-        const radius = (isRoot ? 9 : isCategory ? 4.4 : 1.5) * point.depth * Math.sqrt(props.zoom)
-        const size = radius * (isRoot ? 18 : isCategory ? 14 : 8)
         const hue = node.hue
-        // 分类入口不应因透视远近退化为背景星点，文章节点仍保留原有深度衰减。
-        ctx.globalAlpha = related(node) ? Math.max(isCategory ? .9 : .2, Math.min(1, (point.depth - .5) * (isRoot ? 2 : 1.3))) : .07
-        ctx.drawImage(glow(hue), point.x - size / 2, point.y - size / 2, size, size)
+        ctx.globalAlpha = item.alpha
+        ctx.drawImage(item.glow, x - item.size / 2, y - item.size / 2, item.size, item.size)
         if (isRoot) {
             // One luminous nucleus anchors the composition; the rest stays in deep space.
-            const halo = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * 7)
-            halo.addColorStop(0, 'rgba(210, 237, 255, .4)')
-            halo.addColorStop(.12, 'rgba(133, 201, 255, .18)')
-            halo.addColorStop(.45, 'rgba(70, 128, 218, .045)')
-            halo.addColorStop(1, 'rgba(55, 99, 180, 0)')
-            ctx.fillStyle = halo; ctx.fillRect(point.x - radius * 7, point.y - radius * 7, radius * 14, radius * 14)
-            ctx.save(); ctx.translate(point.x, point.y); ctx.rotate(-.32 + Math.sin(yaw) * .15)
+            if (haloImage) ctx.drawImage(haloImage, x - radius * 7, y - radius * 7, radius * 14, radius * 14)
+            ctx.save(); ctx.translate(x, y); ctx.rotate(-.32 + Math.sin(yaw) * .15)
             for (const ring of [3.5, 5.4]) {
                 ctx.beginPath(); ctx.ellipse(0, 0, radius * ring, radius * ring * (.28 + Math.abs(Math.sin(pitch)) * .2), 0, 0, Math.PI * 2)
                 ctx.strokeStyle = 'rgba(157, 202, 255, .18)'; ctx.lineWidth = .7; ctx.stroke()
             }
             ctx.restore()
         } else if (isCategory) {
-            ctx.beginPath(); ctx.arc(point.x, point.y, radius * 1.8, 0, Math.PI * 2)
+            ctx.beginPath(); ctx.arc(x, y, radius * 1.8, 0, Math.PI * 2)
             ctx.strokeStyle = `hsla(${hue}, 60%, 82%, .5)`; ctx.lineWidth = .8; ctx.stroke()
         }
-        ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(isCategory ? 2 : .65, radius * (isCategory ? .65 : .48)), 0, Math.PI * 2)
+        ctx.beginPath(); ctx.arc(x, y, Math.max(isCategory ? 2 : .65, radius * (isCategory ? .65 : .48)), 0, Math.PI * 2)
         ctx.fillStyle = isCategory || isRoot || focused ? '#e5f7ff' : `hsl(${hue}, 100%, 78%)`; ctx.fill()
         if (focused) {
-            ctx.beginPath(); ctx.arc(point.x, point.y, radius + 8, 0, Math.PI * 2)
+            ctx.beginPath(); ctx.arc(x, y, radius + 8, 0, Math.PI * 2)
             ctx.strokeStyle = `hsla(${hue}, 100%, 80%, .8)`; ctx.lineWidth = .8; ctx.stroke()
         }
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'
-    if (animated && visible && !document.hidden) requestDraw()
+    if (domDirty) syncDom(timestamp)
+    if (animated && visible && !document.hidden) frame = requestAnimationFrame(draw)
+    // 暂停动画时若刚好被帧率节流挡下，补一帧把标签位置落到最新。
+    else if (domDirty && visible && !document.hidden) requestDraw()
 }
 function startDrag(event: PointerEvent): void {
     if (event.button !== 0 || drag) return
@@ -280,6 +389,7 @@ function moveDrag(event: PointerEvent): void {
     if (drag.pan) { panX += dx; panY += dy }
     else { yaw += dx * .006; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * .005)) }
     drag.x = event.clientX; drag.y = event.clientY
+    invalidate()
     requestDraw()
 }
 function endDrag(event: PointerEvent): void {
@@ -297,6 +407,7 @@ function onWheel(event: WheelEvent): void { emit('update:zoom', Math.max(.5, Mat
 function rotate(horizontal: number, vertical: number): void {
     autoRotate.value = false
     yaw += horizontal; pitch = Math.max(-1.2, Math.min(1.2, pitch + vertical))
+    invalidate()
     requestDraw()
 }
 function onKeydown(event: KeyboardEvent): void {
@@ -310,14 +421,16 @@ function toggleAutoRotate(): void {
     if (autoRotate.value) emit('update:hovered', '')
     requestDraw()
 }
-function reset(): void { autoRotate.value = false; yaw = -.28; pitch = .14; panX = panY = 0; emit('update:zoom', 1); requestDraw() }
+function reset(): void { autoRotate.value = false; yaw = -.28; pitch = .14; panX = panY = 0; emit('update:zoom', 1); invalidate(); requestDraw() }
 defineExpose({ reset })
 function resize(): void {
     if (!canvas.value || !surface.value) return
     width = surface.value.clientWidth; height = surface.value.clientHeight
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5)
     canvas.value.width = Math.round(width * pixelRatio); canvas.value.height = Math.round(height * pixelRatio)
     createNebula()
+    createStarLayer()
+    invalidate()
     requestDraw()
 }
 function motionChanged(): void { reducedMotion = media?.matches ?? false; lastFrame = 0; requestDraw() }
@@ -325,13 +438,14 @@ function visibilityChanged(): void {
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0 }
     else { lastFrame = 0; requestDraw() }
 }
-watch(() => [props.zoom, props.hovered, props.motionPaused, props.showLabels], () => { void nextTick(requestDraw) })
+watch(() => [props.zoom, props.hovered, props.motionPaused, props.showLabels], () => { invalidate(); void nextTick(requestDraw) })
 watch(scene, () => { reset(); void nextTick(requestDraw) })
 onMounted(() => {
     context = canvas.value?.getContext('2d') ?? null
     if (!context) { unavailable.value = true; return }
     media = window.matchMedia('(prefers-reduced-motion: reduce)'); reducedMotion = media.matches
     media.addEventListener('change', motionChanged)
+    createHalo()
     resizeObserver = new ResizeObserver(resize); resizeObserver.observe(surface.value!)
     intersectionObserver = new IntersectionObserver(entries => {
         visible = entries[0].isIntersecting
@@ -350,7 +464,7 @@ onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', visibilityChanged)
     window.removeEventListener('pointerup', endDrag)
     window.removeEventListener('pointercancel', cancelDrag)
-    nebula = null; glows.clear(); targets.clear()
+    nebula = null; starLayer = null; haloImage = null; glows.clear(); targets.clear(); labelWidths.clear(); fiberDraws = []; nodeDraws = []; labelDraws = []
 })
 </script>
 

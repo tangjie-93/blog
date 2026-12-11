@@ -1,29 +1,29 @@
 <template>
-    <main class="tag-index" aria-label="标签索引">
+    <main class="tag-index" :aria-label="tr('标签索引')">
         <header class="tag-index__header">
             <div class="tag-index__identity">
                 <span class="tag-index__core" aria-hidden="true"><i></i><i></i><b>✳</b></span>
-                <div><h1>标签<span class="tag-index__cursor" aria-hidden="true">_</span></h1><p>{{ catalog.entries.length }} 个标签，连接你的下一次探索</p></div>
+                <div><h1>{{ tr('标签') }}<span class="tag-index__cursor" aria-hidden="true">_</span></h1><p>{{ catalog.entries.length }} {{ tr('个标签，连接你的下一次探索') }}</p></div>
             </div>
-            <ElInput v-model="query" type="search" clearable aria-label="搜索标签" placeholder="查找标签…"><template #prefix><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></template></ElInput>
+            <ElInput v-model="query" type="search" clearable :aria-label="tr('搜索标签')" :placeholder="tr('查找标签…')"><template #prefix><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></template></ElInput>
         </header>
         <div class="tag-index__body">
             <TagGalaxy class="tag-index__galaxy" :entries="catalog.entries" :visible="visibleTagNames" :active="selectedTag" :focused="hoveredTag" :links="links" @select="selectTag" @hover="onGalaxyHover" />
             <template v-if="!selectedTag">
                 <div class="tag-index__groups">
-                    <section v-for="group in visibleGroups" :key="group.id" class="tag-index__group" :aria-label="group.label">
-                        <div class="tag-index__group-label"><span class="tag-index__group-symbol" aria-hidden="true">{{ groupSymbols[group.id] || '◇' }}</span><h2>{{ group.label }}</h2><span class="tag-index__group-code" aria-hidden="true">{{ groupCodes[group.id] || 'INDEX' }}</span></div>
-                        <div class="tag-index__tags"><button v-for="tag in group.entries" :key="tag.name" type="button" :class="{ 'is-linked': hoveredTag === tag.name }" :data-tag="tag.name" :aria-label="`${tag.name}，${tag.count} 篇文章`" @pointerenter="hoveredTag = tag.name" @pointerleave="hoveredTag = ''" @focus="hoveredTag = tag.name" @blur="hoveredTag = ''" @click="selectTag(tag.name)"><span class="tag-index__tag-mark" aria-hidden="true">#</span><span>{{ tag.name }}</span><small>{{ tag.count }}</small></button></div>
+                    <section v-for="group in visibleGroups" :key="group.id" class="tag-index__group" :aria-label="tr(group.label)">
+                        <div class="tag-index__group-label"><span class="tag-index__group-symbol" aria-hidden="true">{{ groupSymbols[group.id] || '◇' }}</span><h2>{{ tr(group.label) }}</h2><span class="tag-index__group-code" aria-hidden="true">{{ groupCodes[group.id] || 'INDEX' }}</span></div>
+                        <div class="tag-index__tags"><button v-for="tag in group.entries" :key="tag.name" type="button" :class="{ 'is-linked': hoveredTag === tag.name }" :data-tag="tag.name" :aria-label="isEn ? `${tag.name}, ${tag.count} articles` : `${tag.name}，${tag.count} 篇文章`" @pointerenter="hoveredTag = tag.name" @pointerleave="hoveredTag = ''" @focus="hoveredTag = tag.name" @blur="hoveredTag = ''" @click="selectTag(tag.name)"><span class="tag-index__tag-mark" aria-hidden="true">#</span><span>{{ tag.name }}</span><small>{{ tag.count }}</small></button></div>
                     </section>
                 </div>
-                <p v-if="!visibleGroups.length" class="tag-index__empty" role="status">没有匹配的标签，试试其他关键词。</p>
+                <p v-if="!visibleGroups.length" class="tag-index__empty" role="status">{{ tr('没有匹配的标签，试试其他关键词。') }}</p>
             </template>
-            <section v-else class="tag-index__results" aria-label="标签相关文章">
+            <section v-else class="tag-index__results" :aria-label="tr('标签相关文章')">
                 <div v-if="relatedTags.length" class="tag-index__related">
-                    <span class="tag-index__related-label">常一起出现</span>
-                    <button v-for="item in relatedTags" :key="item.name" type="button" :aria-label="`${item.name}，与本标签共同出现在 ${item.weight} 篇`" @click="selectTag(item.name)">{{ item.name }}<small>{{ item.weight }}</small></button>
+                    <span class="tag-index__related-label">{{ tr('常一起出现') }}</span>
+                    <button v-for="item in relatedTags" :key="item.name" type="button" :aria-label="isEn ? `${item.name}, co-occurs in ${item.weight} articles` : `${item.name}，与本标签共同出现在 ${item.weight} 篇`" @click="selectTag(item.name)">{{ item.name }}<small>{{ item.weight }}</small></button>
                 </div>
-                <div class="tag-index__result-heading"><button type="button" @click="selectedTag = ''">← 全部标签</button><h2>{{ selectedTag }} <small>{{ matchingPosts.length }} 篇</small></h2></div>
+                <div class="tag-index__result-heading"><button type="button" @click="selectedTag = ''">← {{ tr('全部标签') }}</button><h2>{{ selectedTag }} <small>{{ matchingPosts.length }} {{ isEn ? 'articles' : '篇' }}</small></h2></div>
                 <ul><li v-for="post in matchingPosts" :key="post.url"><a :href="withBase(post.url)"><span>{{ post.title }}</span><time v-if="post.date" :datetime="post.date">{{ post.date }}</time><span class="tag-index__arrow" aria-hidden="true">↗</span></a></li></ul>
             </section>
         </div>
@@ -37,6 +37,9 @@ import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog, createTagCooccurrence, normalizeTag } from '../tags'
 import { filterPosts } from '../blog'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 /** 三维星系按需加载，three.js 只在标签页进入时下载。 */
 const TagGalaxy = defineAsyncComponent(() => import('./TagGalaxy.vue'))

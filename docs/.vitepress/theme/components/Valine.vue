@@ -1,9 +1,9 @@
 <template>
-    <section class="blog-comments" aria-label="评论">
-        <h2>评论</h2>
+    <section class="blog-comments" :aria-label="tr('评论')">
+        <h2>{{ tr('评论') }}</h2>
         <p v-if="error" role="status">{{ error }}</p>
-        <iframe v-if="documentHtml" :key="commentPath" ref="commentFrame" class="blog-comments__frame" title="文章评论和阅读量" :srcdoc="documentHtml" sandbox="allow-scripts allow-same-origin allow-popups" @load="syncCommentTheme" />
-        <p v-else-if="!error" role="status">正在加载评论…</p>
+        <iframe v-if="documentHtml" :key="commentPath" ref="commentFrame" class="blog-comments__frame" :title="tr('文章评论和阅读量')" :srcdoc="documentHtml" sandbox="allow-scripts allow-same-origin allow-popups" @load="syncCommentTheme" />
+        <p v-else-if="!error" role="status">{{ tr('正在加载评论…') }}</p>
     </section>
 </template>
 
@@ -13,8 +13,10 @@ import { useData } from 'vitepress'
 import { getCommentPath } from '../blog'
 import { createCommentDocument } from '../comments'
 import { commentSettings } from '../commentSettings'
+import { useI18n } from '../i18n'
 
-const { page, isDark } = useData()
+const { page, isDark, lang } = useData()
+const { tr } = useI18n()
 const commentFrame = ref<HTMLIFrameElement | null>(null)
 const commentPath = computed(() => getCommentPath(page.value.relativePath))
 const documentHtml = ref('')
@@ -35,7 +37,7 @@ async function loadComments(): Promise<void> {
     documentHtml.value = ''
     error.value = ''
     if (!commentSettings.serverURL) {
-        error.value = '评论服务正在迁移，暂时无法留言。'
+        error.value = tr('评论服务正在迁移，暂时无法留言。')
         return
     }
     try {
@@ -44,9 +46,9 @@ async function loadComments(): Promise<void> {
             import('waline-style-asset?inline'),
         ])
         if (currentLoadId !== loadId || !isMounted) return
-        documentHtml.value = createCommentDocument(new URL(scriptUrl, window.location.href).href, 'data:text/css;charset=utf-8,' + encodeURIComponent(styleText), commentPath.value, page.value.title, commentSettings)
+        documentHtml.value = createCommentDocument(new URL(scriptUrl, window.location.href).href, 'data:text/css;charset=utf-8,' + encodeURIComponent(styleText), commentPath.value, page.value.title, commentSettings, lang.value)
     } catch {
-        if (currentLoadId === loadId) error.value = '评论暂时无法加载，请刷新页面重试。'
+        if (currentLoadId === loadId) error.value = tr('评论暂时无法加载，请刷新页面重试。')
     }
 }
 

@@ -23,6 +23,18 @@ test('graph preserves encoded article URLs and excludes category and nested inde
     assert.equal(graph.categories.reduce((sum, item) => sum + item.count, 0), 2)
 })
 
+test('graph accepts clean article URLs without the .html suffix', () => {
+    const clean = '/articles/vue/one'
+    const encoded = '/articles/%E5%85%B6%E4%BB%96/%E4%BB%80%E4%B9%88%3F%20100%25'
+    const graph = createArticleGraph([
+        post('/articles/vue/'), post('/articles/vue/README'), post('/articles/vue/index'),
+        post('/articles/vue/nested/index'), post(clean), post(encoded),
+    ], { vue: 'Vue' })
+    assert.deepEqual(new Set(graph.articles.map(item => item.url)), new Set([clean, encoded]))
+    assert.ok(graph.categories.some(item => item.id === '其他'))
+    assert.equal(graph.nodes.filter(item => item.kind === 'article').find(item => item.url === encoded)?.category, '其他')
+})
+
 test('search matches titles, tags and category names case-insensitively with category filters', () => {
     const posts = [post('/articles/vue/one.html', '组件通信', ['Props']), post('/articles/js/two.html', 'Promise')]
     const labels = { vue: 'Vue 3', js: 'JavaScript' }

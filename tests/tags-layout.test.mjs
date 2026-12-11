@@ -5,10 +5,10 @@ import { test } from 'node:test'
 const source = readFileSync(new URL('../docs/.vitepress/theme/components/Tags.vue', import.meta.url), 'utf8')
 
 test('sci-fi tag index keeps searchable groups and article results instead of decorative dashboards', () => {
-  assert.match(source, /aria-label="搜索标签"/)
+  assert.match(source, /:aria-label="tr\('搜索标签'\)"/)
   assert.match(source, /v-for="group in visibleGroups"/)
   assert.match(source, /v-for="tag in group.entries"/)
-  assert.match(source, /aria-label="标签相关文章"/)
+  assert.match(source, /:aria-label="tr\('标签相关文章'\)"/)
   assert.match(source, /class="tag-index__core" aria-hidden="true"/)
   assert.match(source, /class="tag-index__tag-mark" aria-hidden="true"/)
 })

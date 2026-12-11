@@ -6,8 +6,8 @@
 
 - `GitHub Pages`：<https://tangjie-93.github.io/blog/>
 - `Cloudflare Pages`：<https://tangjie-blog.pages.dev/>
-- `Vercel` 生产：<https://blog-modawuw25-tangjie-93s-projects.vercel.app/>
-- `Vercel` `dev` 预览：<https://blog-git-dev-tangjie-93s-projects.vercel.app/>
+- `Vercel` 生产：<https://blog-sigma-lovat-54.vercel.app/>（全站 `301` 到 `Cloudflare` 主站）
+- `Vercel` `dev` 预览：<https://blog-git-dev-tangjie-93s-projects.vercel.app/>（需登录 Vercel）
 
 三平台的发布方法和分支规则见 [`DEPLOYMENT.md`](./DEPLOYMENT.md)。
 

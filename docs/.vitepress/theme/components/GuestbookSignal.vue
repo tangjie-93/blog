@@ -3,12 +3,12 @@
         <header class="signal-page__head">
             <div>
                 <p class="signal-page__kicker">SIGNAL / TOWER</p>
-                <h1>留言板<span aria-hidden="true">信号塔</span></h1>
-                <p class="signal-page__summary">欢迎交流技术、分享想法，也可以在这里留下对博客的建议。</p>
+                <h1>{{ tr('留言板') }}<span aria-hidden="true">{{ tr('信号塔') }}</span></h1>
+                <p class="signal-page__summary">{{ tr('欢迎交流技术、分享想法，也可以在这里留下对博客的建议。') }}</p>
             </div>
             <div class="signal-page__status">
                 <span class="signal-page__led" aria-hidden="true" />
-                <p><b>CHANNEL ONLINE</b><small>{{ signalCount === null ? 'WALINE / GUESTBOOK' : `${signalCount} 条信号在信道里` }}</small></p>
+                <p><b>CHANNEL ONLINE</b><small>{{ signalCount === null ? 'WALINE / GUESTBOOK' : isEn ? `${signalCount} signals on the channel` : `${signalCount} 条信号在信道里` }}</small></p>
             </div>
         </header>
 
@@ -31,33 +31,33 @@
         </section>
 
         <div class="signal-grid">
-            <section class="signal-channel" aria-label="留言频道">
+            <section class="signal-channel" :aria-label="tr('留言频道')">
                 <header class="signal-channel__head">
                     <span class="signal-channel__code">CH 01</span>
-                    <h2>留言频道</h2>
-                    <p>昵称 + 内容即可发送，邮箱只用于生成头像。</p>
+                    <h2>{{ tr('留言频道') }}</h2>
+                    <p>{{ tr('昵称 + 内容即可发送，邮箱只用于生成头像。') }}</p>
                 </header>
                 <div class="signal-channel__body"><Valine /></div>
             </section>
 
             <aside class="signal-side">
                 <section class="signal-card">
-                    <h2>信道说明</h2>
+                    <h2>{{ tr('信道说明') }}</h2>
                     <ol>
-                        <li><b>01</b><span>昵称与内容必填，邮箱只用于生成头像，不会公开展示。</span></li>
-                        <li><b>02</b><span>支持楼中楼回复，回复会挂在原留言下方。</span></li>
-                        <li><b>03</b><span>留言实时写入 Waline，刷新页面后仍然保留。</span></li>
+                        <li><b>01</b><span>{{ tr('昵称与内容必填，邮箱只用于生成头像，不会公开展示。') }}</span></li>
+                        <li><b>02</b><span>{{ tr('支持楼中楼回复，回复会挂在原留言下方。') }}</span></li>
+                        <li><b>03</b><span>{{ tr('留言实时写入 Waline，刷新页面后仍然保留。') }}</span></li>
                     </ol>
                 </section>
 
                 <section class="signal-card">
-                    <h2>信号状态</h2>
+                    <h2>{{ tr('信号状态') }}</h2>
                     <dl class="signal-card__stats">
                         <div><dt>CHANNEL</dt><dd>Waline</dd></div>
                         <div><dt>STATUS</dt><dd class="is-online">ONLINE</dd></div>
                         <div><dt>SIGNALS</dt><dd>{{ signalCount === null ? '—' : signalCount }}</dd></div>
                     </dl>
-                    <p class="signal-card__foot">提交后波纹会在塔顶亮起，代表信号已发出。</p>
+                    <p class="signal-card__foot">{{ tr('提交后波纹会在塔顶亮起，代表信号已发出。') }}</p>
                 </section>
             </aside>
         </div>
@@ -66,6 +66,9 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 const root = useTemplateRef<HTMLElement>('root')
 const signalCount = ref<number | null>(null)

@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { shallowRef, useTemplateRef } from 'vue'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 import { withBase } from 'vitepress'
 import { articleGroups, postCategory } from '../../articleTaxonomy.mjs'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog } from '../tags'
 import { uniqueArticles } from '../blog'
+import { useI18n } from '../i18n'
 import HomeReadingPaths from './components/HomeReadingPaths.vue'
 import HeroDeepSpace from './HeroDeepSpace.vue'
+
+const { isEn, tr, localePath } = useI18n()
 
 const recentPosts = posts.slice(0, 6)
 const tagCount = createTagCatalog(posts).entries.length
@@ -49,7 +52,8 @@ const pulseYears = pulseKeys
         return { label: key.slice(0, 4), index, span: Math.min(12, pulseKeys.length - index) }
     })
     .filter(year => year !== null)
-const topics = [
+/** 英文站把专题入口指向 /en/articles，文案随语言切换。 */
+const topics = computed(() => [
     { group: 'languages', icon: '{ }', title: '语言与标准', summary: '理解语法，打牢运行机制。', description: 'JavaScript · TypeScript · CSS · HTTP', url: '/articles/?group=languages' },
     { group: 'engineering', icon: '⌘', title: '框架与工程', summary: '理解框架，构建可靠应用。', description: 'Vue · React · Node.js · Git', url: '/articles/?group=engineering' },
     { group: 'ai', icon: '>_', title: 'AI 与智能应用', summary: '拆解模型，动手验证想法。', description: '模型原理 · RAG · Agent · 工具箱', url: '/articles/?group=ai' },
@@ -57,7 +61,13 @@ const topics = [
     { group: 'graphics', icon: '◈', title: '图形与交互', summary: '理解渲染，探索三维交互。', description: 'WebGL · Three.js · 渲染基础', url: '/articles/?group=graphics' },
     { group: 'source', icon: '</>', title: '源码与算法', summary: '读懂源码，练习拆解问题。', description: '数据结构 · 算法 · jQuery 源码', url: '/articles/?group=source' },
     { group: 'indie', icon: '↗', title: '独立开发与出海', summary: '验证需求，把产品带向市场。', description: '产品验证 · 海外收款 · 获客运营', url: '/articles/?group=indie' },
-]
+].map(topic => ({
+    ...topic,
+    title: tr(topic.title),
+    summary: tr(topic.summary),
+    description: tr(topic.description),
+    url: isEn.value ? `/en${topic.url}` : topic.url,
+})))
 const panels = [
     { id: 'home-topics', label: '知识专题' },
     { id: 'home-latest', label: '最近文章' },
@@ -79,48 +89,48 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
             <HeroDeepSpace />
             <div class="home-page__intro">
                 <p class="home-page__eyebrow"><span /> A DEVELOPER’S DIGITAL GARDEN</p>
-                <h1 id="home-title">保持好奇，探索<span>技术边界。</span></h1>
-                <p class="home-page__description">你好，我是 Tang Jie。记录前端、AI 与工程实践。</p>
+                <h1 id="home-title">{{ tr('保持好奇，探索') }}<span>{{ tr('技术边界。') }}</span></h1>
+                <p class="home-page__description">{{ tr('你好，我是 Tang Jie。记录前端、AI 与工程实践。') }}</p>
             </div>
             <div class="home-page__hero-controls">
                 <div class="home-page__actions">
-                    <a class="home-page__primary" :href="withBase('/articles/')">探索文章 <span aria-hidden="true">↗</span></a>
-                    <a class="home-page__secondary" :href="withBase('/skills/')">AI 工具箱 <span aria-hidden="true">↗</span></a>
-                    <a class="home-page__secondary" :href="withBase('/mindmap/')">文章脑图 <span aria-hidden="true">↗</span></a>
+                    <a class="home-page__primary" :href="localePath('/articles/')">{{ tr('探索文章') }} <span aria-hidden="true">↗</span></a>
+                    <a class="home-page__secondary" :href="withBase('/skills/')">{{ tr('AI 工具箱') }} <span aria-hidden="true">↗</span></a>
+                    <a class="home-page__secondary" :href="withBase('/mindmap/')">{{ tr('文章脑图') }} <span aria-hidden="true">↗</span></a>
                 </div>
                 <div class="home-page__stats">
-                    <a :href="withBase('/articles/')"><strong>{{ articleCount }}</strong><span>篇技术笔记</span></a>
-                    <a :href="withBase('/tags/')"><strong>{{ tagCount }}</strong><span>个知识标签</span></a>
+                    <a :href="localePath('/articles/')"><strong>{{ articleCount }}</strong><span>{{ tr('篇技术笔记') }}</span></a>
+                    <a :href="localePath('/tags/')"><strong>{{ tagCount }}</strong><span>{{ tr('个知识标签') }}</span></a>
                 </div>
             </div>
         </section>
-        <a class="home-page__pulse" :href="withBase('/timeline/')" :aria-label="`写作节奏：${firstMonth.slice(0, 4)} 至 ${lastMonth.slice(0, 4)} 共 ${articleCount} 篇笔记，查看时间线`">
+        <a class="home-page__pulse" :href="localePath('/timeline/')" :aria-label="isEn ? `Writing rhythm: ${firstMonth.slice(0, 4)}–${lastMonth.slice(0, 4)}, ${articleCount} notes. View timeline` : `写作节奏：${firstMonth.slice(0, 4)} 至 ${lastMonth.slice(0, 4)} 共 ${articleCount} 篇笔记，查看时间线`">
             <span class="home-page__pulse-label">ACTIVITY</span>
             <span class="home-page__pulse-chart">
-                <span class="home-page__pulse-bars" :style="{ '--cols': pulseCounts.length }" aria-hidden="true"><i v-for="(count, index) in pulseCounts" :key="pulseKeys[index]" :class="{ 'is-empty': !count }" :style="{ '--fill': `${count / pulseMax * 100}%` }" :title="`${pulseKeys[index]} · ${count} 篇`" /></span>
+                <span class="home-page__pulse-bars" :style="{ '--cols': pulseCounts.length }" aria-hidden="true"><i v-for="(count, index) in pulseCounts" :key="pulseKeys[index]" :class="{ 'is-empty': !count }" :style="{ '--fill': `${count / pulseMax * 100}%` }" :title="`${pulseKeys[index]} · ${count} ${isEn ? 'notes' : '篇'}`" /></span>
                 <span class="home-page__pulse-years" :style="{ '--cols': pulseCounts.length }" aria-hidden="true"><b v-for="year in pulseYears" :key="year.label" :style="{ gridColumn: `${year.index + 1} / span ${year.span}` }">{{ year.label }}</b></span>
             </span>
         </a>
-        <div class="home-page__switcher" role="group" aria-label="首页分区">
-            <button v-for="panel in panels" :key="panel.id" type="button" class="blog-choice" :aria-pressed="activePanel === panel.id" :aria-controls="panel.id" @click="selectPanel(panel.id)">{{ panel.label }}</button>
+        <div class="home-page__switcher" role="group" :aria-label="tr('首页分区')">
+            <button v-for="panel in panels" :key="panel.id" type="button" class="blog-choice" :aria-pressed="activePanel === panel.id" :aria-controls="panel.id" @click="selectPanel(panel.id)">{{ tr(panel.label) }}</button>
         </div>
-        <div ref="workspace" class="home-page__workspace" role="region" aria-label="首页内容" tabindex="0">
+        <div ref="workspace" class="home-page__workspace" role="region" :aria-label="tr('首页内容')" tabindex="0">
             <section id="home-topics" class="home-page__panel home-page__section" :class="{ 'is-active': activePanel === 'home-topics' }" aria-labelledby="topics-title">
-                <div class="home-page__heading"><h2 id="topics-title">让知识，彼此连接。</h2><a :href="withBase('/articles/')">全部文章 <span aria-hidden="true">↗</span></a></div>
+                <div class="home-page__heading"><h2 id="topics-title">{{ tr('让知识，彼此连接。') }}</h2><a :href="localePath('/articles/')">{{ tr('全部文章') }} <span aria-hidden="true">↗</span></a></div>
                 <div class="home-page__topics">
                     <a v-for="(topic, index) in topics" :key="topic.title" class="home-page__topic" :class="{ 'home-page__topic--wide': index === topics.length - 1 }" :href="withBase(topic.url)">
                         <h3><span class="home-page__icon" aria-hidden="true">{{ topic.icon }}</span>{{ topic.title }}</h3>
                         <p class="home-page__topic-summary">{{ topic.summary }}</p>
-                        <span class="home-page__topic-meter" aria-hidden="true"><span class="home-page__topic-bar"><i :style="{ transform: `scaleX(${Math.max(.05, groupCounts[topic.group] / maxGroupCount)})` }" /></span><span class="home-page__topic-count">{{ groupCounts[topic.group] }}<span class="home-page__topic-unit">篇</span></span></span>
+                        <span class="home-page__topic-meter" aria-hidden="true"><span class="home-page__topic-bar"><i :style="{ transform: `scaleX(${Math.max(.05, groupCounts[topic.group] / maxGroupCount)})` }" /></span><span class="home-page__topic-count">{{ groupCounts[topic.group] }}<span class="home-page__topic-unit">{{ isEn ? 'posts' : '篇' }}</span></span></span>
                         <p class="home-page__topic-tech">{{ topic.description }}</p>
                     </a>
                 </div>
             </section>
             <section id="home-latest" class="home-page__panel home-page__section" :class="{ 'is-active': activePanel === 'home-latest' }" aria-labelledby="latest-title">
-                <div class="home-page__heading"><h2 id="latest-title">最近的思考与记录</h2><a :href="withBase('/articles/')">文章归档 <span aria-hidden="true">↗</span></a></div>
+                <div class="home-page__heading"><h2 id="latest-title">{{ tr('最近的思考与记录') }}</h2><a :href="localePath('/articles/')">{{ tr('文章归档') }} <span aria-hidden="true">↗</span></a></div>
                 <div class="home-page__posts">
                     <a v-for="post in recentPosts" :key="post.url" class="home-page__post" :href="withBase(post.url)">
-                        <div><div class="home-page__post-meta"><span>{{ post.tags[0] || '技术笔记' }}</span><time :datetime="post.date">{{ post.date || '持续积累' }}</time></div><h3>{{ post.title }}</h3></div><span class="home-page__post-arrow" aria-hidden="true">↗</span>
+                        <div><div class="home-page__post-meta"><span>{{ post.tags[0] || tr('技术笔记') }}</span><time :datetime="post.date">{{ post.date || tr('持续积累') }}</time></div><h3>{{ post.title }}</h3></div><span class="home-page__post-arrow" aria-hidden="true">↗</span>
                     </a>
                 </div>
             </section>

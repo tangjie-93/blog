@@ -1,10 +1,12 @@
 import type { BlogPost } from '../../../src/types/blog.ts'
 import type { ArticleGraph, ArticleGraphNode } from '../../../src/types/articleGraph.ts'
 
-/** 从文章 URL 提取分类，忽略目录入口；无效编码不进入图谱。 */
+/** 从文章 URL 提取分类，忽略目录入口；兼容 clean URL 与 .html 两种产物。 */
 function getCategory(url: string): string | undefined {
-    const match = /^\/articles\/([^/]+)\/(.+\.html)$/.exec(url)
-    if (!match || /(?:^|\/)(?:README|index)\.html$/.test(match[2])) return
+    const match = /^\/articles\/([^/]+)\/(.+?)\/?$/.exec(url)
+    if (!match) return
+    const file = match[2].replace(/\.html$/, '')
+    if (!file || /(?:^|\/)(?:README|index)$/.test(file)) return
     try {
         return decodeURIComponent(match[1])
     } catch {

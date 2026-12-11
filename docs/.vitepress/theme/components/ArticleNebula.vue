@@ -1,22 +1,23 @@
 <template>
-    <section class="article-nebula" aria-label="文章星云检索台">
+    <section class="article-nebula" :aria-label="tr('文章星云检索台')">
         <div class="article-nebula__stage">
             <canvas ref="canvas" class="article-nebula__canvas" aria-hidden="true" @pointerdown="onPointerDown" @pointermove="onPointerMove" @pointerup="onPointerUp" @pointercancel="onPointerCancel" @pointerleave="onPointerLeave" />
             <div class="article-nebula__hud" aria-hidden="true">
                 <span class="article-nebula__badge">NEBULA INDEX</span>
                 <span v-if="focusHint" class="article-nebula__focus">{{ focusHint }}</span>
-                <span v-else>{{ activeCount === posts.length ? posts.length : `${activeCount} / ${posts.length}` }} 篇 · {{ clusters.length }} 簇 · {{ yearSpan }}</span>
+                <span v-else>{{ activeCount === posts.length ? posts.length : `${activeCount} / ${posts.length}` }} {{ isEn ? 'articles' : '篇' }} · {{ clusters.length }} {{ isEn ? 'clusters' : '簇' }} · {{ yearSpan }}</span>
             </div>
             <p v-if="hovered" class="article-nebula__tip" :class="{ 'is-flipped': hovered.flip }" :style="{ left: `${hovered.x}px`, top: `${hovered.y}px` }" aria-hidden="true">
                 <strong>{{ hovered.title }}</strong><span>{{ hovered.meta }}</span>
             </p>
         </div>
-        <div v-if="years.length" class="article-nebula__years" role="group" aria-label="按创建年份筛选文章">
-            <button v-for="item in years" :key="item.value" type="button" class="article-nebula__year" :class="{ 'is-empty': !item.count }" :disabled="!item.count" :aria-pressed="item.value === year" :aria-label="`${item.label} 年，${item.count} 篇文章`" :title="`${item.label} · ${item.count} 篇`" @click="toggleYear(item.value)">
+        <div v-if="years.length" class="article-nebula__years" role="group" :aria-label="tr('按创建年份筛选文章')">
+            <button v-for="item in years" :key="item.value" type="button" class="article-nebula__year" :class="{ 'is-empty': !item.count }" :disabled="!item.count" :aria-pressed="item.value === year" :aria-label="isEn ? `${item.label}: ${item.count} articles` : `${item.label} 年，${item.count} 篇文章`" :title="`${item.label} · ${item.count} ${isEn ? 'articles' : '篇'}`" @click="toggleYear(item.value)">
                 <span class="article-nebula__bar"><i :style="{ height: `${item.height}%` }" /></span><span>{{ item.label }}</span>
             </button>
         </div>
-        <p class="article-nebula__summary">共 {{ posts.length }} 篇文章，分布在 {{ clusters.length }} 个专题星簇中。悬停星点预览标题，拖动星点可以拨动星云，点击星点打开文章，点击光团筛选专题，点击下方年份条按年过滤。</p>
+        <p v-if="isEn" class="article-nebula__summary">{{ posts.length }} articles across {{ clusters.length }} topic clusters. Hover a star to preview its title, drag stars to spin the nebula, click a star to open the article, click a halo to filter a topic, or use the year bars below to filter by year.</p>
+        <p v-else class="article-nebula__summary">共 {{ posts.length }} 篇文章，分布在 {{ clusters.length }} 个专题星簇中。悬停星点预览标题，拖动星点可以拨动星云，点击星点打开文章，点击光团筛选专题，点击下方年份条按年过滤。</p>
     </section>
 </template>
 
@@ -28,6 +29,9 @@ import type { PostYearFilter } from '../blog'
 import { postYearCounts } from '../blog'
 import { searchArticles } from '../articleDiscovery'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 const props = defineProps<{
     posts: BlogPost[]
@@ -78,7 +82,7 @@ function random01(seed: string): number {
 
 const catalog: NebulaCluster[] = articleGroups.map((group, index) => ({
     id: group.id,
-    label: group.text,
+    label: tr(group.text),
     hue: HUE_START + (HUE_SPAN * index) / Math.max(1, articleGroups.length - 1),
     categories: group.categories,
     stars: [], cx: 0, cy: 0, radius: 0, halo: null,
@@ -92,7 +96,7 @@ function clusterOf(url: string): NebulaCluster {
     const category = postCategory(url)
     const known = clusterByCategory.get(category)
     if (known) return known
-    fallback ??= { id: 'other', label: '其他', hue: HUE_START + HUE_SPAN, categories: [], stars: [], cx: 0, cy: 0, radius: 0, halo: null }
+    fallback ??= { id: 'other', label: tr('其他'), hue: HUE_START + HUE_SPAN, categories: [], stars: [], cx: 0, cy: 0, radius: 0, halo: null }
     return fallback
 }
 
@@ -148,7 +152,7 @@ const years = computed(() => {
 })
 const yearSpan = computed(() => {
     const numbers = years.value.map(item => item.value)
-    return numbers.length ? `${numbers[0]} — ${numbers[numbers.length - 1]}` : '暂无年份'
+    return numbers.length ? `${numbers[0]} — ${numbers[numbers.length - 1]}` : tr('暂无年份')
 })
 
 const hovered = ref<{ title: string; meta: string; x: number; y: number; flip: boolean; url: string } | null>(null)
@@ -157,7 +161,7 @@ let hoveredStar: NebulaStar | null = null
 let lastPreview = ''
 const focusHint = computed(() => {
     const cluster = clusters.find(item => item.id === hoveredCluster.value)
-    return cluster ? `${cluster.label} · ${activeCountIn(cluster)} 篇 · 点击筛选` : ''
+    return cluster ? `${cluster.label} · ${activeCountIn(cluster)} ${isEn.value ? 'articles · click to filter' : '篇 · 点击筛选'}` : ''
 })
 
 let context: CanvasRenderingContext2D | null = null
@@ -519,11 +523,11 @@ function onPointerMove(event: PointerEvent): void {
     if (element) element.style.cursor = star ? 'grab' : hoveredCluster.value ? 'pointer' : 'default'
     preview(star?.post.url ?? '')
     if (!star) { hovered.value = null; return }
-    const category = categoryLabels[postCategory(star.post.url)] || '未分类'
+    const category = tr(categoryLabels[postCategory(star.post.url)] || '未分类')
     hovered.value = {
         url: star.post.url,
         title: star.post.title.replace(/^\d+[、.．]\s*/, ''),
-        meta: `${category} · ${star.post.createdYear ?? '未注明年份'} · ${star.post.tags.length} 个标签`,
+        meta: `${category} · ${star.post.createdYear ?? tr('未注明年份')} · ${star.post.tags.length} ${isEn.value ? 'tags' : '个标签'}`,
         x: star.x,
         y: star.y,
         flip: star.x > width - 240,

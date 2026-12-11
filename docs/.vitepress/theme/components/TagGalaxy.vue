@@ -1,24 +1,24 @@
 <template>
-    <section class="tag-galaxy" aria-label="标签星系">
+    <section class="tag-galaxy" :aria-label="tr('标签星系')">
         <div ref="surface" class="tag-galaxy__stage" :class="{ 'is-ready': ready }" @pointerdown="startDrag" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @click="pickNode" @keydown="onKeydown">
             <canvas :key="canvasKey" ref="canvas" aria-hidden="true" />
             <div class="tag-galaxy__targets">
-                <button v-for="tag in nodes" :key="tag.name" type="button" :ref="element => setTarget(tag.name, element)" class="tag-galaxy__target" :class="{ 'is-active': highlighted === tag.name }" :style="{ '--tag-color': tag.css }" :aria-pressed="active === tag.name" :aria-label="`${tag.name}，${tag.count} 篇文章`" @pointerenter="setHover(tag.name)" @pointerleave="setHover('')" @focus="setHover(tag.name)" @blur="setHover('')" @click.stop="emit('select', tag.name)">
+                <button v-for="tag in nodes" :key="tag.name" type="button" :ref="element => setTarget(tag.name, element)" class="tag-galaxy__target" :class="{ 'is-active': highlighted === tag.name }" :style="{ '--tag-color': tag.css }" :aria-pressed="active === tag.name" :aria-label="isEn ? `${tag.name}, ${tag.count} articles` : `${tag.name}，${tag.count} 篇文章`" @pointerenter="setHover(tag.name)" @pointerleave="setHover('')" @focus="setHover(tag.name)" @blur="setHover('')" @click.stop="emit('select', tag.name)">
                     <span class="tag-galaxy__label"><span class="tag-galaxy__dot" aria-hidden="true" />{{ tag.name }}<small>{{ tag.count }}</small></span>
                 </button>
             </div>
             <p class="tag-galaxy__signature" aria-hidden="true"><span />TAG GALAXY <b>3D</b></p>
-            <p v-if="active" class="tag-galaxy__spot" aria-live="polite">{{ active }} · 共现 <b>{{ neighborNames.length }}</b> 个标签</p>
-            <p v-if="unavailable" class="tag-galaxy__fallback" role="status">当前浏览器无法绘制三维星系，请使用下方的标签索引。</p>
+            <p v-if="active" class="tag-galaxy__spot" aria-live="polite">{{ active }} · {{ tr('共现') }} <b>{{ neighborNames.length }}</b> {{ isEn ? 'tags' : '个标签' }}</p>
+            <p v-if="unavailable" class="tag-galaxy__fallback" role="status">{{ tr('当前浏览器无法绘制三维星系，请使用下方的标签索引。') }}</p>
             <div class="tag-galaxy__controls" @pointerdown.stop @click.stop @dblclick.stop>
-                <button type="button" aria-label="缩小星系" :disabled="zoom <= .7" @click="changeZoom(1 / 1.2)">−</button>
+                <button type="button" :aria-label="tr('缩小星系')" :disabled="zoom <= .7" @click="changeZoom(1 / 1.2)">−</button>
                 <span>{{ Math.round(zoom * 100) }}%</span>
-                <button type="button" aria-label="放大星系" :disabled="zoom >= 1.8" @click="changeZoom(1.2)">＋</button>
+                <button type="button" :aria-label="tr('放大星系')" :disabled="zoom >= 1.8" @click="changeZoom(1.2)">＋</button>
                 <span class="tag-galaxy__separator" />
-                <button type="button" title="重置视角" aria-label="重置视角" @click="reset">⤢</button>
-                <button type="button" :aria-pressed="autoRotate" :title="autoRotate ? '暂停旋转' : '自动旋转'" :aria-label="autoRotate ? '暂停旋转' : '自动旋转'" @click="toggleAutoRotate">{{ autoRotate ? 'Ⅱ' : '▷' }}</button>
+                <button type="button" :title="tr('重置视角')" :aria-label="tr('重置视角')" @click="reset">⤢</button>
+                <button type="button" :aria-pressed="autoRotate" :title="autoRotate ? tr('暂停旋转') : tr('自动旋转')" :aria-label="autoRotate ? tr('暂停旋转') : tr('自动旋转')" @click="toggleAutoRotate">{{ autoRotate ? 'Ⅱ' : '▷' }}</button>
             </div>
-            <p class="tag-galaxy__hint">拖拽旋转 · 方向键微调 · 点击星点点亮共现关系 · 星点越大文章越多</p>
+            <p class="tag-galaxy__hint">{{ tr('拖拽旋转 · 方向键微调 · 点击星点点亮共现关系 · 星点越大文章越多') }}</p>
         </div>
     </section>
 </template>
@@ -28,6 +28,9 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import * as THREE from 'three'
 import { createGlowTexture, createSpaceStage, projectPoint, type SpaceStage } from '../three/spaceStage'
 import { tagGroups } from '../tags'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 interface GalaxyEntry { name: string; count: number }
 interface GalaxyNode extends GalaxyEntry { css: string; color: number; base: number }

@@ -50,9 +50,9 @@ Cloudflare Pages 会把任何 `.html` 请求 `308` 重定向到无后缀地址�
 | --- | --- | --- |
 | `GitHub Pages` | [tangjie-93.github.io/blog](https://tangjie-93.github.io/blog/) | — |
 | `Cloudflare Pages` | [tangjie-blog.pages.dev](https://tangjie-blog.pages.dev/) | 由 Cloudflare 部署记录生成 |
-| `Vercel` | [blog-modawuw25-tangjie-93s-projects.vercel.app](https://blog-modawuw25-tangjie-93s-projects.vercel.app/) | [blog-git-dev-tangjie-93s-projects.vercel.app](https://blog-git-dev-tangjie-93s-projects.vercel.app/) |
+| `Vercel` | [blog-sigma-lovat-54.vercel.app](https://blog-sigma-lovat-54.vercel.app/)（`301` → 主站） | [blog-git-dev-tangjie-93s-projects.vercel.app](https://blog-git-dev-tangjie-93s-projects.vercel.app/)（需登录） |
 
-`Vercel` 的生产地址来自当前生产部署；`dev` 地址是分支别名，会始终指向 `dev` 分支最新的预览部署。每次提交对应的临时预览地址会变化。`Cloudflare Pages` 的预览地址请在项目的 `Deployments` 页面查看。
+`Vercel` 的生产地址是项目当前的生产别名，所有路径都会 `301` 到 `Cloudflare` 主站；旧的 `blog-modawuw25-tangjie-93s-projects.vercel.app` 已随部署被替换（当前返回 `410`）。`dev` 地址是分支别名，会始终指向 `dev` 分支最新的预览部署，访问需要 Vercel 登录。每次提交对应的临时预览地址会变化。`Cloudflare Pages` 的预览地址请在项目的 `Deployments` 页面查看。
 
 ## 发布到 GitHub Pages
 
@@ -205,6 +205,8 @@ vercel inspect <部署地址>
 
 站点会把每次页面访问写入 Cloudflare D1，并在隐藏页面 `/stats/` 查看。记录字段包括页面路径、完整 URL、来源地址、IP、国家/地区、访问时间和浏览器 UA；机器人访问会入库但默认不计入统计。
 
+`/stats/` 的汇总数据（今日/累计 PV、UV、趋势、热门页面、访问来源）对所有人开放，不需要令牌；访问明细含 IP 与地区，只有带正确 `ANALYTICS_TOKEN` 的请求才会返回。
+
 ### 1. 创建并初始化 D1
 
 ```sh
@@ -233,9 +235,9 @@ pnpm exec wrangler d1 execute tangjie-analytics --remote --file=scripts/analytic
 | 配置 | 说明 |
 | --- | --- |
 | D1 绑定 `ANALYTICS_DB` | 变量名必须是 `ANALYTICS_DB`，指向 `tangjie-analytics` |
-| 环境变量 `ANALYTICS_TOKEN` | 查看统计用的访问令牌，建议 32 位以上随机串，只存在服务端 |
+| 环境变量 `ANALYTICS_TOKEN` | 解锁访问明细用的令牌，建议 32 位以上随机串，只存在服务端 |
 
-重新部署后访问 `https://<你的域名>/stats/`，输入令牌即可查看总览、趋势和访问明细。
+重新部署后访问 `https://<你的域名>/stats/`：默认直接显示公开汇总，在「访问明细」处输入令牌即可解锁明细。
 
 ### 3. 三个平台
 

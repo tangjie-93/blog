@@ -8,14 +8,14 @@ test('article library avoids a duplicate heading strip while retaining accessibl
   assert.ok(!source.includes('library-heading'))
   assert.ok(!source.includes('图谱浏览'))
   assert.ok(!source.includes('topicHome'))
-  assert.match(source, /:aria-label="`\$\{title\} · 文章浏览`"/)
-  assert.match(source, /aria-label="选择文章大类"/)
+  assert.match(source, /:aria-label="`\$\{title\} · \$\{tr\('文章浏览'\)\}`"/)
+  assert.match(source, /:aria-label="tr\('选择文章大类'\)"/)
   for (const group of ['languages', 'engineering', 'ai', 'backend', 'graphics', 'source', 'indie']) {
     assert.match(source, new RegExp(`\\b${group}: '`), `${group} needs a distinct icon`)
   }
   assert.match(source, /:d="groupIcons\[group.id\]"/)
   assert.match(source, /class="library-group-icon"[^>]+aria-hidden="true"/)
-  assert.match(source, /aria-label="选择具体专题"/)
+  assert.match(source, /:aria-label="tr\('选择具体专题'\)"/)
   assert.match(source, /<BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory"/)
 })
 
@@ -28,6 +28,6 @@ test('each topic offers an independent homepage link using real configured navig
   assert.match(source, /function categoryHome\(category: string\): string/)
   assert.match(source, /theme\.value\.sidebar/)
   assert.match(source, /class="library-topic__home" :href="withBase\(categoryHome\(category\)\)"/)
-  assert.match(source, /:aria-label="`\$\{categoryLabels\[category\] \|\| category\} 专题首页`"/)
+  assert.match(source, /:aria-label="`\$\{tr\(categoryLabels\[category\] \|\| category\)\} \$\{tr\('专题首页'\)\}`"/)
   assert.match(source, /@click="select\(selectedGroup, category\)"/)
 })

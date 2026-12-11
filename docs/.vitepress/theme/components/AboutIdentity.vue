@@ -3,10 +3,10 @@
         <header class="about-page__head">
             <div>
                 <p class="about-page__kicker">IDENTITY / PROFILE</p>
-                <h1>关于<span aria-hidden="true">身份卡</span></h1>
-                <p class="about-page__summary">{{ articleCount }} 篇笔记 · {{ tagCount }} 个标签 · {{ startYear }} 年起持续归档</p>
+                <h1>{{ tr('关于') }}<span aria-hidden="true">{{ tr('身份卡') }}</span></h1>
+                <p class="about-page__summary">{{ isEn ? `${articleCount} notes · ${tagCount} tags · archiving since ${startYear}` : `${articleCount} 篇笔记 · ${tagCount} 个标签 · ${startYear} 年起持续归档` }}</p>
             </div>
-            <p class="about-page__meta" aria-hidden="true">ID · TJ-2016-FE<br />STATIC · 无接口请求</p>
+            <p class="about-page__meta" aria-hidden="true">ID · TJ-2016-FE<br />STATIC · {{ tr('无接口请求') }}</p>
         </header>
 
         <div class="about-grid">
@@ -16,16 +16,16 @@
                     <span class="id-card__avatar" aria-hidden="true"><i /><i /><b>TJ</b></span>
                     <div class="id-card__identity">
                         <h2 id="identity-name">tangjie</h2>
-                        <p>前端 · AI 工程</p>
+                        <p>{{ tr('前端 · AI 工程') }}</p>
                         <small>FRONTEND / AI ENGINEERING · SINCE 2016</small>
                     </div>
                     <p class="id-card__state"><em aria-hidden="true" />ACTIVE</p>
                 </header>
 
-                <section class="id-card__skills" aria-label="技能维度">
-                    <p class="id-card__label">SKILL MATRIX <span>悬停查看技术栈</span></p>
+                <section class="id-card__skills" :aria-label="tr('技能维度')">
+                    <p class="id-card__label">SKILL MATRIX <span>{{ tr('悬停查看技术栈') }}</span></p>
                     <ul>
-                        <li v-for="(skill, index) in skills" :key="skill.name" tabindex="0" :style="{ '--index': index }" :aria-label="`${skill.name}，掌握度 ${skill.level}%，${skill.tech}`">
+                        <li v-for="(skill, index) in skills" :key="skill.name" tabindex="0" :style="{ '--index': index }" :aria-label="isEn ? `${skill.name}, proficiency ${skill.level}%, ${skill.tech}` : `${skill.name}，掌握度 ${skill.level}%，${skill.tech}`">
                             <span class="about-skill__row"><span class="about-skill__name">{{ skill.name }}</span><span class="about-skill__level">{{ skill.level }}%</span></span>
                             <span class="about-skill__track"><i :style="{ transform: `scaleX(${skill.level / 100})` }" /></span>
                             <span class="about-skill__tech">{{ skill.tech }}</span>
@@ -33,34 +33,35 @@
                     </ul>
                 </section>
 
-                <section class="id-card__focus" aria-label="当前研究方向">
-                    <p class="id-card__status"><em aria-hidden="true" />正在研究中 · RAG 检索与 Agent 编排</p>
+                <section class="id-card__focus" :aria-label="tr('当前研究方向')">
+                    <p class="id-card__status"><em aria-hidden="true" />{{ tr('正在研究中 · RAG 检索与 Agent 编排') }}</p>
                     <div class="id-card__chips"><span v-for="chip in chips" :key="chip">{{ chip }}</span></div>
                 </section>
 
                 <footer class="id-card__foot">
                     <span>PROFILE / 01</span>
                     <span class="id-card__barcode" aria-hidden="true"><i v-for="(width, index) in barcode" :key="index" :style="{ width: `${width}px` }" /></span>
-                    <span>构建期注入</span>
+                    <span>{{ tr('构建期注入') }}</span>
                 </footer>
             </article>
 
             <aside class="about-side">
                 <section class="about-panel">
-                    <h2>个人基本信息</h2>
-                    <p>16年底开始从事前端行业，18年毕业。非科班出身，但是喜欢前端这个行业，平时有空就去看一些前端各方面的书籍了解一下相关技术的用法，并在项目中进行实践，增加自己的技术底蕴。平时喜欢在<span class="about-panel__mark">掘金</span>平台上写一下文章或学习笔记。</p>
-                    <p class="about-panel__note">把零散的学习沉淀成可检索的笔记，是这个站点存在的理由。</p>
+                    <h2>{{ tr('个人基本信息') }}</h2>
+                    <p v-if="isEn">I am not classically trained, but I have always been passionate about frontend. I prefer reading to understand the principles first, then validating them in real projects, turning scattered knowledge into reusable experience. I also write articles and study notes on Juejin to share what I learn.</p>
+                    <p v-else>非科班出身，但对前端始终抱有热情。习惯先读书理解原理，再在项目中动手验证，把零散的知识沉淀成可复用的经验。也会在<span class="about-panel__mark">掘金</span>上写文章、记学习笔记，分享实践中的思考。</p>
+                    <p class="about-panel__note">{{ tr('把零散的学习沉淀成可检索的笔记，是这个站点存在的理由。') }}</p>
                 </section>
 
                 <section class="about-panel">
-                    <h2>站点数据</h2>
+                    <h2>{{ tr('站点数据') }}</h2>
                     <dl class="about-stats">
-                        <div><dt>笔记</dt><dd>{{ articleCount }}</dd><span>篇</span></div>
-                        <div><dt>标签</dt><dd>{{ tagCount }}</dd><span>个</span></div>
-                        <div><dt>起始</dt><dd>{{ startYear }}</dd><span>年</span></div>
-                        <div><dt>最近</dt><dd>{{ latestYear }}</dd><span>年</span></div>
+                        <div><dt>{{ tr('笔记') }}</dt><dd>{{ articleCount }}</dd><span>{{ isEn ? 'notes' : '篇' }}</span></div>
+                        <div><dt>{{ tr('标签') }}</dt><dd>{{ tagCount }}</dd><span>{{ isEn ? 'tags' : '个' }}</span></div>
+                        <div><dt>{{ tr('起始') }}</dt><dd>{{ startYear }}</dd><span>{{ isEn ? 'since' : '年' }}</span></div>
+                        <div><dt>{{ tr('最近') }}</dt><dd>{{ latestYear }}</dd><span>{{ isEn ? 'latest' : '年' }}</span></div>
                     </dl>
-                    <p class="about-panel__foot">数据来自文章归档，构建期静态注入。</p>
+                    <p class="about-panel__foot">{{ tr('数据来自文章归档，构建期静态注入。') }}</p>
                 </section>
             </aside>
         </div>
@@ -68,11 +69,14 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog } from '../tags'
 import { uniqueArticles } from '../blog'
 import { createTimeline } from '../timeline'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 const articleCount = uniqueArticles(posts).length
 const tagCount = createTagCatalog(posts).entries.length
@@ -81,14 +85,14 @@ const startYear = years[years.length - 1]?.year ?? ''
 const latestYear = years[0]?.year ?? ''
 
 /** 技能维度是自我评估，只用于呈现结构，不参与排序或筛选。 */
-const skills = [
+const skills = computed(() => [
     { name: 'JavaScript', level: 92, tech: 'ES2015+ · 异步模型 · 手写实现' },
     { name: 'Vue / 组件化', level: 88, tech: 'Vue 3 · VitePress · 设计系统' },
     { name: 'WebGL / 可视化', level: 78, tech: 'Three.js · 着色器 · 星图布局' },
     { name: 'AI 应用', level: 72, tech: 'RAG 检索 · Agent 编排 · 提示工程' },
     { name: '工程化', level: 68, tech: 'Vite · Node · 构建与部署' },
-]
-const chips = ['RAG 检索', 'Agent 编排', '前端可视化', '组件设计']
+].map(skill => ({ ...skill, name: tr(skill.name), tech: tr(skill.tech) })))
+const chips = computed(() => ['RAG 检索', 'Agent 编排', '前端可视化', '组件设计'].map(tr))
 const barcode = [2, 1, 3, 1, 1, 4, 1, 2, 1, 3, 2, 1, 1, 3]
 
 const card = useTemplateRef<HTMLElement>('card')

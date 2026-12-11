@@ -1,7 +1,8 @@
 import { useData, type Theme } from 'vitepress'
-import { h } from 'vue'
+import { computed, h } from 'vue'
 import { ElConfigProvider, ID_INJECTION_KEY, ZINDEX_INJECTION_KEY } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import enUs from 'element-plus/es/locale/lang/en'
 import 'element-plus/dist/index.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import DefaultTheme from 'vitepress/theme'
@@ -56,9 +57,11 @@ function hasPageClass(pageClass: unknown, name: string): boolean {
 export default {
     extends: DefaultTheme,
     Layout: () => {
-        const { page } = useData()
+        const { page, lang } = useData()
+        /** Element Plus 的日期、分页等组件文案跟随站点语言。 */
+        const elementLocale = computed(() => lang.value.toLowerCase().startsWith('en') ? enUs : zhCn)
         const isArticle = () => page.value.relativePath.startsWith('articles/') && !hasPageClass(page.value.frontmatter.pageClass, 'blog-archive')
-        return h(ElConfigProvider, { locale: zhCn }, () => h(DefaultTheme.Layout, null, {
+        return h(ElConfigProvider, { locale: elementLocale.value }, () => h(DefaultTheme.Layout, null, {
             // 全站神经网络背景：固定在最底层，桌面端启用，窄屏自动退回样式渐变。
             'layout-top': () => h(GlobalNeuralBackdrop),
             // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环。

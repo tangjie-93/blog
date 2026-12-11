@@ -51,10 +51,10 @@ test('list rows omit navigation arrows and reclaim the title spacing', () => {
 test('article toolbar pairs the active title and result count with time and view controls', () => {
   const template = parse(source).descriptor.template.content
   const toolbar = template.slice(template.indexOf('class="blog-list__view-toolbar"'), template.indexOf('ref="gridViewport"'))
-  assert.match(toolbar, /<h1>\{\{ props.title \|\| '全部文章' \}\}<\/h1><span>\{\{ filteredPosts.length \}\} 篇<\/span>/)
-  assert.match(toolbar, /class="blog-list__view-controls"[\s\S]*v-model="selectedYear"[^>]+aria-label="筛选创建年份"/)
-  assert.match(toolbar, /<template #header><span class="blog-list__year-hint">按创建日期统计<\/span><\/template>/)
-  assert.match(toolbar, /v-model="dateOrder"[^>]+aria-label="按创建日期排序"/)
+  assert.match(toolbar, /<h1>\{\{ props.title \|\| tr\('全部文章'\) \}\}<\/h1><span>\{\{ filteredPosts.length \}\} \{\{ isEn \? 'articles' : '篇' \}\}<\/span>/)
+  assert.match(toolbar, /class="blog-list__view-controls"[\s\S]*v-model="selectedYear"[^>]+:aria-label="tr\('筛选创建年份'\)"/)
+  assert.match(toolbar, /<template #header><span class="blog-list__year-hint">\{\{ tr\('按创建日期统计'\) \}\}<\/span><\/template>/)
+  assert.match(toolbar, /v-model="dateOrder"[^>]+:aria-label="tr\('按创建日期排序'\)"/)
   assert.match(toolbar, /class="blog-list__view-switch"/)
 })
 
@@ -73,16 +73,16 @@ test('fitted cards keep one compact date aligned with a single tag row', () => {
   assert.match(source, /<ArticleDates :post="post" compact \/>/)
   assert.deepEqual(parse(dates).errors, [])
   assert.match(dates, /v-if="compact"/)
-  assert.match(dates, /compactLabel = computed\(\(\) => \(changed\.value \? '更新' : '创建'\)\)/)
+  assert.match(dates, /compactLabel = computed\(\(\) => \(changed\.value \? tr\('更新'\) : tr\('创建'\)\)\)/)
   assert.match(dates, /fullTitle/)
-  assert.match(dates, /创建 <time[^>]+:datetime="post.dateTime \|\| post.date"/)
-  assert.match(dates, /更新 <time[^>]+:datetime="post.updatedTime \|\| post.updated"/)
+  assert.match(dates, /\{\{ tr\('创建'\) \}\} <time[^>]+:datetime="post.dateTime \|\| post.date"/)
+  assert.match(dates, /\{\{ tr\('更新'\) \}\} <time[^>]+:datetime="post.updatedTime \|\| post.updated"/)
   assert.match(dates, /无后续修改记录，沿用创建时间/)
 })
 
 test('article view switches between cards and rows with safe persisted preferences', () => {
   assert.deepEqual(parse(source).errors, [])
-  assert.match(source, /role="group" aria-label="文章展示形式"/)
+  assert.match(source, /role="group" :aria-label="tr\('文章展示形式'\)"/)
   for (const mode of ['cards', 'list']) {
     assert.ok(source.includes(`:aria-pressed="viewMode === '${mode}'"`))
     assert.ok(source.includes(`@click="setViewMode('${mode}')"`))
@@ -107,7 +107,7 @@ test('article topics, resources and time controls share one scrollable toolbar r
   const resources = library.indexOf('class="library-resources"', topics)
   const toolbarEnd = library.indexOf('</template>', resources)
   assert.ok(toolbar > -1 && topics > toolbar && resources > topics && toolbarEnd > resources)
-  assert.match(library, /:title="resource.description"/)
+  assert.match(library, /:title="tr\(resource.description\)"/)
   assert.match(library, /margin-left: auto/)
   assert.ok(!library.includes('<strong>{{ resource.text }}</strong>'))
 })

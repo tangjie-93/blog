@@ -3,38 +3,38 @@
         <header class="timeline-page__head">
             <div class="timeline-page__identity">
                 <p>CHRONICLE / CONSTELLATION</p>
-                <h1>时间线<span aria-hidden="true">星轨</span></h1>
-                <p class="timeline-page__summary">{{ total }} 篇笔记 · 跨越 {{ chapters.length }} 个年份<template v-if="latest"> · 最近更新 {{ latest }}</template></p>
+                <h1>{{ tr('时间线') }}<span aria-hidden="true">{{ tr('星轨') }}</span></h1>
+                <p class="timeline-page__summary">{{ isEn ? `${total} notes · ${chapters.length} years` : `${total} 篇笔记 · 跨越 ${chapters.length} 个年份` }}<template v-if="latest"> · {{ tr('最近更新') }} {{ latest }}</template></p>
             </div>
-            <nav class="timeline-page__years" aria-label="按年份定位归档">
+            <nav class="timeline-page__years" :aria-label="tr('按年份定位归档')">
                 <button v-for="item in chapters" :key="item.year" type="button" :class="{ 'is-active': activeYear === item.year }" :aria-current="activeYear === item.year ? 'true' : undefined" @click="scrollToYear(item.year)">{{ item.year }}<small>{{ item.count }}</small></button>
             </nav>
         </header>
 
         <div class="timeline-story">
-            <section class="timeline-rail" aria-label="文章时间星座">
+            <section class="timeline-rail" :aria-label="tr('文章时间星座')">
                 <div class="timeline-rail__stage" :class="{ 'is-ready': ready }">
                     <canvas :key="canvasKey" ref="canvas" aria-hidden="true" />
                     <p class="timeline-rail__signature" aria-hidden="true"><span />CONSTELLATION <b>SCROLL</b></p>
                     <div class="timeline-rail__years">
-                        <button v-for="anchor in anchors" :key="anchor.year" type="button" :ref="element => setAnchor(anchor.year, element)" :class="{ 'is-active': activeYear === anchor.year }" :aria-label="`定位到 ${anchor.year} 年归档`" @click="scrollToYear(anchor.year)">{{ anchor.year }}</button>
+                        <button v-for="anchor in anchors" :key="anchor.year" type="button" :ref="element => setAnchor(anchor.year, element)" :class="{ 'is-active': activeYear === anchor.year }" :aria-label="isEn ? `Jump to the ${anchor.year} archive` : `定位到 ${anchor.year} 年归档`" @click="scrollToYear(anchor.year)">{{ anchor.year }}</button>
                     </div>
                     <div class="timeline-rail__readout" aria-hidden="true">
                         <p class="timeline-rail__chapter">CH. {{ pad(activeIndex + 1) }}<span>/ {{ pad(chapters.length) }}</span></p>
                         <p class="timeline-rail__year">{{ activeYear }}</p>
-                        <p class="timeline-rail__count">{{ activeCount }} 篇笔记</p>
+                        <p class="timeline-rail__count">{{ activeCount }} {{ isEn ? 'notes' : '篇笔记' }}</p>
                         <span class="timeline-rail__bar"><i :style="{ transform: `scaleX(${progress})` }" /></span>
                     </div>
-                    <p class="timeline-rail__hint">滚动推进时间 · 点击年份定位归档</p>
-                    <p v-if="unavailable" class="timeline-rail__fallback" role="status">当前浏览器无法绘制三维星轨，可直接使用下方的年份归档。</p>
+                    <p class="timeline-rail__hint">{{ tr('滚动推进时间 · 点击年份定位归档') }}</p>
+                    <p v-if="unavailable" class="timeline-rail__fallback" role="status">{{ tr('当前浏览器无法绘制三维星轨，可直接使用下方的年份归档。') }}</p>
                 </div>
             </section>
 
-            <ol ref="list" class="timeline-list" aria-label="按年份归档的文章">
+            <ol ref="list" class="timeline-list" :aria-label="tr('按年份归档的文章')">
                 <li v-for="(item, index) in chapters" :id="`timeline-year-${item.year}`" :key="item.year" :ref="element => setSection(item.year, element)" class="timeline-list__year" :class="{ 'is-active': activeYear === item.year }">
                     <header>
                         <h2>{{ item.year }}</h2>
-                        <span>{{ item.count }} 篇</span>
+                        <span>{{ item.count }} {{ isEn ? 'articles' : '篇' }}</span>
                         <span class="timeline-list__code" aria-hidden="true">CH.{{ pad(index + 1) }}</span>
                     </header>
                     <section v-for="month in item.months" :key="month.month" class="timeline-list__month">
@@ -62,6 +62,9 @@ import { data as posts } from '../../posts.data'
 import { createTimeline } from '../timeline'
 import { createGlowTexture, createSpaceStage, projectPoint, type SpaceStage } from '../three/spaceStage'
 import { SPACE_COLOR, SPACE_HUE, SPACE_MOTION } from '../three/tokens'
+import { useI18n } from '../i18n'
+
+const { isEn, tr } = useI18n()
 
 /** 归档按时间正序排列，滚动方向即时间方向：向下读 = 向未来推进。 */
 const chapters = createTimeline(posts).slice().reverse().map(item => ({

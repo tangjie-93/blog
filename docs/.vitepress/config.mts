@@ -21,6 +21,8 @@ const cleanUrls = base === '/'
 const canonicalClean = true
 const siteTitle = '前端技术积累'
 const siteDescription = '记录前端学习与实践，分享 JavaScript、Vue、WebGL、工程化和算法的深入思考。'
+const enSiteTitle = 'Tangjie Blog'
+const enSiteDescription = 'Notes on frontend engineering, AI applications, and building products.'
 
 /** 折叠 Markdown 与 HTML 噪音，只保留一段可读的纯文本。 */
 function plainText(value: string): string {
@@ -55,12 +57,13 @@ const pageDescriptions = new Map<string, string>()
 
 /** frontmatter 摘要优先，其次正文首段，最后回退到站点描述。 */
 function pageDescription(pageData: PageData): string {
+  const fallback = /^en\//i.test(pageData.filePath || '') ? enSiteDescription : siteDescription
   const frontmatter = pageData.frontmatter as Record<string, unknown>
   for (const key of ['description', 'note']) {
     const value = frontmatter[key]
     if (typeof value === 'string' && value.trim()) return truncate(plainText(value.trim()), 150)
   }
-  if (!pageData.filePath) return siteDescription
+  if (!pageData.filePath) return fallback
   if (!pageDescriptions.has(pageData.filePath)) {
     let text = ''
     try {
@@ -68,7 +71,7 @@ function pageDescription(pageData: PageData): string {
     } catch {
       text = ''
     }
-    pageDescriptions.set(pageData.filePath, truncate(text, 140) || siteDescription)
+    pageDescriptions.set(pageData.filePath, truncate(text, 140) || fallback)
   }
   return pageDescriptions.get(pageData.filePath)!
 }
@@ -137,9 +140,12 @@ function ogKey(page: string): string {
 
 function ogImage(page: string): { url: string; alt: string } {
   const key = ogKey(page)
+  const isEn = page.startsWith('en/')
   return {
     url: new URL(`${canonicalBasePath}/image/og/og-${key}.jpg`, siteUrl).href,
-    alt: key === 'default' ? `${siteTitle} · 前端与 AI 工程笔记` : `${ogGroups[key]}专题 · ${siteTitle}`
+    alt: key === 'default'
+      ? (isEn ? `${enSiteTitle} · Frontend & AI engineering notes` : `${siteTitle} · 前端与 AI 工程笔记`)
+      : `${ogGroups[key]}专题 · ${siteTitle}`
   }
 }
 
@@ -159,6 +165,13 @@ function breadcrumbLd(page: string, title: string, canonical: string): Record<st
   }
 }
 
+const pageLastmod = new Map<string, string>()
+
+/** sitemap 使用 canonical 路径：index 收敛为目录，文章去掉 .html。 */
+function sitemapPath(page: string): string {
+  return `/${page.replace(/(^|\/)index\.md$/i, '$1').replace(/\.md$/i, '')}`
+}
+
 export default defineConfig({
   lang: 'zh-CN',
   title: siteTitle,
@@ -166,20 +179,29 @@ export default defineConfig({
   base,
   sitemap: {
     hostname: siteUrl,
-    transformItems: items => items.map(item => {
-      let path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
-      if (canonicalClean) path = path.replace(/\.html$/, '')
-      return { ...item, url: `${canonicalBasePath}${path}` }
-    })
+    transformItems: items => items
+      .filter(item => !/(?:^|\/)(?:en\/)?stats(?:\/|$)/.test(item.url))
+      .map(item => {
+        let path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
+        if (canonicalClean) path = path.replace(/\.html$/, '')
+        let key = path
+        try { key = decodeURI(path) } catch { key = path }
+        const lastmod = pageLastmod.get(key)
+        return { ...item, url: `${canonicalBasePath}${path}`, ...(lastmod ? { lastmod } : {}) }
+      })
   },
   transformHead({ page, siteData, pageData }) {
     const description = pageDescription(pageData)
     const canonical = absoluteUrl(page)
     const title = pageData.title || siteData.title
+    const isEn = page.startsWith('en/')
     const frontmatter = pageData.frontmatter as Record<string, unknown>
     const article = page.startsWith('articles/') && !/(^|\/)index\.md$/i.test(page)
     const published = isoDate(frontmatter.date)
     const updated = isoDate(frontmatter.updated) || published
+    // 渲染阶段记录日期，sitemap 生成在渲染之后，可直接复用。
+    const lastmod = updated.slice(0, 10)
+    if (lastmod) pageLastmod.set(sitemapPath(page), lastmod)
     const tags = Array.isArray(frontmatter.tags)
       ? frontmatter.tags
       : typeof frontmatter.tags === 'string' ? [frontmatter.tags] : []
@@ -191,8 +213,8 @@ export default defineConfig({
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: canonical }],
-      ['meta', { property: 'og:site_name', content: siteTitle }],
-      ['meta', { property: 'og:locale', content: 'zh_CN' }],
+      ['meta', { property: 'og:site_name', content: siteData.title }],
+      ['meta', { property: 'og:locale', content: isEn ? 'en_US' : 'zh_CN' }],
       ['meta', { property: 'og:image', content: cover.url }],
       ['meta', { property: 'og:image:type', content: 'image/jpeg' }],
       ['meta', { property: 'og:image:width', content: '1200' }],
@@ -208,14 +230,16 @@ export default defineConfig({
     if (article && updated) head.push(['meta', { property: 'article:modified_time', content: updated }])
     for (const tag of tags.slice(0, 4)) head.push(['meta', { property: 'article:tag', content: String(tag) }])
     if (page === '404.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
-    if (page === 'index.md') {
+    // 访问统计属于运营面板，不参与搜索收录。
+    if (/^(?:en\/)?stats\/(?:README|index)\.md$/i.test(page) || page === 'stats.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
+    if (page === 'index.md' || page === 'en/index.md') {
       head.push(jsonLd({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: siteTitle,
-        url: homeUrl,
-        description: siteDescription,
-        inLanguage: 'zh-CN'
+        name: siteData.title,
+        url: isEn ? new URL(`${canonicalBasePath}/en/`, siteUrl).href : homeUrl,
+        description,
+        inLanguage: isEn ? 'en' : 'zh-CN'
       }))
     }
     if (article) {
@@ -242,7 +266,7 @@ export default defineConfig({
   },
   buildEnd(siteConfig) {
     const sitemapUrl = new URL(`${canonicalBasePath}/sitemap.xml`, siteUrl).href
-    writeFileSync(join(siteConfig.outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`)
+    writeFileSync(join(siteConfig.outDir, 'robots.txt'), `User-agent: *\nDisallow: /api/\nAllow: /\n\nSitemap: ${sitemapUrl}\n`)
   },
   srcExclude: ['public/**'],
   postRender(context) {
@@ -291,29 +315,80 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/image/blog-mark.svg',
-    nav: [
-      { text: '首页', link: '/' },
-      { text: '文章', link: '/articles/' },
-      { text: 'AI 工具箱', link: '/skills/' },
-      { text: '脑图', link: '/mindmap/' },
-      { text: '标签', link: '/tags/' },
-      { text: '时间线', link: '/timeline/' },
-      { text: '留言板', link: '/comments/' },
-      { text: '关于', link: '/about/' }
-    ],
-    sidebar,
+    /** 英文站只翻译关键页面，语言切换直接回到对应首页，避免生成不存在的文章路径。 */
+    i18nRouting: false,
     socialLinks: [{ icon: 'github', link: 'https://github.com/tangjie-93/blog' }],
-    search: { provider: 'local', options: { locales: { root: { translations: {
-      button: { buttonText: '搜索文章', buttonAriaLabel: '搜索文章' },
-      modal: { noResultsText: '没有找到相关内容', resetButtonTitle: '清空搜索',
-        footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' } }
-    } } } } },
-    outline: { level: [2, 3], label: '文章目录' },
-    docFooter: { prev: '上一篇', next: '下一篇' },
-    returnToTopLabel: '返回顶部',
-    sidebarMenuLabel: '文章导航',
-    darkModeSwitchLabel: '外观',
-    lightModeSwitchTitle: '切换到浅色模式',
-    darkModeSwitchTitle: '切换到深色模式',
+    search: {
+      provider: 'local',
+      options: {
+        locales: {
+          root: { translations: {
+            button: { buttonText: '搜索文章', buttonAriaLabel: '搜索文章' },
+            modal: { noResultsText: '没有找到相关内容', resetButtonTitle: '清空搜索',
+              footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' } }
+          } },
+          en: { translations: {
+            button: { buttonText: 'Search articles', buttonAriaLabel: 'Search articles' },
+            modal: { noResultsText: 'No matching content', resetButtonTitle: 'Clear search',
+              footer: { selectText: 'Select', navigateText: 'Toggle', closeText: 'Close' } }
+          } }
+        }
+      }
+    }
+  },
+  /** 中文是默认语言，保留在 root；英文站使用 /en/ 前缀，页面位于 docs/en。 */
+  locales: {
+    root: {
+      label: '简体中文',
+      lang: 'zh-CN',
+      title: siteTitle,
+      description: siteDescription,
+      themeConfig: {
+        nav: [
+          { text: '首页', link: '/' },
+          { text: '文章', link: '/articles/' },
+          { text: 'AI 工具箱', link: '/skills/' },
+          { text: '脑图', link: '/mindmap/' },
+          { text: '标签', link: '/tags/' },
+          { text: '时间线', link: '/timeline/' },
+          { text: '留言板', link: '/comments/' },
+          { text: '关于', link: '/about/' }
+        ],
+        sidebar,
+        outline: { level: [2, 3], label: '文章目录' },
+        docFooter: { prev: '上一篇', next: '下一篇' },
+        returnToTopLabel: '返回顶部',
+        sidebarMenuLabel: '文章导航',
+        darkModeSwitchLabel: '外观',
+        lightModeSwitchTitle: '切换到浅色模式',
+        darkModeSwitchTitle: '切换到深色模式',
+      }
+    },
+    en: {
+      label: 'English',
+      lang: 'en-US',
+      link: '/en/',
+      title: enSiteTitle,
+      description: enSiteDescription,
+      themeConfig: {
+        nav: [
+          { text: 'Home', link: '/en/' },
+          { text: 'Articles', link: '/en/articles/' },
+          { text: 'Tags', link: '/en/tags/' },
+          { text: 'Timeline', link: '/en/timeline/' },
+          { text: 'Guestbook', link: '/en/comments/' },
+          { text: 'About', link: '/en/about/' }
+        ],
+        /** 英文站只提供关键页面，文章正文与侧栏仍走中文站。 */
+        sidebar: {},
+        outline: { level: [2, 3], label: 'On this page' },
+        docFooter: { prev: 'Previous', next: 'Next' },
+        returnToTopLabel: 'Return to top',
+        sidebarMenuLabel: 'Menu',
+        darkModeSwitchLabel: 'Appearance',
+        lightModeSwitchTitle: 'Switch to light mode',
+        darkModeSwitchTitle: 'Switch to dark mode',
+      }
+    }
   }
 })
