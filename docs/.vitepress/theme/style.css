@@ -371,9 +371,9 @@ html .Layout .article-library .library-search {
     margin-inline: auto;
 }
 /* 浏览型页面使用全宽，阅读正文仍保留独立的排版约束。 */
-.Layout:is(.blog-archive--screen, .blog-tags-page) { --blog-page-max-width: 100%; }
+.Layout:is(.blog-archive--screen, .blog-tag-index) { --blog-page-max-width: 100%; }
 /* 首页和主题目录沿 page 布局传递可用视口高度。 */
-.Layout:is(.tech-home, .blog-tags-page) {
+.Layout:is(.tech-home, .blog-tag-index) {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;

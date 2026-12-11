@@ -13,7 +13,7 @@ test('home topics cover all seven categories with compact navigation links', () 
 
 test('home fits the viewport and keeps overflow reachable in the content region', () => {
   const styles = readFileSync(new URL('../docs/.vitepress/theme/style.css', import.meta.url), 'utf8')
-  assert.match(styles, /\.Layout:is\(\.tech-home, \.blog-tags-page\)\s*\{[^}]*height: 100dvh/)
+  assert.match(styles, /\.Layout:is\(\.tech-home, \.blog-tag-index\)\s*\{[^}]*height: 100dvh/)
   assert.match(source, /\.home-page__workspace\s*\{[^}]*min-height: 0;[^}]*overflow: auto;[^}]*scrollbar-width: none/)
   assert.match(source, /ref="workspace"[^>]*tabindex="0"/)
 })
