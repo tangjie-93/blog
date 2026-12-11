@@ -84,7 +84,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 </script>
 
 <template>
-    <main class="home-page">
+    <main class="home-page" :class="{ 'home-page--en': isEn }">
         <section class="home-page__hero" aria-labelledby="home-title">
             <HeroDeepSpace />
             <div class="home-page__intro">
@@ -186,6 +186,8 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 .home-page__eyebrow > span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .home-page h1 { margin: 0; font-size: clamp(20px, 2vw, 32px); line-height: 1.25; font-weight: 700; letter-spacing: -.7px; }
 .home-page h1 span, .home-page__post-arrow { color: var(--vp-c-brand-1); }
+/* 中英文案拼接时补一个空格，中文标题不需要。 */
+.home-page--en h1 span::before { content: ' '; }
 .home-page__description { margin-top: 4px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6; }
 .home-page__hero-controls { display: flex; align-items: center; gap: clamp(12px, 1.5vw, 20px); }
 .home-page__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -330,6 +332,15 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     .home-page__description { margin-top: 0; }
     .home-page__actions { flex: 1; }
     .home-page__actions a { gap: 4px; padding-inline: 6px; white-space: nowrap; }
+}
+/* 英文标题与说明更长，宽屏保持标题在上、操作区在右的两列布局，避免文字与按钮互相挤压。 */
+.home-page--en .home-page__actions { grid-template-columns: repeat(3, max-content); }
+@media (min-width: 1280px) and (min-height: 800px) {
+    .home-page--en .home-page__hero { grid-template-columns: minmax(0, 1fr) auto; }
+    .home-page--en .home-page__intro { display: block; }
+    .home-page--en .home-page__eyebrow { grid-column: auto; }
+    .home-page--en .home-page__actions { flex: none; }
+    .home-page--en .home-page__actions a { padding-inline: 10px; }
 }
 @media (min-width: 1280px) and (max-height: 860px) {
     .home-page__eyebrow { display: none; }
