@@ -13,7 +13,7 @@
         </div>
         <div v-if="years.length" class="article-nebula__years" role="group" aria-label="按创建年份筛选文章">
             <button v-for="item in years" :key="item.value" type="button" class="article-nebula__year" :class="{ 'is-empty': !item.count }" :disabled="!item.count" :aria-pressed="item.value === year" :aria-label="`${item.label} 年，${item.count} 篇文章`" :title="`${item.label} · ${item.count} 篇`" @click="toggleYear(item.value)">
-                <i :style="{ height: `${item.height}%` }" /><span>{{ item.label }}</span>
+                <span class="article-nebula__bar"><i :style="{ height: `${item.height}%` }" /></span><span>{{ item.label }}</span>
             </button>
         </div>
         <p class="article-nebula__summary">共 {{ posts.length }} 篇文章，分布在 {{ clusters.length }} 个专题星簇中。悬停星点预览标题，拖动星点可以拨动星云，点击星点打开文章，点击光团筛选专题，点击下方年份条按年过滤。</p>
@@ -741,7 +741,14 @@ watch([() => props.group, () => props.category, () => props.query, () => props.t
         gap: 5px;
         height: 54px;
         padding: 5px 12px 6px;
-        border-top: 1px solid var(--blog-border);
+    }
+    /* 年份柱共用一条基线，读起来才像一轴时间，而不是漂浮的方块。 */
+    & .article-nebula__bar {
+        display: flex;
+        align-items: flex-end;
+        flex: 1;
+        min-height: 0;
+        border-bottom: 1px solid var(--blog-border);
     }
     & .article-nebula__year {
         display: flex;
@@ -763,7 +770,7 @@ watch([() => props.group, () => props.category, () => props.query, () => props.t
             max-width: 46px;
             margin-inline: auto;
             min-height: 2px;
-            border-radius: 2px;
+            border-radius: 2px 2px 0 0;
             background: rgba(110, 168, 255, .8);
             transition: background 160ms ease;
         }
