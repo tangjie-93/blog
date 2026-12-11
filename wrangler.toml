@@ -1,3 +1,9 @@
 name = "tangjie-blog"
 compatibility_date = "2026-10-13"
 pages_build_output_dir = "docs/.vitepress/dist"
+
+# 访问统计：/api/track 写入、/api/stats 查询。
+[[d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "tangjie-analytics"
+database_id = "fd61a8ef-fcaa-4afb-b00b-3d97885b9d84"

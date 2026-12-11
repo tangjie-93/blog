@@ -178,6 +178,50 @@ vercel inspect <部署地址>
 
 域名不属于当前 Vercel 账号时，命令会返回 `403 Not authorized to use the domain`。这时先把域名添加到自己的 Vercel 团队，或确认域名的 `DNS` 管理权限。
 
+## 访问统计（Cloudflare D1）
+
+站点会把每次页面访问写入 Cloudflare D1，并在隐藏页面 `/stats/` 查看。记录字段包括页面路径、完整 URL、来源地址、IP、国家/地区、访问时间和浏览器 UA；机器人访问会入库但默认不计入统计。
+
+### 1. 创建并初始化 D1
+
+```sh
+pnpm exec wrangler d1 create tangjie-analytics
+```
+
+把输出的 `database_id` 加到 `wrangler.toml`（或稍后在 Pages 项目的 D1 绑定里配置）：
+
+```toml
+[[d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "tangjie-analytics"
+database_id = "<上一步输出的 database_id>"
+```
+
+初始化表结构：
+
+```sh
+pnpm exec wrangler d1 execute tangjie-analytics --remote --file=scripts/analytics-schema.sql
+```
+
+### 2. 配置 Pages 环境变量
+
+在 Cloudflare Pages 项目 `tangjie-blog` 的 Settings 中确认：
+
+| 配置 | 说明 |
+| --- | --- |
+| D1 绑定 `ANALYTICS_DB` | 变量名必须是 `ANALYTICS_DB`，指向 `tangjie-analytics` |
+| 环境变量 `ANALYTICS_TOKEN` | 查看统计用的访问令牌，建议 32 位以上随机串，只存在服务端 |
+
+重新部署后访问 `https://<你的域名>/stats/`，输入令牌即可查看总览、趋势和访问明细。
+
+### 3. 三个平台
+
+- Cloudflare Pages：`/api/track` 与站点同源，自动生效。
+- Vercel / GitHub Pages：前端默认上报到 `https://tangjie-blog.pages.dev/api/track`；如果有自定义域名，构建时设置 `VITE_ANALYTICS_ORIGIN` 指向 Cloudflare 站点地址。
+- 本地开发不上报（`localhost` 自动跳过），但 `/stats/` 可以在本地直接查询线上数据。
+
+`ANALYTICS_TOKEN` 不要写成 `VITE_` 前缀，否则会被打进前端代码。
+
 ## 推荐发布顺序
 
 日常发布直接在干净的 `dev` 分支执行：

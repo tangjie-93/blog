@@ -15,6 +15,7 @@ import Tags from './components/Tags.vue'
 import Valine from './components/Valine.vue'
 import HomePage from './components/HomePage.vue'
 import RunnableExample from './components/RunnableExample.vue'
+import { trackPageView } from './analytics'
 import './style.css'
 import './element.css'
 
@@ -93,7 +94,8 @@ export default {
                 writable: false,
             })
         }
-        router.onAfterRouteChanged = () => {
+        router.onAfterRouteChanged = (to) => {
+            trackPageView(to)
             if (typeof window !== 'undefined') window.setTimeout(() => {
                 numberDocumentHeadings()
                 numberDocumentOutline()
@@ -102,5 +104,7 @@ export default {
                 })
             }, 0)
         }
+        // 首屏不一定会触发 onAfterRouteChanged，补一次上报，模块内会去重。
+        if (typeof window !== 'undefined') window.setTimeout(() => trackPageView(), 200)
     },
 } satisfies Theme
