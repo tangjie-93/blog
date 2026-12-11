@@ -14,6 +14,7 @@ import { getPostPageUrl } from './blog'
 import Tags from './components/Tags.vue'
 import Valine from './components/Valine.vue'
 import HomePage from './components/HomePage.vue'
+import GlobalNeuralBackdrop from './components/GlobalNeuralBackdrop.vue'
 import RunnableExample from './components/RunnableExample.vue'
 import { trackPageView } from './analytics'
 import './style.css'
@@ -58,6 +59,8 @@ export default {
         const { page } = useData()
         const isArticle = () => page.value.relativePath.startsWith('articles/') && !hasPageClass(page.value.frontmatter.pageClass, 'blog-archive')
         return h(ElConfigProvider, { locale: zhCn }, () => h(DefaultTheme.Layout, null, {
+            // 全站神经网络背景：固定在最底层，桌面端启用，窄屏自动退回样式渐变。
+            'layout-top': () => h(GlobalNeuralBackdrop),
             // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环。
             'doc-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'band' }) : null,
             'aside-outline-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'ring' }) : null,

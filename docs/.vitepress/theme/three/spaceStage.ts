@@ -5,6 +5,10 @@ export interface SpaceStageOptions {
     /** 固定机位，场景按构图自行决定视野。 */
     camera?: { fov?: number; near?: number; far?: number; position?: [number, number, number] }
     maxPixelRatio?: number
+    /** 关闭 MSAA；全屏装饰背景用软辉光，不需要抗锯齿。 */
+    antialias?: boolean
+    /** 帧率上限；0 表示跟随显示器刷新率。 */
+    maxFps?: number
 }
 
 export interface SpaceFrame {
@@ -49,10 +53,10 @@ export interface SpaceStage {
  */
 export function createSpaceStage(options: SpaceStageOptions): SpaceStage | null {
     if (typeof window === 'undefined') return null
-    const { canvas, camera: cameraOptions = {}, maxPixelRatio = 1.75 } = options
+    const { canvas, camera: cameraOptions = {}, maxPixelRatio = 1.75, antialias = true, maxFps = 0 } = options
     let renderer: THREE.WebGLRenderer
     try {
-        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias, powerPreference: 'high-performance' })
     } catch {
         return null
     }
@@ -81,6 +85,7 @@ export function createSpaceStage(options: SpaceStageOptions): SpaceStage | null 
     let elapsed = 0
     let paused = false
     let visible = true
+    const minFrameTime = maxFps > 0 ? 1000 / maxFps : 0
 
     function render(delta: number): void {
         if (!width || !height) return
@@ -94,6 +99,11 @@ export function createSpaceStage(options: SpaceStageOptions): SpaceStage | null 
     function animate(timestamp: number): void {
         frame = 0
         if (paused || !visible || document.hidden) return
+        // 背景类场景不需要满帧刷新：未到间隔就跳过这一帧，但继续排队。
+        if (minFrameTime && last && timestamp - last < minFrameTime - 1) {
+            frame = requestAnimationFrame(animate)
+            return
+        }
         const delta = last ? Math.min((timestamp - last) / 1000, .05) : 1 / 60
         last = timestamp
         render(delta)

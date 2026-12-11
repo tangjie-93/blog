@@ -128,6 +128,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
     from { opacity: calc(var(--blog-field-opacity) * .55); }
     to { opacity: var(--blog-field-opacity); }
 }
+/* 三维网络接管背景后，原有 AI 底图退为极淡的纹理，避免两层装饰互相干扰。 */
+html.neural-ready .Layout::after { animation: none; opacity: .05; }
 .VPNavBar {
     & .VPNavBarMenu { gap: 4px; }
     & .content-body { background: var(--vp-c-bg) !important; }
@@ -323,7 +325,7 @@ html .Layout .article-library .library-search {
         & .VPSidebarItem.level-1 .text { padding-block: 3px; line-height: 22px; }
     }
 }
-.Layout .VPContent .VPDoc {
+.Layout .VPDoc {
     padding: 28px var(--blog-page-gutter) 40px;
     & > .container, &:not(.has-sidebar) > .container { max-width: none; }
     & > .container > .content, &:not(.has-sidebar) > .container > .content { flex: 1; min-width: 0; max-width: none; padding: 0; }
