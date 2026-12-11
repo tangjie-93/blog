@@ -11,14 +11,14 @@ const dates = readFileSync(new URL('../docs/.vitepress/theme/components/ArticleD
 
 test('article cards keep full text line heights rather than shrinking title and summary', () => {
   assert.deepEqual(parse(source).errors, [])
-  assert.match(source, /minCardHeight:\s*\(\) => viewMode\.value === 'list' \? 60 : 140/)
+  assert.match(source, /minCardHeight:\s*\(\) => viewMode\.value === 'list' \? 60 : 132/)
   assert.match(source, /maxCardHeight:\s*\(\) => viewMode\.value === 'list' \? 64 : undefined/)
   assert.match(source, /maxRows: \(\) => viewMode\.value === 'list' \? Number\.POSITIVE_INFINITY : 4/)
   assert.match(source, /\.blog-list__note \{ display: block; flex: 1; min-height: 0;/)
   assert.match(source, /-webkit-line-clamp: var\(--blog-summary-lines, 3\)/)
   assert.match(source, /\.blog-list__grid \{ grid-auto-rows: 1fr; align-items: stretch; \}/)
-  assert.match(source, /\.blog-list__meta \{ margin-top: auto; padding-top: 3px; gap: 3px; font-size: 11px; \}/)
-  assert.match(source, /\.blog-list__meta \.article-dates \{ justify-content: space-between; \}/)
+  assert.match(source, /\.blog-list__meta \{ margin-top: auto; padding-top: 3px; gap: 3px 8px; font-size: 11px; \}/)
+  assert.match(source, /\.blog-list__meta \.article-dates \{ margin-left: auto; justify-content: flex-end; \}/)
   assert.match(source, /\.blog-list__title-text \{ display: -webkit-box; overflow: hidden;/)
 })
 
@@ -65,13 +65,16 @@ test('pagination follows the natural-height grid inside the measured viewport', 
   assert.match(source, /footer: pagination/)
 })
 
-test('fitted cards reserve room for both dates below a single tag row', () => {
+test('fitted cards keep one compact date aligned with a single tag row', () => {
   assert.match(source, /\.blog-list__tags \{ flex-wrap: nowrap; overflow: hidden; \}/)
-  assert.match(source, /\.blog-list__meta \.article-dates \{ width: 100%; justify-content: flex-end;/)
+  assert.match(source, /\.blog-list__meta \.article-dates \{ margin-left: auto; justify-content: flex-end;/)
   assert.match(dates, /\.article-dates \{\s*display: flex;\s*flex-wrap: wrap;/)
   assert.doesNotMatch(source, /\.article-dates \{[^}]*flex-direction: column/)
-  assert.match(source, /<ArticleDates :post="post" \/>/)
+  assert.match(source, /<ArticleDates :post="post" compact \/>/)
   assert.deepEqual(parse(dates).errors, [])
+  assert.match(dates, /v-if="compact"/)
+  assert.match(dates, /compactLabel = computed\(\(\) => \(changed\.value \? '更新' : '创建'\)\)/)
+  assert.match(dates, /fullTitle/)
   assert.match(dates, /创建 <time[^>]+:datetime="post.dateTime \|\| post.date"/)
   assert.match(dates, /更新 <time[^>]+:datetime="post.updatedTime \|\| post.updated"/)
   assert.match(dates, /无后续修改记录，沿用创建时间/)

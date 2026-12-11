@@ -26,16 +26,17 @@
             <div :key="`${props.tag || ''}-${props.type || ''}-${page}`" class="blog-list__grid" :style="gridStyle">
                 <a v-for="(post, index) in visiblePosts" :key="post.url" class="blog-list__card" :href="withBase(post.url)" :aria-label="displayTitle(post.title)" :data-linked="highlight === post.url || undefined">
                     <div class="blog-list__eyebrow">
-                        <span>{{ post.type || '技术笔记' }}</span>
+                        <span class="blog-list__type" :title="viewMode === 'list' ? categoryLabel(post) : undefined"><i class="blog-list__type-dot" :style="{ '--type-hue': categoryHue(post.url) }" aria-hidden="true" />{{ viewMode === 'cards' ? categoryLabel(post) : (post.type || '技术笔记') }}</span>
                         <span class="blog-list__index" aria-hidden="true">{{ String((page - 1) * pageSize + index + 1).padStart(2, '0') }}</span>
                     </div>
                     <h2 class="blog-list__title" :title="displayTitle(post.title)"><span class="blog-list__title-text">{{ displayTitle(post.title) }}<span v-if="viewMode === 'cards'" class="blog-list__arrow" aria-hidden="true">↗</span></span></h2>
                     <p v-if="post.note" class="blog-list__note"><span class="blog-list__summary" v-html="renderInlineMarkdown(post.note)"></span></p>
                     <div class="blog-list__meta">
                         <div class="blog-list__tags" :title="post.tags.join(' · ')">
-                            <span v-for="tag in post.tags" :key="tag" class="blog-list__tag">{{ tag }}</span>
+                            <span v-for="tag in post.tags.slice(0, viewMode === 'cards' ? 2 : post.tags.length)" :key="tag" class="blog-list__tag">{{ tag }}</span>
+                            <span v-if="viewMode === 'cards' && post.tags.length > 2" class="blog-list__tag blog-list__tag--rest">+{{ post.tags.length - 2 }}</span>
                         </div>
-                        <ArticleDates :post="post" />
+                        <ArticleDates :post="post" compact />
                     </div>
                 </a>
             </div>
@@ -67,7 +68,7 @@ import { filterPosts, postYearCounts, renderInlineMarkdown, sortPostsByDate, uni
 import type { PostDateOrder, PostYearFilter } from '../blog'
 import type { BlogListProps, ArticleViewMode as ViewMode } from '../../../../src/types/blog'
 import { searchArticles } from '../articleDiscovery'
-import { articleGroups, postCategory } from '../../articleTaxonomy.mjs'
+import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { useFitPageSize } from '../useFitPageSize'
 
 const props = defineProps<BlogListProps & { year?: 'all' | number | 'unknown', highlight?: string }>()
@@ -116,7 +117,7 @@ const { pageSize, gridStyle, active: fitActive } = useFitPageSize(gridViewport, 
     fallbackSize: 24,
     minCardWidth: () => viewMode.value === 'list' ? Number.MAX_SAFE_INTEGER : 300,
     // 按紧凑高度计算排数，再均分可用高度铺满视口；列表仍保持紧凑行高。
-    minCardHeight: () => viewMode.value === 'list' ? 60 : 140,
+    minCardHeight: () => viewMode.value === 'list' ? 60 : 132,
     maxCardHeight: () => viewMode.value === 'list' ? 64 : undefined,
     maxRows: () => viewMode.value === 'list' ? Number.POSITIVE_INFINITY : 4,
     minViewportWidth: props.fitMinViewportWidth ?? 900,
@@ -139,7 +140,7 @@ onMounted(() => {
         for (const { target, contentRect } of entries) {
             const note = target as HTMLElement
             const lineHeight = Number.parseFloat(getComputedStyle(note).lineHeight)
-            const lines = Math.max(1, Math.floor((contentRect.height + 0.1) / lineHeight))
+            const lines = Math.max(1, Math.min(3, Math.floor((contentRect.height + 0.1) / lineHeight)))
             note.style.setProperty('--blog-summary-lines', String(lines))
         }
     })
@@ -147,6 +148,17 @@ onMounted(() => {
 })
 watch([visiblePosts, fitActive, viewMode], observeSummaries, { flush: 'post' })
 onBeforeUnmount(() => summaryObserver?.disconnect())
+
+/** 分类名比每张卡都重复的“技术”更有辨识度，色相与星图聚类保持一致。 */
+function categoryLabel(post: { url: string, type?: string }): string {
+    const category = postCategory(post.url)
+    return categoryLabels[category] || post.type || '技术笔记'
+}
+function categoryHue(url: string): number {
+    const category = postCategory(url)
+    const index = articleGroups.findIndex(group => group.categories.includes(category))
+    return 186 + (112 * Math.max(index, 0)) / Math.max(1, articleGroups.length - 1)
+}
 
 /** 归档卡片已用右上角编号表示顺序，标题保留正文名称即可。 */
 function displayTitle(title: string): string {
@@ -194,7 +206,7 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
             & .blog-list__title-text { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             & .blog-list__note { display: block; flex: 1; min-height: 0; margin-top: 3px; }
             & .blog-list__summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--blog-summary-lines, 3); overflow: hidden; }
-            & .blog-list__meta { padding-top: 4px; gap: 3px; }
+            & .blog-list__meta { margin-top: auto; padding-top: 6px; gap: 3px; border-top: 1px solid var(--blog-border); }
             & .blog-list__tags { flex-wrap: nowrap; overflow: hidden; }
             & .blog-list__tag { flex-shrink: 0; padding: 1px 5px; font-size: 11px; line-height: 1.35; }
         }
@@ -206,10 +218,9 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         & .blog-list__eyebrow { margin-bottom: 2px; line-height: 1.35; }
         & .blog-list__title { font-size: 16px; font-weight: 600; line-height: 1.3; }
         & .blog-list__title-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-        & .blog-list__note { margin-top: 3px; color: var(--vp-c-text-2); font-size: 12px; line-height: 1.4; -webkit-line-clamp: 3; }
-        & .blog-list__meta { margin-top: auto; padding-top: 3px; gap: 3px; font-size: 11px; }
-        & .blog-list__meta .article-dates { justify-content: space-between; }
-        & :deep(.article-dates > span:last-child) { margin-left: auto; }
+        & .blog-list__note { margin-top: 4px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.55; -webkit-line-clamp: 3; }
+        & .blog-list__meta { margin-top: auto; padding-top: 3px; gap: 3px 8px; font-size: 11px; }
+        & .blog-list__meta .article-dates { margin-left: auto; justify-content: flex-end; }
     }
     & .blog-list__count {
         display: flex;
@@ -272,6 +283,8 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }
+    & .blog-list__type { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    & .blog-list__type-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--type-hue, 186) 78% 60%); }
     & .blog-list__index {
         color: var(--blog-muted, var(--vp-c-text-2));
         font-family: var(--vp-font-family-mono);
@@ -322,10 +335,11 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         font-size: 12px;
         color: var(--blog-muted, var(--vp-c-text-2));
     }
-    & .blog-list__meta .article-dates { width: 100%; justify-content: flex-end; }
+    & .blog-list__meta .article-dates { margin-left: auto; justify-content: flex-end; }
     & .blog-list__tags { display: contents; }
     &:not(.blog-list--rows) {
-        & .blog-list__tags { display: flex; flex-wrap: wrap; gap: inherit; width: 100%; }
+        & .blog-list__meta { padding-top: 7px; border-top: 1px solid var(--blog-border); }
+        & .blog-list__tags { display: flex; flex-wrap: wrap; flex: 1; min-width: 0; gap: inherit; }
         & .blog-list__tag { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     }
     & .blog-list__tag {
@@ -335,6 +349,7 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         font-size: 12px;
         line-height: 1.6;
     }
+    & .blog-list__tag--rest { color: var(--blog-muted); }
     & .blog-list__empty {
         margin: 0;
         padding: 32px;
