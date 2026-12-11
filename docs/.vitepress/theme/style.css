@@ -1,8 +1,8 @@
 :root {
     --vp-layout-max-width: 100vw;
     --blog-page-gutter: clamp(16px, 1.25vw, 24px);
-    --blog-page-max-width: 1400px;
-    --blog-toolbar-max-width: 1400px;
+    --blog-page-max-width: 100%;
+    --blog-toolbar-max-width: 100%;
     --blog-prose-max-width: 760px;
     --blog-radius: 12px;
     --blog-hover-sink: 2px;
