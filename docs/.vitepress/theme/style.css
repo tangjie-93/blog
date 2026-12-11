@@ -2,6 +2,8 @@
     --vp-layout-max-width: 100vw;
     --blog-page-gutter: clamp(16px, 1.25vw, 24px);
     --blog-page-max-width: 1400px;
+    --blog-toolbar-max-width: 1400px;
+    --blog-prose-max-width: 760px;
     --blog-radius: 12px;
     --blog-hover-sink: 2px;
     --blog-hover-duration: 180ms;
@@ -232,6 +234,30 @@ html::-webkit-scrollbar-track:vertical {
     & .vp-doc div[class*='language-'] { border: 1px solid var(--blog-border); border-radius: 10px; }
     & .vp-doc :not(pre) > code { color: var(--vp-c-brand-1); }
     & .vp-doc blockquote { border-left-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); padding: 8px 18px; border-radius: 0 8px 8px 0; }
+}
+/* 正文按阅读行宽限宽，代码块、表格保留整栏宽度。 */
+.Layout .VPDoc {
+    max-width: var(--blog-page-max-width);
+    margin-right: auto;
+}
+.Layout .VPDoc .vp-doc > div > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block),
+.Layout .VPDoc .vp-doc > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block) {
+    max-width: var(--blog-prose-max-width);
+}
+.Layout .VPDoc .vp-doc > div > p:has(> img) { max-width: none; }
+/* 工具页顶部标题/工具栏对齐 1400 框，画布、卡片列表保持全宽。 */
+html .Layout .skill-library__toolbar,
+html .Layout .article-graph__header,
+html .Layout .article-library .library-search {
+    width: 100%;
+    max-width: var(--blog-toolbar-max-width) !important;
+}
+html .Layout .skill-library__toolbar,
+html .Layout .article-graph__header {
+    margin-inline: auto;
+}
+html .Layout .article-library .library-search {
+    margin-right: auto;
 }
 @media (max-width: 767px) {
     :root { --blog-page-gutter: 16px; }

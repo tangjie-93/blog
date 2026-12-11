@@ -89,7 +89,7 @@ watch(query, () => { selectedTag.value = '' })
 .tag-index {
     --tag-line: color-mix(in srgb, var(--vp-c-brand-1) 24%, var(--blog-border));
     --tag-glow: color-mix(in srgb, var(--vp-c-brand-1) 12%, transparent);
-    position: relative; width: 100%; max-width: 1680px; margin: 0 auto; padding: 20px var(--blog-page-gutter) 24px; color: var(--vp-c-text-1);
+    position: relative; width: 100%; max-width: var(--blog-page-max-width); margin: 0 auto; padding: 20px var(--blog-page-gutter) 24px; color: var(--vp-c-text-1);
 }
 .tag-index__header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 4px 0 18px; border-bottom: 1px solid var(--tag-line); }
 .tag-index__header::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 120px; height: 2px; background: linear-gradient(90deg, var(--vp-c-brand-1), transparent); box-shadow: 0 0 18px var(--tag-glow); pointer-events: none; }
