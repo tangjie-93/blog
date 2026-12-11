@@ -31,7 +31,9 @@ test('dark reading text retains the original clear palette on page and card surf
 })
 
 test('mobile sidebar uses an opaque sliding surface instead of fading its text and background', () => {
-  const sidebar = css.slice(css.indexOf('.Layout aside.VPSidebar'), css.indexOf('.Layout .VPDoc'))
+  const start = css.indexOf('.Layout aside.VPSidebar')
+  const end = css.indexOf('.Layout .VPDoc', start)
+  const sidebar = css.slice(start, end === -1 ? undefined : end)
   assert.match(sidebar, /background-color:\s*var\(--vp-sidebar-bg-color\)/)
   assert.match(sidebar, /max-width:\s*959px/)
   assert.match(sidebar, /opacity:\s*1/)

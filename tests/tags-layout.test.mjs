@@ -14,7 +14,7 @@ test('sci-fi tag index keeps searchable groups and article results instead of de
 })
 
 test('tag layout uses desktop width and compact short-screen spacing without disabling document scroll', () => {
-  assert.match(source, /max-width:\s*1680px/)
+  assert.match(source, /max-width:\s*var\(--blog-page-max-width\)/)
   assert.match(source, /@media \(min-width: 900px\) and \(max-height: 850px\)/)
   assert.ok(!/overflow(?:-y)?:\s*(?:hidden|clip)/.test(source.replace(/overflow: hidden;/, '')), 'only the decorative panel may clip its background')
   assert.ok(!/height:\s*100(?:d?vh|%)/.test(source))
