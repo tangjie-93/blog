@@ -159,13 +159,6 @@ html.neural-ready .Layout::after { animation: none; opacity: .05; }
     & .VPNavBarMenuGroup > .button .text-icon { display: inline-block; }
     & .VPNavBarMenuGroup > .button { background: transparent; box-shadow: none; }
 }
-/* 居中内容框的页面让导航内层跟着收进同一宽度，宽屏下 logo 与菜单对齐内容边界；
-   导航背景仍通栏。文章页有侧栏，标题需贴着侧栏列，保留默认对齐。 */
-@media (min-width: 1464px) {
-    .Layout:is(.tech-home, .blog-toolbox, .blog-mindmap) .VPNavBar:not(.has-sidebar) .container {
-        max-width: var(--blog-page-max-width);
-    }
-}
 .VPNavBarSearch .DocSearch-Button {
     border: 1px solid var(--blog-border);
     border-radius: 6px;
