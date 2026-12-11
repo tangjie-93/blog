@@ -43,7 +43,7 @@ onUnmounted(() => {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-height: calc(100svh - var(--vp-nav-height));
-    & .toolbox-handbook__main { min-width: 0; padding: 24px clamp(16px, 2.2vw, 24px); }
+    & .toolbox-handbook__main { min-width: 0; padding: 24px var(--blog-page-gutter); }
     /* 页面视觉上没有大标题，但搜索引擎和读屏仍需要一个真实 h1。 */
     & .toolbox-handbook__sr {
         position: absolute;

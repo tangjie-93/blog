@@ -247,18 +247,10 @@ html::-webkit-scrollbar-track:vertical {
     max-width: var(--blog-prose-max-width);
 }
 .Layout .VPContent .VPDoc .vp-doc > div > p:has(> img) { max-width: none; }
-/* 工具页顶部标题/工具栏对齐 1400 框，画布、卡片列表保持全宽。 */
-html .Layout .skill-library__toolbar,
-html .Layout .article-graph__header,
+/* 归档搜索框对齐 1400 内容框；工具箱和脑图整页已限宽，无需单独约束。 */
 html .Layout .article-library .library-search {
     width: 100%;
     max-width: var(--blog-toolbar-max-width) !important;
-}
-html .Layout .skill-library__toolbar,
-html .Layout .article-graph__header {
-    margin-inline: auto;
-}
-html .Layout .article-library .library-search {
     margin-right: auto;
 }
 @media (max-width: 767px) {
@@ -367,13 +359,19 @@ html .Layout .article-library .library-search {
     }
     & .nested { padding: 0 0 0 12px; }
 }
-.Layout:is(.blog-archive, .blog-guestbook, .blog-resources) .VPDoc {
+.Layout:is(.blog-archive, .blog-guestbook, .blog-resources, .blog-mindmap) .VPDoc {
+    width: 100%;
+    max-width: var(--blog-page-max-width);
+    margin-inline: auto;
+}
+/* 工具箱与首页共用同一内容框，宽度和居中方式保持一致。 */
+.Layout.blog-toolbox .toolbox-handbook {
     width: 100%;
     max-width: var(--blog-page-max-width);
     margin-inline: auto;
 }
 /* 浏览型页面使用全宽，阅读正文仍保留独立的排版约束。 */
-.Layout:is(.blog-archive--screen, .blog-tags-page, .blog-toolbox) { --blog-page-max-width: 100%; }
+.Layout:is(.blog-archive--screen, .blog-tags-page) { --blog-page-max-width: 100%; }
 /* 首页和主题目录沿 page 布局传递可用视口高度。 */
 .Layout:is(.tech-home, .blog-tags-page) {
     height: 100vh;
