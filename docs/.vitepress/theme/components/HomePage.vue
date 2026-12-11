@@ -111,7 +111,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
                     <a v-for="(topic, index) in topics" :key="topic.title" class="home-page__topic" :class="{ 'home-page__topic--wide': index === topics.length - 1 }" :href="withBase(topic.url)">
                         <h3><span class="home-page__icon" aria-hidden="true">{{ topic.icon }}</span>{{ topic.title }}</h3>
                         <p class="home-page__topic-summary">{{ topic.summary }}</p>
-                        <span class="home-page__topic-meter" aria-hidden="true"><span class="home-page__topic-bar"><i :style="{ transform: `scaleX(${Math.max(.05, groupCounts[topic.group] / maxGroupCount)})` }" /></span><span class="home-page__topic-count">{{ groupCounts[topic.group] }}</span></span>
+                        <span class="home-page__topic-meter" aria-hidden="true"><span class="home-page__topic-bar"><i :style="{ transform: `scaleX(${Math.max(.05, groupCounts[topic.group] / maxGroupCount)})` }" /></span><span class="home-page__topic-count">{{ groupCounts[topic.group] }}<span class="home-page__topic-unit">篇</span></span></span>
                         <p class="home-page__topic-tech">{{ topic.description }}</p>
                     </a>
                 </div>
@@ -267,7 +267,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 12px;
+    padding: 11px;
     border: 1px solid var(--blog-border);
     border-radius: 8px;
     background: var(--vp-c-bg);
@@ -292,14 +292,15 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 }
 .home-page__icon { flex: none; color: var(--vp-c-brand-1); font: 13px/1 var(--vp-font-family-mono); white-space: nowrap; }
 /* 标题下补一句方向说明，卡片中段的留白因此变成有效信息。 */
-.home-page__topic-summary { margin: 4px 0 0; color: var(--vp-c-text-2); font-size: 11.5px; line-height: 1.5; }
+.home-page__topic-summary { margin: 2px 0 0; color: var(--vp-c-text-2); font-size: 11.5px; line-height: 1.5; }
 /* 篇数与占比条并排，标题因此可以独占一行。 */
-.home-page__topic-meter { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-.home-page__topic-count { flex: none; color: var(--blog-muted); font: 10px/1.5 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
+.home-page__topic-meter { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.home-page__topic-count { display: inline-flex; align-items: baseline; flex: none; gap: 2px; color: var(--vp-c-text-1); font: 500 13px/1.4 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
+.home-page__topic-unit { color: var(--blog-muted); font: 400 10px/1.4 var(--vp-font-family-sans); }
 /* 每条细线按该专题的文章量占最大值的比例填充，先看体量再看关键词。 */
-.home-page__topic-bar { display: block; flex: 1; min-width: 0; height: 3px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--blog-border) 72%, transparent); }
-.home-page__topic-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--vp-c-brand-1), color-mix(in srgb, var(--vp-c-brand-1) 25%, #6ea8ff)); transform-origin: left center; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-.home-page__topic-tech { margin-top: auto; padding-top: 7px; color: var(--blog-muted); font-size: 11px; line-height: 1.5; }
+.home-page__topic-bar { display: block; flex: 1; min-width: 0; height: 6px; overflow: hidden; border-radius: 3px; background: var(--blog-border); }
+.home-page__topic-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--vp-c-brand-1), color-mix(in srgb, var(--vp-c-brand-1) 25%, #6ea8ff)); transform-origin: left center; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.home-page__topic-tech { margin-top: auto; padding-top: 6px; color: var(--blog-muted); font-size: 11px; line-height: 1.5; }
 .home-page__posts { display: grid; flex: 1; }
 .home-page__post { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; margin-inline: -8px; border-top: 1px solid var(--blog-border); border-radius: 8px; transition: background .18s ease; }
 .home-page__post:hover { background: var(--blog-hover-bg); }
