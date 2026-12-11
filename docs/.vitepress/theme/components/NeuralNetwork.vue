@@ -145,8 +145,10 @@ function requestDraw(): void {
 }
 function project(point: Vector3): ReturnType<typeof projectNeuron> {
     const scale = Math.min(width / 960, height / 770) * props.zoom
+    // 宽屏在纵向被画布高度卡住，横向却空出一半；只放大 x 轴把星系铺开，避免纵向越界遮挡底部控制条。
+    const spread = Math.min(1.5, Math.max(1, width / height / 1.55))
     const point2d = projectNeuron(point, yaw, pitch, scale)
-    return { ...point2d, x: point2d.x + width / 2 + panX, y: point2d.y + height * .47 + panY }
+    return { ...point2d, x: point2d.x * spread + width / 2 + panX, y: point2d.y + height * .47 + panY }
 }
 function trace(ctx: CanvasRenderingContext2D, points: Vector3[]): void {
     ctx.beginPath()
