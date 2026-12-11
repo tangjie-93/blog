@@ -1,16 +1,19 @@
 import { defineConfig } from 'vitepress'
 import type { HeadConfig, PageData } from 'vitepress'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { createNavigation } from './navigation.mjs'
 import { rewriteArticlePath } from './articleCategories.mjs'
+import { articleGroups, categoryLabels } from './articleTaxonomy.mjs'
 
 const { sidebar } = createNavigation(fileURLToPath(new URL('../articles', import.meta.url)))
 const base = process.env.VITEPRESS_BASE || '/'
 const siteUrl = (process.env.VITEPRESS_SITE_URL || 'https://tangjie-blog.pages.dev').replace(/\/+$/, '')
 const basePath = base.replace(/\/+$/, '')
+/** 三站点统一到 Cloudflare 主站：GitHub Pages 部署在 /blog，但元信息必须指向主站根路径。 */
+const canonicalBasePath = (process.env.VITEPRESS_CANONICAL_BASE || base).replace(/\/+$/, '')
 const docsDir = fileURLToPath(new URL('..', import.meta.url))
 const siteTitle = '前端技术积累'
 const siteDescription = '记录前端学习与实践，分享 JavaScript、Vue、WebGL、工程化和算法的深入思考。'
@@ -69,7 +72,7 @@ function pageDescription(pageData: PageData): string {
 /** page 已是 rewrite 后的公开路径，这里只做 index.md 收敛与 .md → .html。 */
 function absoluteUrl(page: string): string {
   const route = page.replace(/(^|\/)index\.md$/i, '$1').replace(/\.md$/i, '.html')
-  return new URL(`${basePath}/${route}`, siteUrl).href
+  return new URL(`${canonicalBasePath}/${route}`, siteUrl).href
 }
 
 function isoDate(value: unknown): string {
@@ -81,6 +84,77 @@ function isoDate(value: unknown): string {
   return ''
 }
 
+const homeUrl = new URL(`${canonicalBasePath}/`, siteUrl).href
+const articleIndexUrl = new URL(`${canonicalBasePath}/articles/`, siteUrl).href
+
+/** 文章页重写后形如 articles/javascript/10、闭包.md，第二段即专题 id。 */
+function articleCategory(page: string): string {
+  const [, category = ''] = page.split('/')
+  return category
+}
+
+function categoryLabel(category: string): string {
+  return (categoryLabels as Record<string, string>)[category] || category
+}
+
+const categoryUrls = new Map<string, string>()
+
+/** 专题没有 README 索引页时不进面包屑，避免指向 404。 */
+function categoryUrl(category: string): string {
+  if (!categoryUrls.has(category)) {
+    const group = articleGroups.find(item => item.categories.includes(category))
+    const hasIndex = Boolean(group) && existsSync(join(docsDir, 'articles', group.directory, category, 'README.md'))
+    categoryUrls.set(category, hasIndex ? new URL(`${canonicalBasePath}/articles/${encodeURIComponent(category)}/`, siteUrl).href : '')
+  }
+  return categoryUrls.get(category)!
+}
+
+/** 结构化数据用 JSON 字符串注入；转义 < 防止标题里的标签提前闭合 script。 */
+function jsonLd(data: Record<string, unknown>): HeadConfig {
+  return ['script', { type: 'application/ld+json' }, JSON.stringify(data).replace(/</g, '\\u003c')]
+}
+
+/** 社交卡片图：首页与非文章页用默认图，文章按所属大组换色换标题。 */
+const ogGroups: Record<string, string> = {
+  languages: '语言与标准',
+  engineering: '框架与工程',
+  ai: '人工智能',
+  backend: '后端',
+  graphics: '图形与交互',
+  source: '源码与算法',
+  indie: '独立开发与出海'
+}
+
+function ogKey(page: string): string {
+  if (!page.startsWith('articles/')) return 'default'
+  const group = articleGroups.find(item => item.categories.includes(articleCategory(page)))
+  return group && ogGroups[group.id] ? group.id : 'default'
+}
+
+function ogImage(page: string): { url: string; alt: string } {
+  const key = ogKey(page)
+  return {
+    url: new URL(`${canonicalBasePath}/image/og/og-${key}.jpg`, siteUrl).href,
+    alt: key === 'default' ? `${siteTitle} · 前端与 AI 工程笔记` : `${ogGroups[key]}专题 · ${siteTitle}`
+  }
+}
+
+function breadcrumbLd(page: string, title: string, canonical: string): Record<string, unknown> {
+  const items: Array<{ name: string; url: string }> = [
+    { name: '首页', url: homeUrl },
+    { name: '文章', url: articleIndexUrl }
+  ]
+  const category = articleCategory(page)
+  const index = category ? categoryUrl(category) : ''
+  if (index) items.push({ name: categoryLabel(category), url: index })
+  items.push({ name: title, url: canonical })
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: item.url }))
+  }
+}
+
 export default defineConfig({
   lang: 'zh-CN',
   title: siteTitle,
@@ -90,7 +164,7 @@ export default defineConfig({
     hostname: siteUrl,
     transformItems: items => items.map(item => {
       const path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
-      return { ...item, url: `${basePath}${path}` }
+      return { ...item, url: `${canonicalBasePath}${path}` }
     })
   },
   transformHead({ page, siteData, pageData }) {
@@ -98,12 +172,13 @@ export default defineConfig({
     const canonical = absoluteUrl(page)
     const title = pageData.title || siteData.title
     const frontmatter = pageData.frontmatter as Record<string, unknown>
-    const article = page.startsWith('articles/') && page !== 'articles/index.md'
+    const article = page.startsWith('articles/') && !/(^|\/)index\.md$/i.test(page)
     const published = isoDate(frontmatter.date)
     const updated = isoDate(frontmatter.updated) || published
     const tags = Array.isArray(frontmatter.tags)
       ? frontmatter.tags
       : typeof frontmatter.tags === 'string' ? [frontmatter.tags] : []
+    const cover = ogImage(page)
     const head: HeadConfig[] = [
       ['meta', { name: 'description', content: description }],
       ['link', { rel: 'canonical', href: canonical }],
@@ -113,18 +188,55 @@ export default defineConfig({
       ['meta', { property: 'og:url', content: canonical }],
       ['meta', { property: 'og:site_name', content: siteTitle }],
       ['meta', { property: 'og:locale', content: 'zh_CN' }],
-      ['meta', { name: 'twitter:card', content: 'summary' }],
+      ['meta', { property: 'og:image', content: cover.url }],
+      ['meta', { property: 'og:image:type', content: 'image/jpeg' }],
+      ['meta', { property: 'og:image:width', content: '1200' }],
+      ['meta', { property: 'og:image:height', content: '630' }],
+      ['meta', { property: 'og:image:alt', content: cover.alt }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
       ['meta', { name: 'twitter:title', content: title }],
-      ['meta', { name: 'twitter:description', content: description }]
+      ['meta', { name: 'twitter:description', content: description }],
+      ['meta', { name: 'twitter:image', content: cover.url }],
+      ['meta', { name: 'twitter:image:alt', content: cover.alt }]
     ]
     if (article && published) head.push(['meta', { property: 'article:published_time', content: published }])
     if (article && updated) head.push(['meta', { property: 'article:modified_time', content: updated }])
     for (const tag of tags.slice(0, 4)) head.push(['meta', { property: 'article:tag', content: String(tag) }])
     if (page === '404.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
+    if (page === 'index.md') {
+      head.push(jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: siteTitle,
+        url: homeUrl,
+        description: siteDescription,
+        inLanguage: 'zh-CN'
+      }))
+    }
+    if (article) {
+      const category = articleCategory(page)
+      head.push(jsonLd({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        url: canonical,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        inLanguage: 'zh-CN',
+        image: [cover.url],
+        ...(published ? { datePublished: published } : {}),
+        ...(updated ? { dateModified: updated } : {}),
+        author: { '@type': 'Person', name: 'tangjie', url: 'https://github.com/tangjie-93' },
+        publisher: { '@type': 'Organization', name: siteTitle, url: homeUrl },
+        isPartOf: { '@type': 'Blog', name: siteTitle, url: articleIndexUrl },
+        ...(tags.length ? { keywords: tags.join(', ') } : {}),
+        ...(category ? { articleSection: categoryLabel(category) } : {})
+      }), jsonLd(breadcrumbLd(page, title, canonical)))
+    }
     return head
   },
   buildEnd(siteConfig) {
-    const sitemapUrl = new URL(`${basePath}/sitemap.xml`, siteUrl).href
+    const sitemapUrl = new URL(`${canonicalBasePath}/sitemap.xml`, siteUrl).href
     writeFileSync(join(siteConfig.outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`)
   },
   srcExclude: ['public/**'],
@@ -153,7 +265,24 @@ export default defineConfig({
   head: [['link', { rel: 'icon', href: `${base}image/blog-mark.svg` }]],
   markdown: {
     lineNumbers: true,
-    languageAlias: { conf: 'ini', jsp: 'html' }
+    languageAlias: { conf: 'ini', jsp: 'html' },
+    config(md) {
+      // 迁移过来的文章多数只有 frontmatter 标题、正文没有 `#`，构建期补一个真实 h1。
+      md.core.ruler.after('inline', 'article-title', (state) => {
+        // parseInline 也会跑 core 链，必须跳过，否则补标题时会无限递归。
+        if (state.inlineMode) return
+        const env = state.env as { relativePath?: string; frontmatter?: Record<string, unknown> }
+        const path = env.relativePath || ''
+        const title = env.frontmatter?.title
+        if (!path.startsWith('articles/') || env.frontmatter?.layout === 'page') return
+        if (typeof title !== 'string' || !title.trim()) return
+        if (state.tokens.some(token => token.type === 'heading_open' && token.tag === 'h1')) return
+        const [inline] = state.md.parseInline(title.trim(), state.env)
+        const open = new state.Token('heading_open', 'h1', 1)
+        const close = new state.Token('heading_close', 'h1', -1)
+        state.tokens.unshift(open, inline, close)
+      })
+    }
   },
   themeConfig: {
     logo: '/image/blog-mark.svg',
