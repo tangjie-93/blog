@@ -236,15 +236,15 @@ html::-webkit-scrollbar-track:vertical {
     & .vp-doc blockquote { border-left-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); padding: 8px 18px; border-radius: 0 8px 8px 0; }
 }
 /* 正文按阅读行宽限宽，代码块、表格保留整栏宽度。 */
-.Layout .VPDoc {
+.Layout .VPContent .VPDoc {
     max-width: var(--blog-page-max-width);
     margin-right: auto;
 }
-.Layout .VPDoc .vp-doc > div > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block),
-.Layout .VPDoc .vp-doc > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block) {
+.Layout .VPContent .VPDoc .vp-doc > div > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block),
+.Layout .VPContent .VPDoc .vp-doc > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, hr, .custom-block) {
     max-width: var(--blog-prose-max-width);
 }
-.Layout .VPDoc .vp-doc > div > p:has(> img) { max-width: none; }
+.Layout .VPContent .VPDoc .vp-doc > div > p:has(> img) { max-width: none; }
 /* 工具页顶部标题/工具栏对齐 1400 框，画布、卡片列表保持全宽。 */
 html .Layout .skill-library__toolbar,
 html .Layout .article-graph__header,
@@ -323,7 +323,7 @@ html .Layout .article-library .library-search {
         & .VPSidebarItem.level-1 .text { padding-block: 3px; line-height: 22px; }
     }
 }
-.Layout .VPDoc {
+.Layout .VPContent .VPDoc {
     padding: 28px var(--blog-page-gutter) 40px;
     & > .container, &:not(.has-sidebar) > .container { max-width: none; }
     & > .container > .content, &:not(.has-sidebar) > .container > .content { flex: 1; min-width: 0; max-width: none; padding: 0; }
