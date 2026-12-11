@@ -371,7 +371,7 @@ html .Layout .article-library .library-search {
     margin-inline: auto;
 }
 /* 浏览型页面使用全宽，阅读正文仍保留独立的排版约束。 */
-.Layout:is(.blog-archive--screen, .blog-tag-index) { --blog-page-max-width: 100%; }
+.Layout.blog-tag-index { --blog-page-max-width: 100%; }
 /* 首页和主题目录沿 page 布局传递可用视口高度。 */
 .Layout:is(.tech-home, .blog-tag-index) {
     height: 100vh;
@@ -386,10 +386,10 @@ html .Layout .article-library .library-search {
     }
     & > .VPContent { max-width: none; }
 }
-/* 归档铺满一屏：分页数量按网格可用空间测量。
+/* 归档自适应一屏：分页数量按网格可用空间测量，页面不出现滚动条。
    窄屏或矮窗口退回滚动列表，断点与 BlogList 的整屏配置一致。 */
 @media (min-width: 900px) and (min-height: 640px) {
-    .Layout.blog-archive--screen {
+    .Layout.blog-archive {
         height: 100vh;
         height: 100dvh;
         overflow: hidden;
