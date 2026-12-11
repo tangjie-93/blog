@@ -15,6 +15,10 @@ const basePath = base.replace(/\/+$/, '')
 /** 三站点统一到 Cloudflare 主站：GitHub Pages 部署在 /blog，但元信息必须指向主站根路径。 */
 const canonicalBasePath = (process.env.VITEPRESS_CANONICAL_BASE || base).replace(/\/+$/, '')
 const docsDir = fileURLToPath(new URL('..', import.meta.url))
+/** Cloudflare Pages 会把 .html 308 重定向到无后缀地址；根路径构建统一使用 clean URL，GitHub Pages 的 /blog 子路径只能保留 .html。 */
+const cleanUrls = base === '/'
+/** 主站始终使用无后缀地址，canonical / sitemap 必须与之一致；GitHub Pages 构建同理。 */
+const canonicalClean = true
 const siteTitle = '前端技术积累'
 const siteDescription = '记录前端学习与实践，分享 JavaScript、Vue、WebGL、工程化和算法的深入思考。'
 
@@ -69,9 +73,9 @@ function pageDescription(pageData: PageData): string {
   return pageDescriptions.get(pageData.filePath)!
 }
 
-/** page 已是 rewrite 后的公开路径，这里只做 index.md 收敛与 .md → .html。 */
+/** page 已是 rewrite 后的公开路径；主站用无后缀 URL，GitHub Pages 子路径则保留 .html。 */
 function absoluteUrl(page: string): string {
-  const route = page.replace(/(^|\/)index\.md$/i, '$1').replace(/\.md$/i, '.html')
+  const route = page.replace(/(^|\/)index\.md$/i, '$1').replace(/\.md$/i, canonicalClean ? '' : '.html')
   return new URL(`${canonicalBasePath}/${route}`, siteUrl).href
 }
 
@@ -163,7 +167,8 @@ export default defineConfig({
   sitemap: {
     hostname: siteUrl,
     transformItems: items => items.map(item => {
-      const path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
+      let path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
+      if (canonicalClean) path = path.replace(/\.html$/, '')
       return { ...item, url: `${canonicalBasePath}${path}` }
     })
   },
@@ -260,7 +265,7 @@ export default defineConfig({
     }
   },
   appearance: 'dark',
-  cleanUrls: false,
+  cleanUrls,
   rewrites: rewriteArticlePath,
   head: [['link', { rel: 'icon', href: `${base}image/blog-mark.svg` }]],
   markdown: {

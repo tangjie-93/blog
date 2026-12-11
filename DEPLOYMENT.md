@@ -34,6 +34,16 @@ pnpm run build
 
 `Vercel` 部署仍会执行构建，但访问任何路径都会先跳转到主站；评论后端（`tangjie-blog-comments`）与统计接口（`pages.dev/api/*`）是独立服务，不受影响。
 
+## 无后缀 URL（clean URL）
+
+Cloudflare Pages 会把任何 `.html` 请求 `308` 重定向到无后缀地址，这是平台行为，无法关闭。因此：
+
+- 根路径构建（`VITEPRESS_BASE=/`，Cloudflare / Vercel / 本地）开启 `cleanUrls`，canonical、`og:url`、sitemap、站内跳转都使用无后缀地址；
+- GitHub Pages 在 `/blog/` 子路径且不支持 URL 重写，继续输出 `.html` 链接，但 canonical / sitemap 仍然指向主站的无后缀地址；
+- 直接访问旧的 `.html` 地址仍会先收到一次 `308`，随后到达无后缀页面，爬虫会按 canonical 收敛。
+
+`VITEPRESS_CANONICAL_BASE` 与 `cleanUrls` 都在 `docs/.vitepress/config.mts` 中根据 `VITEPRESS_BASE` 自动推导，常规发布不需要额外变量。
+
 ## 当前访问地址
 
 | 平台 | 生产地址 | `dev` 预览地址 |
