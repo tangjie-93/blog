@@ -56,6 +56,13 @@ VITEPRESS_BASE=/blog/ pnpm run build
 VITEPRESS_BASE=/blog/ pnpm run docs:preview
 ```
 
+SEO 元信息里的 `canonical`、`og:url`、`sitemap.xml`、`robots.txt` 都依赖站点域名，构建时用 `VITEPRESS_SITE_URL` 指定（默认 `https://tangjie-blog.pages.dev`）：
+
+| 平台 | 构建环境变量 |
+| --- | --- |
+| Cloudflare Pages | `VITEPRESS_SITE_URL=https://tangjie-blog.pages.dev` |
+| GitHub Pages | `VITEPRESS_BASE=/blog/` + `VITEPRESS_SITE_URL=https://tangjie-93.github.io` |
+
 ## 发布到 Cloudflare Pages
 
 ### 方式一：连接 GitHub 自动发布

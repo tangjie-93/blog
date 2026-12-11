@@ -24,10 +24,13 @@ jobs:
       - run: pnpm test
       - name: Verify root build for Cloudflare
         run: pnpm run docs:build
+        env:
+          VITEPRESS_SITE_URL: https://tangjie-blog.pages.dev
       - name: Build for GitHub Pages
         run: pnpm run docs:build
         env:
           VITEPRESS_BASE: /blog/
+          VITEPRESS_SITE_URL: https://tangjie-93.github.io
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
         with:
