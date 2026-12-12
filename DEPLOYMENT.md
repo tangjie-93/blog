@@ -86,6 +86,8 @@ SEO 元信息里的 `canonical`、`og:url`、`sitemap.xml`、`robots.txt` 都依
 | GitHub Pages | `VITEPRESS_BASE=/blog/` + `VITEPRESS_SITE_URL=https://jamestang.cn` + `VITEPRESS_CANONICAL_BASE=/` |
 | Vercel | `VITEPRESS_SITE_URL=https://jamestang.cn`（内容全站 301，元信息仅用于兜底） |
 
+`deploy:cloudflare` 与 `pnpm deploy` 在 Cloudflare 部署成功后会接着执行 `pnpm run seo:indexnow`，把 `sitemap.xml` 里的全部 URL 推给 IndexNow（Bing、Yandex 等），无需手动提交；想先看会推哪些地址时用 `node scripts/indexnow.mjs --dry-run`。校验文件 `${key}.txt` 由构建自动写入 `dist`，key 定义在 [config.mts](docs/.vitepress/config.mts) 与 [indexnow.mjs](scripts/indexnow.mjs)，两处保持一致。
+
 ## 发布到 Cloudflare Pages
 
 ### 方式一：连接 GitHub 自动发布

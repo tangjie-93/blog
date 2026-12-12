@@ -20,6 +20,8 @@ const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
 run(pnpm, ['test'])
 run(pnpm, ['run', 'build'])
 run(pnpm, ['exec', 'wrangler', 'pages', 'deploy', 'docs/.vitepress/dist', '--project-name', 'tangjie-blog', '--branch', 'dev', '--commit-hash', commit])
+// 主站部署完成后才通知搜索引擎，避免推送到还没上线的地址。
+run(pnpm, ['run', 'seo:indexnow'])
 await deployVercel()
 
 console.log(`\nPublished commit ${commit.slice(0, 7)} to Cloudflare Pages and Vercel. GitHub Pages is managed separately by GitHub Actions; verify its workflow result.`)
