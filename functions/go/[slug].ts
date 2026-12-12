@@ -11,6 +11,12 @@ const TARGETS: Record<string, string> = {
     'bing-webmaster': 'https://www.bing.com/webmasters',
     'paddle-pricing': 'https://www.paddle.com/pricing',
     'stripe-pricing': 'https://stripe.com/pricing',
+    neon: 'https://neon.com/pricing',
+    railway: 'https://railway.com/pricing',
+    digitalocean: 'https://www.digitalocean.com/pricing',
+    runpod: 'https://www.runpod.io/pricing',
+    langfuse: 'https://langfuse.com/pricing',
+    'qdrant-cloud': 'https://qdrant.tech/pricing/',
 }
 
 const NO_STORE = {
@@ -32,6 +38,12 @@ export const onRequestGet = async ({ request, env, params }: {
     const target = TARGETS[slug]
     if (!target) return new Response('Not Found', { status: 404, headers: NO_STORE })
 
+    // 目标域来自白名单，query 只做透传，用来保留 utm 等来源标记，不会变成任意地址跳转。
+    const destination = new URL(target)
+    for (const [key, value] of new URL(request.url).searchParams) {
+        destination.searchParams.append(key, value)
+    }
+
     if (env.ANALYTICS_DB) {
         const now = Date.now()
         const cf = cfProperties(request)
@@ -44,7 +56,7 @@ export const onRequestGet = async ({ request, env, params }: {
                 now,
                 dayKey(now),
                 `/go/${slug}`,
-                clean(target, 600),
+                clean(destination.toString(), 600),
                 clean(request.headers.get('referer'), 600),
                 clientIp(request),
                 clean(cf.country, 8),
@@ -54,10 +66,11 @@ export const onRequestGet = async ({ request, env, params }: {
                 '',
                 looksLikeBot(userAgent) ? 1 : 0,
             ).run()
-        } catch {
-            // 统计失败不能挡住用户跳转。
+        } catch (error) {
+            // 统计失败不能挡住跳转，但要留下痕迹：否则表结构变化会让点击数据静默归零。
+            console.error(`[go] record click failed: ${slug}`, error)
         }
     }
 
-    return new Response(null, { status: 302, headers: { location: target, ...NO_STORE } })
+    return new Response(null, { status: 302, headers: { location: destination.toString(), ...NO_STORE } })
 }
