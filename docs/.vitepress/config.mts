@@ -107,6 +107,30 @@ function localeAlternates(page: string): { zh: string; en: string } | null {
 
 const homeUrl = new URL(`${canonicalBasePath}/`, siteUrl).href
 const articleIndexUrl = new URL(`${canonicalBasePath}/articles/`, siteUrl).href
+const feedUrl = `${siteUrl}${canonicalBasePath}/feed.xml`
+/** IndexNow 校验文件与推送脚本共用同一个 key，避免两处漂移。 */
+const indexNowKey = '9f2c7a41d6b84e0f93c5a8b71e2d6405'
+
+/** 站点实体：首页 @graph 与文章页 author/publisher 复用同一 @id，保证全站指向同一个节点。 */
+const websiteId = `${homeUrl}#website`
+const organizationLd = {
+  '@type': 'Organization',
+  '@id': `${homeUrl}#organization`,
+  name: siteTitle,
+  url: homeUrl,
+  logo: { '@type': 'ImageObject', url: `${siteUrl}${canonicalBasePath}/image/blog-mark.svg` },
+  sameAs: ['https://github.com/tangjie-93']
+}
+const authorLd = {
+  '@type': 'Person',
+  '@id': `${homeUrl}#author`,
+  name: '唐杰',
+  url: homeUrl,
+  sameAs: ['https://github.com/tangjie-93']
+}
+
+/** 文章元信息在渲染阶段顺手收集，buildEnd 直接写 RSS，省去二次遍历文件。 */
+const feedEntries: Array<{ title: string; description: string; link: string; published: string; updated: string; tags: string[] }> = []
 
 /** 文章页重写后形如 articles/javascript/10、闭包.md，第二段即专题 id。 */
 function articleCategory(page: string): string {
@@ -324,6 +348,9 @@ export default defineConfig({
   },
   vite: {
     optimizeDeps: { include: ['three'], exclude: ['waline-script-asset?url', 'waline-style-asset?inline'] },
+    build: { chunkSizeWarningLimit: 6000 }, // 本地搜索索引包含全部文章，按需加载，体积超过默认阈值。
+    // dev 监听 .vitepress：dist/cache 是构建产物，.temp 里被复制的 tsconfig 会触发全量重载循环，一并忽略。
+    server: { watch: { ignored: ['**/.vitepress/dist/**', '**/.vitepress/cache/**', '**/.vitepress/.temp/**/tsconfig.json'] } },
     envDir: fileURLToPath(new URL('../../', import.meta.url)),
     resolve: {
       // iframe 使用自包含 UMD 文件，避免浏览器解析外部模块依赖。
