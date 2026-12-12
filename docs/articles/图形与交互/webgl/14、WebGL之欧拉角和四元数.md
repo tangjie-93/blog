@@ -13,7 +13,7 @@ note: "比较欧拉角与四元数表示三维旋转的数学特点，说明万�
 + pitch：俯仰角，是指飞行器机头抬起的角度。
 + roll：滚转角，是指飞行器绕着自身头尾轴线翻滚的角度。
 
-<img src='../../../images/webgl/欧拉角.png' style='    max-width: 100%!important;
+<img alt="欧拉角的偏航角、俯仰角与滚转角示意" src='../../../images/webgl/欧拉角.png' style='    max-width: 100%!important;
     margin: 0;' />
 
 （图片来源于网络）
@@ -30,7 +30,7 @@ note: "比较欧拉角与四元数表示三维旋转的数学特点，说明万�
 
 以 `XYZ` 顺序为例，`XYZ` 顺序的欧拉旋转可以表示如下：
 
-<img src="../../../images/webgl/Euler_angles1.svg" width="16" height="2" decoding="async">
+<img alt="Euler angles1" src="../../../images/webgl/Euler_angles1.svg" width="16" height="2" decoding="async">
 
 上面的公式有两种理解方式：
 + 参照自身坐标系，先绕 `X` 轴旋转，再绕 `Y` 轴旋转，最后绕 `Z` 轴旋转。
@@ -44,7 +44,7 @@ note: "比较欧拉角与四元数表示三维旋转的数学特点，说明万�
 #### 2、根据欧拉角推导旋转矩阵
 按照 `XYZ` 的顺序推导旋转矩阵，如下所示：
 
-<img src='../../../images/webgl/Euler_angles2.svg' style='    max-width: 100%!important;
+<img alt="欧拉角旋转顺序示意" src='../../../images/webgl/Euler_angles2.svg' style='    max-width: 100%!important;
     margin: 0;' />
 
 根据上面的推导公式，自然不难用`javascript`来实现一遍了。

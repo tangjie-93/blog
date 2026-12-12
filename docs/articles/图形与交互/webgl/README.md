@@ -84,7 +84,7 @@ void main() {
 ### 4、`gl_PointCoord`
 渲染点片元坐标。一个顶点渲染为一个正方形区域，每个正方形区域以正方向区域的左上角建立一个直角坐标系，然后使用内置变量`gl_PointCoord` 描述正方形区域中像素或者说片元的坐标，比如正方形区域的左上角坐标是 `(0.0,0.0`),正方形区域几何中心坐标是 `(0.5,0.5)`，右下角坐标是`(1.0,1.0)`。 图片来源于网络
 
-<img src="../../../images/webgl/PointCoord.png" width="600" height="400" decoding="async">
+<img alt="PointCoord" src="../../../images/webgl/PointCoord.png" width="600" height="400" decoding="async">
 
 **`gl_PointCoord` 在片元着色器中的应用** 
 ```js
@@ -103,7 +103,7 @@ void main(){
 ```
 下面是使用 `gl_pointCoord`裁剪成 **圆形** 的图片和没有被裁减的 **正方形** 的图片对比情况。
 <div style='text-align:center'>
-<img src="../../../images/webgl/PointCoord-圆形.png" width="300" height="301" loading="lazy" decoding="async">  <img src="../../../images/webgl/PointCoord-正方形.png" width="300" height="299" loading="lazy" decoding="async">
+<img alt="PointCoord 圆形" src="../../../images/webgl/PointCoord-圆形.png" width="300" height="301" loading="lazy" decoding="async">  <img alt="PointCoord 正方形" src="../../../images/webgl/PointCoord-正方形.png" width="300" height="299" loading="lazy" decoding="async">
 </div>
 
 ### 5、`gl_FragCoord`
@@ -131,7 +131,7 @@ void main(){
 ```
 结果如下图所示：
 
-<img src="../../../images/webgl/gl_FragCoord.png" width="400" height="395" loading="lazy" decoding="async">
+<img alt="gl FragCoord" src="../../../images/webgl/gl_FragCoord.png" width="400" height="395" loading="lazy" decoding="async">
 
 ## 3、attribute和uniform以及varying的区别
 `attribute` 和 `uniform` 关键字的目的主要是为了 `javascript` 语言可以通过相关的`WebGL` `API`把一些数据传递给着色器。而`varying` 主要是将顶点着色器中的数据传递给片元着色器。
@@ -204,7 +204,7 @@ R3 = B1 x A1 + B2 x (1 - A1)
 
 不开启的效果
 
-<img src="../../../images/webgl/webgl-未开启α融合.png" width="300" height="300" loading="lazy" decoding="async">
+<img alt="webgl 未开启α融合" src="../../../images/webgl/webgl-未开启α融合.png" width="300" height="300" loading="lazy" decoding="async">
 
 #### 2、深度测试
 
@@ -227,7 +227,7 @@ R3 = B1 x A1 + B2 x (1 - A1)
 + **观察坐标系**：将世界空间坐标转化为用户视野前方的坐标而产生的结果。人眼或者摄像机看到的世界中的物体相对于他自身的位置所参照的坐标系就叫观察坐标系。是以人眼/摄像机为原点而建立的坐标系。
 + **裁剪坐标系**：将相机坐标进行投影变换后得到的坐标，也就是 `gl_Position` 接收的坐标。观察坐标变换为裁剪坐标的投影矩阵可以为两种不同的形式，每种形式都定义了不同的平截头体。
   + 正射投影矩阵：又名正交投影，正射投影矩阵创建的是一个立方体的观察箱，它定义了一个裁剪空间，在该裁剪空间之外的坐标都会被丢弃。 正射投影矩阵需要指定观察箱的长度、宽度和高度。经过正射投影矩阵映射后的坐标 `w` 分量不会改变，始终是 1，所以在经过透视除法后物体的轮廓比例不会发生改变，这种投影一般用在建筑施工图纸中，不符合人眼观察世界所产生的近大远小的规律。
-<img src="../../../images/webgl/正射投影矩阵.png" width="1060" height="856" loading="lazy" decoding="async">
+<img alt="正射投影矩阵" src="../../../images/webgl/正射投影矩阵.png" width="1060" height="856" loading="lazy" decoding="async">
   + 透视投影矩阵: 透视投影矩阵将给定的平截头体范围映射到裁剪空间，除此之外它还会修改每个顶点坐标的 `w` 值，使得离人眼越远的物体的坐标 `w` 值越大。被变换到裁剪空间的坐标都会在 `-w` 到 `w` 的范围之间（任何大于这个范围的坐标都会被裁剪掉）。`WebGL` 要求所有可见的坐标都落在`【-1.0 - 1.0】`范围内，因此，一旦坐标转换到裁剪空间，透视除法就会被应用到裁剪坐标上。透视投影需要设置**近平面、远平面、透视深度**。
 <img src="../../../images/webgl/透视投影矩阵.png" alt="暂无图片" width="1032" height="850" loading="lazy" decoding="async">
 **NDC坐标系**：一旦所有顶点被变换到裁剪空间，`GPU` 会对裁剪坐标执行透视除法，在这个过程中 `GPU` 会将顶点坐标的 `X，Y，Z` 分量分别除以齐次 `W` 分量。这一步会在每一个顶点着色器运行的最后被自动执行。最终所有坐标分量的范围都会在 `【-1，1】`之间，超出这个范围的坐标都将被 `GPU` 丢弃。
@@ -631,4 +631,4 @@ function setGeometry(gl) {
 ```
 + 最终呈现的结果
 
-<img src="../../../images/webgl/F.png" width="164" height="173" loading="lazy" decoding="async">
+<img alt="F" src="../../../images/webgl/F.png" width="164" height="173" loading="lazy" decoding="async">

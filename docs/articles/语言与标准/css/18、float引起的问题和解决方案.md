@@ -175,5 +175,5 @@ span{
 ```
 
 **效果如下所示：父元素同级的元素（span div#test2）将都另起一行。**
-<img src="../../../images/css/float-overflow.png" width="1400" height="492" loading="lazy" decoding="async">
+<img alt="float overflow" src="../../../images/css/float-overflow.png" width="1400" height="492" loading="lazy" decoding="async">
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f839ef647d6dd?w=1912&h=672&f=png&s=93624) -->

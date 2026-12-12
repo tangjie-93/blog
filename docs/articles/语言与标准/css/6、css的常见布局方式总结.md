@@ -9,5 +9,5 @@ note: 汇总普通流、浮动、定位、`flex` 与 `grid` 等布局方式，�
 
 ## 1、常见布局方式图解
 
-<img src="../../../images/css/css布局.webp" width="1400" height="2760" decoding="async">
+<img alt="css布局" src="../../../images/css/css布局.webp" width="1400" height="2760" decoding="async">
 

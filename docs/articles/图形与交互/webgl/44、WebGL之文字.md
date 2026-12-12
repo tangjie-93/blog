@@ -46,7 +46,7 @@ textNode.nodeValue = clock.toFixed(2);
 
 视觉效果如下图所示：
 
-<img src="../../../images/webgl/webgl文字-html.webp" width="300" height="164" decoding="async">
+<img alt="webgl文字 html" src="../../../images/webgl/webgl文字-html.webp" width="300" height="164" decoding="async">
 
 `demo`地址 [`WebGL`之文字-`HTML`](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%96%87%E5%AD%97/html%E6%96%87%E5%AD%97.html)
 
@@ -252,7 +252,7 @@ gl.drawElements(gl.TRIANGLES, textBufferInfo.numElements, gl.UNSIGNED_SHORT, 0);
 ```
 此时你会发现文字部分会覆盖 `F`物体，因为我们绘制了一个矩形，画布的默认颜色是黑色透明 `(0,0,0,0)`, 然后我们将它绘制到矩形上了。
 
-<img src="../../../images/webgl/绘制文字-纹理-遮住物体问题.webp" width="300" height="158" loading="lazy" decoding="async">
+<img alt="绘制文字 纹理 遮住物体问题" src="../../../images/webgl/绘制文字-纹理-遮住物体问题.webp" width="300" height="158" loading="lazy" decoding="async">
 
 为了解决这个问题，我们需要混合像素。
 ```JS

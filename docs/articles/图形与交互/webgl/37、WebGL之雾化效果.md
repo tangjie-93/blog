@@ -94,7 +94,7 @@ void main() {
 
 下面是雾化效果的示意图
 
-<img src="../../../images/webgl/fog.webp" width="200" height="225" decoding="async">
+<img alt="fog" src="../../../images/webgl/fog.webp" width="200" height="225" decoding="async">
 
 [demo地址](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E9%AB%98%E7%BA%A7%E6%8A%80%E6%9C%AF/%E9%9B%BE%E5%8C%96(%E5%A4%A7%E6%B0%94%E6%95%88%E6%9E%9C)/`demo/fog.html`)
 

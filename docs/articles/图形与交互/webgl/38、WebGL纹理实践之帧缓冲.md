@@ -216,7 +216,7 @@ function drawScene(time) {
 ```
 渲染效果如下所示
 
-<img src="../../../images/webgl/渲染到纹理.png" width="200" height="198" decoding="async">
+<img alt="渲染到纹理" src="../../../images/webgl/渲染到纹理.png" width="200" height="198" decoding="async">
 
 `demo`地址 [渲染到纹理-面和立方体](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E9%AB%98%E7%BA%A7%E6%8A%80%E6%9C%AF/%E6%B8%B2%E6%9F%93%E5%88%B0%E7%BA%B9%E7%90%86/%E9%9D%A2%E5%92%8C%E7%AB%8B%E6%96%B9%E4%BD%93.html)
 [渲染到纹理-立方体和立方体](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E9%AB%98%E7%BA%A7%E6%8A%80%E6%9C%AF/%E6%B8%B2%E6%9F%93%E5%88%B0%E7%BA%B9%E7%90%86/%E7%AB%8B%E6%96%B9%E4%BD%93%E5%92%8C%E7%AB%8B%E6%96%B9%E4%BD%93.html)

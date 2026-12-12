@@ -88,4 +88,4 @@ function render(gl, anim, positions) {
 ```
 最终效果如下所示：
 
-<img src="../../../images/webgl/纹理动画-多个纹理.webp" alt="暂无数据" width="240" height="235" decoding="async">
+<img src="../../../images/webgl/纹理动画-多个纹理.webp" alt="纹理动画 多个纹理" width="240" height="235" decoding="async">

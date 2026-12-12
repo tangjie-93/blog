@@ -45,7 +45,7 @@ gl.uniformMatrix4fv(u_ModelMatrix, false, modelMatrix.elements);
 ```
 
 经过模型变换后的最终结果如下所示：
-<img src="../../../images/webgl/平移后旋转.png" width="390" height="386" decoding="async">
+<img alt="平移后旋转" src="../../../images/webgl/平移后旋转.png" width="390" height="386" decoding="async">
 
 [demo地址](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E6%97%8B%E8%BD%AC%E5%B9%B3%E7%A7%BB%E5%92%8C%E6%97%8B%E8%BD%AC/demo/%E5%B9%B3%E7%A7%BB%E5%90%8E%E5%86%8D%E6%97%8B%E8%BD%AC.html)
 
@@ -65,7 +65,7 @@ modelMatrix.translate(Tx, 0, 0);  // Set translation matrix
 
 ```
 经过模型变换后的最终结果如下所示：
-<img src="../../../images/webgl/旋转后平移.png" width="390" height="395" loading="lazy" decoding="async">
+<img alt="旋转后平移" src="../../../images/webgl/旋转后平移.png" width="390" height="395" loading="lazy" decoding="async">
 
 **结论:** 从上面的图片可以看出，模型变换的顺序很重要，即便旋转的参数完全一样，顺序不一样，旋转后的结果也会不一样。
 

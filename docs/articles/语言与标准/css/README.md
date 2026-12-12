@@ -25,7 +25,7 @@ note: 从盒模型、布局、选择器优先级到 BFC 与尺寸计算，整理
 ## 2、`W3C` 标准盒模型：`content-box`（默认）
 
 在W3C标准下,我们定义的元素的`width`值即为盒模型中的`content`的宽度值，`style`中定义的`height`即为盒模型中的`content`的高度值。
-<img src="../../../images/css/w3c标准盒模型.webp" width="1400" height="716" decoding="async">
+<img alt="w3c标准盒模型" src="../../../images/css/w3c标准盒模型.webp" width="1400" height="716" decoding="async">
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f7d2f1a0610ec?w=1905&h=974&f=png&s=111613) -->
         
 ```js
@@ -36,7 +36,7 @@ note: 从盒模型、布局、选择器优先级到 BFC 与尺寸计算，整理
 
 ## 3、`IE` 盒模型：`border-box`
 
-<img src="../../../images/css/ie标准盒模型.webp" alt="暂无数据" width="1400" height="720" loading="lazy" decoding="async">
+<img src="../../../images/css/ie标准盒模型.webp" alt="ie标准盒模型" width="1400" height="720" loading="lazy" decoding="async">
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f7d442ca565ab?w=1901&h=978&f=png&s=112557) -->
         
 ```css

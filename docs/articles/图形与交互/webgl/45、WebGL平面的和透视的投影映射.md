@@ -179,7 +179,7 @@ render();
 ```
 视觉效果如下所示
 
-<img src="../../../images/webgl/WebGL平面的和透视的投影映射.webp" width="300" height="162" decoding="async"><br>
+<img alt="WebGL平面的和透视的投影映射" src="../../../images/webgl/WebGL平面的和透视的投影映射.webp" width="300" height="162" decoding="async"><br>
 
 `demo`地址[数据纹理](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84/WebGL%E6%95%B0%E6%8D%AE%E7%BA%B9%E7%90%86.html)
 
@@ -308,7 +308,7 @@ function drawScene(projectionMatrix, cameraMatrix) {
 ```
 最总得到的投影纹理的视觉效果如下所示：<br>
 
-<img src="../../../images/webgl/平面投影纹理.webp" width="300" height="154" loading="lazy" decoding="async"><br>
+<img alt="平面投影纹理" src="../../../images/webgl/平面投影纹理.webp" width="300" height="154" loading="lazy" decoding="async"><br>
 
 `demo`地址[平面投影纹理](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84/WebGL%E5%B9%B3%E9%9D%A2%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84.html)
 
@@ -407,7 +407,7 @@ function drawScene(projectionMatrix, cameraMatrix) {
 
 视觉效果如下所示：
 
-<img src="../../../images/webgl/WebGL平面投影映射-视锥体.webp" width="300" height="155" loading="lazy" decoding="async">
+<img alt="WebGL平面投影映射 视锥体" src="../../../images/webgl/WebGL平面投影映射-视锥体.webp" width="300" height="155" loading="lazy" decoding="async">
 
 `demo`地址[平面投影映射-视锥体](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84/WebGL%E5%B9%B3%E9%9D%A2%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84-%E8%A7%86%E9%94%A5%E4%BD%93.html)
 

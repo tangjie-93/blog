@@ -320,7 +320,7 @@ setTimeout(function() {
 
 **&#8195;&#8195;而在node环境中的输出结果是这样的，两次执行结果还不一样**
 &#8195;&#8195;上面的代码在node环境中的执行结果如下所示。
-<img src="../../../images/node/node-eventloop-example.png" alt="暂无数据" width="681" height="221" loading="lazy" decoding="async">
+<img src="../../../images/node/node-eventloop-example.png" alt="node eventloop example" width="681" height="221" loading="lazy" decoding="async">
 
 结果分析：
 + 首先执行主线程中的同步代码，输出 `promise1`。
