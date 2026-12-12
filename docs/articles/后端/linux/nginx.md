@@ -51,7 +51,7 @@ nginx和`node.js`的对比。
   <text x="638" y="172" class="ev6-s" text-anchor="middle">域外站点</text>
   <path d="M338 158 H562" class="ev6-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev6-arrow)"/>
   <text x="450" y="146" class="ev6-cn" text-anchor="middle">代理转发请求</text>
-  <text x="32" y="256" class="ev6-cn">翻墙即典型正向代理：客户端主动把请求交给代理，代理再去访问墙外服务器并回传内容。</text>
+  <text x="32" y="256" class="ev6-cn">典型场景：客户端主动把请求交给代理，由代理访问外部服务器并回传内容。</text>
 </svg>
 </figure>
 
