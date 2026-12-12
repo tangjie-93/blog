@@ -156,11 +156,21 @@ function ogImage(page: string): { url: string; alt: string } {
   const key = ogKey(page)
   const isEn = page.startsWith('en/')
   return {
-    url: new URL(`${canonicalBasePath}/image/og/og-${key}.jpg`, siteUrl).href,
+    url: new URL(`${canonicalBasePath}/image/og/${isEn ? 'og-en-default' : `og-${key}`}.jpg`, siteUrl).href,
     alt: key === 'default'
       ? (isEn ? `${enSiteTitle} · Frontend & AI engineering notes` : `${siteTitle} · 前端与 AI 工程笔记`)
       : `${ogGroups[key]}专题 · ${siteTitle}`
   }
+}
+
+/** 构建期为缺少 alt 的图片补语义描述：logo 用站点名，其余按文件名还原。 */
+function imageAlt(src: string): string {
+  if (!src || src.includes('blog-mark.svg')) return siteTitle
+  let name = src.split(/[?#]/)[0]
+  try { name = decodeURIComponent(name) } catch { /* 保留原串 */ }
+  name = name.slice(name.lastIndexOf('/') + 1).replace(/\.[a-z0-9]+$/i, '')
+  if (!name || /^[0-9a-f]{12,}$/i.test(name)) return '文章配图'
+  return name.replace(/[-_]+/g, ' ').trim() || '文章配图'
 }
 
 function breadcrumbLd(page: string, title: string, canonical: string): Record<string, unknown> {
@@ -288,6 +298,16 @@ export default defineConfig({
       }), jsonLd(breadcrumbLd(page, title, canonical)))
     }
     return head
+  },
+  transformHtml(code) {
+    // 正文里的 <img> 多为源码直写，缺少 alt；构建期统一按文件名补齐，代码块已转义不受影响。
+    return code.replace(/<img\b([^>]*)>/g, (tag, attrs: string) => {
+      if (/\balt\s*=/.test(attrs)) return tag
+      const src = /\bsrc\s*=\s*["']([^"']*)["']/.exec(attrs)?.[1] ?? ''
+      const alt = imageAlt(src)
+      if (/\salt(?=[\s/>]|$)/.test(attrs)) return `<img${attrs.replace(/\salt(?=[\s/>]|$)/, ` alt="${alt}"`)}>`
+      return `<img alt="${alt}"${attrs}>`
+    })
   },
   buildEnd(siteConfig) {
     const sitemapUrl = new URL(`${canonicalBasePath}/sitemap.xml`, siteUrl).href

@@ -85,8 +85,6 @@ console.log(foo);
 ```
 
 运行结果如下:
-![](https://user-gold-cdn.xitu.io/2019/4/10/16a07e5f751f4e06?w=1914&h=146&f=png&s=20751)
-
 
 ```js
 //代码5
@@ -372,7 +370,6 @@ console.log(x);//1
 ```js
 var x = 1;
 function func (x, y = function anouy () { x = 2 }) {
-
 
     var x = 3;
     var y = function any () { x = 4 }

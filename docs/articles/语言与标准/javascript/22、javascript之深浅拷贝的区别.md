@@ -80,8 +80,6 @@ console.log(person);
 ```
 输出结果如下：
 
-<img width="300px"  src="https://user-gold-cdn.xitu.io/2019/4/9/16a02ca9220fdf5b?w=459&h=260&f=png&s=27003">
-
 **分析：** 可以看出修改拷贝后对象的name属性，没有改变原来对象的name属性。改变拷贝后对象的arr属性后，拷贝前对象的arr属性也改变了。这是因为name属性对应的值是你基本数据类型，所以互不影响。而arr对应的属性是数组是引用类型，拷贝前后对象的arr属性指向的还是同一个内存地址。所以互相影响。
 
 ## 2、深拷贝
@@ -121,8 +119,6 @@ console.log(sCopyData);
 console.log(person);
 ```
 输出结果如下所示。从输出结果可以看出，name属性和arr属性都改变了，但是拷贝前后对象互不影响。
-
-<img width="300px"  src="https://user-gold-cdn.xitu.io/2019/4/10/16a02e517d94498d?w=472&h=264&f=png&s=27078" />
 
 <img width="300px"  src="../../../images/js/深拷贝.png">
 

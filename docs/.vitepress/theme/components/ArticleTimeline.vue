@@ -440,8 +440,11 @@ onBeforeUnmount(() => {
 .timeline-page__summary { margin: 8px 0 0; color: var(--vp-c-text-2); font-size: 13px; }
 .timeline-page__years { display: flex; flex-wrap: wrap; gap: 5px; }
 .timeline-page__years button {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-content: center;
     align-items: baseline;
+    justify-content: center;
     gap: 6px;
     min-height: 32px;
     padding: 4px 10px;

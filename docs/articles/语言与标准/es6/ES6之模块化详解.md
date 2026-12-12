@@ -7,9 +7,7 @@ tags: es6
 note: 讲清 `ES Module` 的导出、导入、默认成员和动态加载，比较模块作用域与传统脚本的差异。
 ---
 
-
 ## 1、 严格模式
-
 
 &#8195;&#8195;`ES6` 的模块自动采用严格模式，不管你有没有在模块头部加上"use strict";。
 严格模式主要有以下限制。
@@ -29,10 +27,7 @@ note: 讲清 `ES Module` 的导出、导入、默认成员和动态加载，比�
 >14、不能使用fn.caller和fn.arguments获取函数调用的堆栈。    
 >15、增加了保留字（比如protected、static和interface）。
 
-
-
 ## 2、 	`export`的用法
-
 
 &#8195;&#8195;`export`命令用于**规定模块的对外接口**，`import`命令用于输入其他模块提供的功能。
 &#8195;&#8195;**`export`写法种类：**
@@ -85,7 +80,6 @@ foo()
 
 ## 3、	`import`的用法
 
-
 &#8195;&#8195;`import`命令输入的变量都是只读的，因为它的本质是输入接口。也就是说，**不允许在加载模块的脚本里面，改写接口。**
 ```js
 import {a} from './xxx.js'
@@ -122,7 +116,6 @@ console.log('圆周长：' + circumference(14));
 
 ## 4、	模块的整体加载 `import` *
 
-
 &#8195;&#8195;整体加载的写法： `import * from "module"`
 ```js
 import * as circle from './circle';
@@ -131,7 +124,6 @@ console.log('圆周长：' + circle.circumference(14));
 ```        
 
 ## 5、	`export` default
-
 
 &#8195;&#8195;用到`export` default命令，为模块指定默认输出。
 ```js
@@ -188,7 +180,6 @@ let o = new MyClass();
 
 ## 6、	`export`和`import`的复合写法
 
-
 ```js
 export { foo, bar } from 'my_module';
 // 可以简单理解为
@@ -214,7 +205,6 @@ export { default as es6 } from './someModule';
 
 ## 7、	模块的继承
 
-
 ```js
 // circleplus.js
 export * from 'circle';
@@ -233,7 +223,6 @@ import exp 表示，将circleplus模块的默认方法加载为exp方法。
 ```       
 
 ## 8、	Import（）
-
 
 &#8195;&#8195;可以实现动态加载。运行时执行，也就是说，什么时候运行到这一句，就会加载指定的模块。**`import`()返回一个 `Promise` 对象。** 
 
@@ -261,7 +250,6 @@ import('./myModule.js')
 ```       
 
 ## 9、	`module`的加载实现
-
 
 &#8195;&#8195;浏览器加载 `ES6` 模块，也使用script标签，但是要加入type="`module`"属性。
 ```js
@@ -348,9 +336,7 @@ obj = {}; // TypeError
 +	`__filename`
 +	`__dirname`
 
-
 ## 11、	`ES6`加载`CommonJS`模块（整体输入）
-
 
 &#8195;&#8195;`Node` 会自动将`module.exports`属性，当作模块的默认输出，即等同于`export` default xxx。
 ```js
@@ -386,7 +372,6 @@ const app = express();
 
 ## 13、	`CommonJS` 模块的加载原理。
 
-
 &#8195;&#8195;`require`命令第一次加载该脚本，就会执行整个脚本，然后在内存生成一个对象。
 ```js
 {
@@ -398,9 +383,7 @@ const app = express();
 ```
 &#8195;&#8195;该对象的id属性是模块名，exports属性是模块输出的各个接口，loaded属性是一个布尔值，表示该模块的脚本是否执行完毕。其他还有很多属性，这里都省略了。以后需要用到这个模块的时候，就会到exports属性上面取值。即使再次执行`require`命令，也不会再次执行该模块，而是到缓存之中取值。**也就是说，`CommonJS` 模块无论加载多少次，都只会在第一次加载时运行一次，以后再加载，就返回第一次运行的结果，除非手动清除系统缓存。**
 
-
 ## 14、	`CommonJS`的循环加载
-
 
 &#8195;&#8195;一旦出现某个模块被"循环加载"，就只输出已经执行的部分，还未执行的部分不会输出。
 ```js
@@ -424,15 +407,12 @@ $ node main.js
 ```
 执行结果如下：
 
-![](https://user-gold-cdn.xitu.io/2019/4/13/16a172d64e1c8bd7?w=485&h=126&f=png&s=13654)
-
 &#8195;&#8195;在`main.js`中的详细执行过程如下：
 
 &#8195;&#8195;`a.js`脚本先输出一个done变量，然后加载另一个脚本文件`b.js`。**注意，此时`a.js`代码就停在这里，等待`b.js`执行完毕，再往下执行。** `b.js`执行到第二行，就会去加载`a.js`，这时，就发生了“循环加载”。系统会去`a.js`模块对应对象的exports属性取值，可是因为`a.js`还没有执行完，从exports属性只能取回已经执行的部分，而不是最后的值。（`a.js`已经执行的部分，只有一行。）然后，`b.js`接着往下执行，等到全部执行完毕，再把执行权交还给`a.js`。于是，`a.js`接着往下执行，直到执行完毕。
 	
 
 ## 15、	`ES6`模块的循环加载
-
 
 &#8195;&#8195;`ES6` 模块是动态引用，如果使用`import`从一个模块加载变量（即`import` foo from 'foo'），那些变量不会被缓存，而是成为一个指向被加载模块的引用
 ```js	

@@ -359,7 +359,7 @@ html .Layout .article-library .library-search {
     }
     & .nested { padding: 0 0 0 12px; }
 }
-.Layout:is(.blog-archive, .blog-guestbook, .blog-resources, .blog-mindmap) .VPDoc {
+.Layout:is(.blog-archive, .blog-guestbook, .blog-resources, .blog-mindmap, .blog-stats, .blog-about) .VPDoc {
     width: 100%;
     max-width: var(--blog-page-max-width);
     margin-inline: auto;
@@ -370,8 +370,10 @@ html .Layout .article-library .library-search {
     max-width: var(--blog-page-max-width);
     margin-inline: auto;
 }
-/* 浏览型页面使用全宽，阅读正文仍保留独立的排版约束。 */
-.Layout.blog-tag-index { --blog-page-max-width: 100%; }
+/* 工具与浏览页统一使用首页同款内容框，避免大屏上铺满整个窗口。 */
+.Layout:is(.tech-home, .blog-archive, .blog-tag-index, .blog-timeline, .blog-toolbox, .blog-mindmap, .blog-stats, .blog-guestbook, .blog-about, .blog-resources) {
+    --blog-page-max-width: min(100%, 1400px);
+}
 /* 首页和主题目录沿 page 布局传递可用视口高度。 */
 .Layout:is(.tech-home, .blog-tag-index) {
     height: 100vh;

@@ -45,7 +45,6 @@ alert(typeof age);         // "undefined"
 
 &#8195;&#8195;是第二个只有一个值的数据类型，这个特殊的值是 `null`。从逻辑角度来看，` null`值表示一个空对象指针，保存对象的变量还没有真正保存对象。而这也正是使用 `typeof` 操作符检测 `null`值时会返回`object`的原因。这几种情况下会出现`null`的情况。
 
-
 >1、手动设置变量的值或者对象某一个属性值为null（在初始化对象时，手动设置对象为null。在作用域中不再需要使用某个对象时，把null赋值给那个变量解除引用，以释放内存）  
 
 >2、在javascript的`DOM`元素获取中，如果没有获取到指定的元素对象，结果一般是null。    
@@ -286,7 +285,6 @@ var pattern=/llo/;
 var matches=str.match(pattern);
 console.log(matches)
 ```
-![](https://user-gold-cdn.xitu.io/2019/4/6/169f0734a32fa2b0?w=292&h=171&f=png&s=10247)
         
 &#8195;&#8195;**search():** 与match方法的参数相同,要么是正则表达式，要么是RegExp对象。返回字符串中第一个匹配项的索引。如果没有匹配上则返回-1。并且始终从字符串开始向后查找。
 ```js           
@@ -305,7 +303,6 @@ var res2 = str.replace(/l/g, "ww");
 console.log(res2);//hewwwwo worwwd
 ```
 &#8195;&#8195;如果第二个参数为字符串，还可以使用一些特殊的字符序列。
-![](https://user-gold-cdn.xitu.io/2019/4/6/169f08573c34ba02?w=777&h=245&f=png&s=81913)
 实例如下：
 ```js           
 var str="hello world hello hello";
@@ -335,7 +332,6 @@ alert(str.localeCompare("bbc"));//0
 ```
 + 8、`HTML`方法    
 但是尽量不去使用这些方法，因为他们创建的标记通常无法表达语义。
-![](https://user-gold-cdn.xitu.io/2019/4/6/169f042487817cc8?w=614&h=264&f=png&s=52206)
 
 ## 6、symbol
 用于定义唯一值。这个类型在`es6`专题中详细总结了。
@@ -397,7 +393,6 @@ typeof function(){} //function
  
 **类型的转换规则如下表所示**。转载自ConardLi大神的[JS 进阶】你真的掌握变量和类型了吗]
 (https://juejin.im/post/5cec1bcff265da1b8f1aa08f)
-<img src="https://user-gold-cdn.xitu.io/2019/6/19/16b6ffa0605c90db?w=1112&h=960&f=png&s=541427" alt="暂无图片">
 #### 1 非`Nmbere`类型的数学运算
 我们在对各种非 `Number` 类型运用数学运算符`(- * /)` 时，会先将非 `Number` 类型转换为 `Number` 类型。
 ```js        

@@ -140,9 +140,8 @@ console.log(genObj.next());
 console.log(genObj.next('a'))
 console.log( genObj.next('b'));
 ```       
-&#8195;&#8195;输出结果如下：四次输出结果如红线框中所示
+&#8195;&#8195;输出结果如下：
 
-![](https://user-gold-cdn.xitu.io/2019/4/14/16a1bd728468770c?w=1918&h=196&f=png&s=44019)
 &#8195;&#8195;结果分析：第一次调用 `next()`,执行到 `yield 1`结束；第二次调用`next()`执行到`yield`结束；第三次调用`next("a")`执行 `var a=yield`中的 `yield`；第四次调用`next("b")`方法调用`var a=yield`语句和`var b=yield`中的`yield`；
 
 ## 3、for…of

@@ -30,7 +30,7 @@ note: "用一个稳定的模型—工具—结果循环驱动 Agent 持续完成
 
 ## 2、解决方案
 
-![`Agent Loop`](/image/agent-course/s01_agent_loop/agent-loop.svg)
+![Agent Loop 示意图](/image/agent-course/s01_agent_loop/agent-loop.svg)
 
 一个 `while True` 循环，模型调用工具就继续，不调用就停。整个过程只有两个信号：
 
