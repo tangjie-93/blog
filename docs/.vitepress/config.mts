@@ -10,7 +10,7 @@ import { articleGroups, categoryLabels } from './articleTaxonomy.mjs'
 
 const { sidebar } = createNavigation(fileURLToPath(new URL('../articles', import.meta.url)))
 const base = process.env.VITEPRESS_BASE || '/'
-const siteUrl = (process.env.VITEPRESS_SITE_URL || 'https://tangjie-blog.pages.dev').replace(/\/+$/, '')
+const siteUrl = (process.env.VITEPRESS_SITE_URL || 'https://blog.tangjie.me').replace(/\/+$/, '')
 const basePath = base.replace(/\/+$/, '')
 /** 三站点统一到 Cloudflare 主站：GitHub Pages 部署在 /blog，但元信息必须指向主站根路径。 */
 const canonicalBasePath = (process.env.VITEPRESS_CANONICAL_BASE || base).replace(/\/+$/, '')

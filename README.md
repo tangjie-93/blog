@@ -5,7 +5,7 @@
 ## 访问地址
 
 - `GitHub Pages`：<https://tangjie-93.github.io/blog/>
-- `Cloudflare Pages`：<https://tangjie-blog.pages.dev/>
+- `Cloudflare Pages`：<https://blog.tangjie.me/>（平台域 <https://tangjie-blog.pages.dev/> 仍可访问）
 - `Vercel` 生产：<https://blog-sigma-lovat-54.vercel.app/>（全站 `301` 到 `Cloudflare` 主站）
 - `Vercel` `dev` 预览：<https://blog-git-dev-tangjie-93s-projects.vercel.app/>（需登录 Vercel）
 
@@ -117,7 +117,7 @@ VITEPRESS_BASE=/blog/ pnpm run docs:preview
 | --- | --- |
 | `Pages` 项目 | `tangjie-blog` |
 | 生产分支 | `dev` |
-| 生产地址 | `https://tangjie-blog.pages.dev` |
+| 生产地址 | `https://blog.tangjie.me`（自定义域），平台域 `https://tangjie-blog.pages.dev` |
 | 构建命令 | `pnpm run docs:build` |
 | 输出目录 | `docs/.vitepress/dist` |
 | `Node.js` 版本 | `22`，也可设置环境变量 `NODE_VERSION=22` |
@@ -180,7 +180,7 @@ pnpm exec wrangler pages deployment list \
   --environment production
 ```
 
-部署列表中的 `Deployment` 地址可用于预览，生产地址通常是 `https://tangjie-blog.pages.dev`。也可以在控制台进入 `Workers & Pages` → `tangjie-blog` → `Deployments` 查看构建详情。
+部署列表中的 `Deployment` 地址可用于预览，生产地址是自定义域 `https://blog.tangjie.me`（平台域 `https://tangjie-blog.pages.dev` 输出同一份产物）。也可以在控制台进入 `Workers & Pages` → `tangjie-blog` → `Deployments` 查看构建详情。
 
 ### 4.6 本地预览和部署日志
 

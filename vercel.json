@@ -6,7 +6,7 @@
   "redirects": [
     {
       "source": "/(.*)",
-      "destination": "https://tangjie-blog.pages.dev/$1",
+      "destination": "https://blog.tangjie.me/$1",
       "statusCode": 301
     }
   ]
