@@ -1,5 +1,5 @@
 ---
-title: jquery之正则表达式详解
+title: jquery 之正则表达式详解
 date: '2020-10-28'
 updated: '2026-11-21'
 type: 技术

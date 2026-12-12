@@ -1,5 +1,5 @@
 ---
-title: "19、MCP Tools — 外接工具，标准协议"
+title: "MCP Tools — 外接工具，标准协议"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

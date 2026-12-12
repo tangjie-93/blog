@@ -1,5 +1,5 @@
 ---
-title: 6、HTTP权威指南学习笔记
+title: HTTP 权威指南学习笔记
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 17、javascript之底层执行机制详解
+title: JavaScript 之底层执行机制详解
 date: '2020-08-05'
 updated: '2026-11-21'
 type: 技术

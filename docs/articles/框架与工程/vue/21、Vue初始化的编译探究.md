@@ -1,5 +1,5 @@
 ---
-title: 22.Vue初始化的编译探究
+title: Vue 初始化的编译探究
 date: '2020-06-13'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: jquery获取窗口大小的兼容性处理
+title: jquery 获取窗口大小的兼容性处理
 date: '2020-11-25'
 updated: '2026-11-21'
 type: 技术

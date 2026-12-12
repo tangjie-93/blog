@@ -1,5 +1,5 @@
 ---
-title: "24、Durable Execution — 让长任务可暂停、可恢复"
+title: "Durable Execution — 让长任务可暂停、可恢复"
 date: "2026-10-17"
 updated: "2026-10-19"
 type: "技术"

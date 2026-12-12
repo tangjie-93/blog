@@ -1,5 +1,5 @@
 ---
-title: ES6语法的性能优化
+title: ES6 语法的性能优化
 date: '2020-03-15'
 updated: '2026-11-21'
 type: 技术

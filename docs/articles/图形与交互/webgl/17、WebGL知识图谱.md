@@ -1,5 +1,5 @@
 ---
-title: 17.WebGL知识图谱
+title: WebGL 知识图谱
 date: '2024-06-11'
 updated: '2026-11-21'
 type: 技术

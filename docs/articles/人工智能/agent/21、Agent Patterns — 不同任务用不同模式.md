@@ -1,5 +1,5 @@
 ---
-title: "21、Agent Patterns — 不同任务用不同模式"
+title: "Agent Patterns — 不同任务用不同模式"
 date: "2026-10-17"
 updated: "2026-10-18"
 type: "技术"

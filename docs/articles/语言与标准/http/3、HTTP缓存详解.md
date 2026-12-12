@@ -1,5 +1,5 @@
 ---
-title: 4、HTTP缓存详解
+title: HTTP 缓存详解
 date: '2020-08-04'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 34、javascript之this详解
+title: JavaScript 之 this 详解
 date: '2020-01-14'
 updated: '2026-10-16'
 type: 技术

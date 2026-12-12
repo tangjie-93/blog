@@ -1,5 +1,5 @@
 ---
-title: 30、call、apply、及bind的源码实现
+title: call、apply、及 bind 的源码实现
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

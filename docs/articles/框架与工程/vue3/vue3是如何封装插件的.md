@@ -1,5 +1,5 @@
 ---
-title: 3.vue3是如何封装插件的
+title: Vue3 是如何封装插件的
 date: '2020-12-12'
 updated: '2026-11-21'
 type: 技术

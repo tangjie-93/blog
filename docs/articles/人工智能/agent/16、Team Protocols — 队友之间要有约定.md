@@ -1,5 +1,5 @@
 ---
-title: "16、Team Protocols — 队友之间要有约定"
+title: "Team Protocols — 队友之间要有约定"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

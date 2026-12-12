@@ -1,5 +1,5 @@
 ---
-title: 2、HTTPS详解​
+title: HTTPS 详解
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

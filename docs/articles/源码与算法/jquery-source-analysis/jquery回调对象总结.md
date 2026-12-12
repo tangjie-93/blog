@@ -1,5 +1,5 @@
 ---
-title: jquery回调对象总结
+title: jquery 回调对象总结
 date: '2020-11-27'
 updated: '2026-11-21'
 type: 技术

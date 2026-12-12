@@ -1,5 +1,5 @@
 ---
-title: let、const和var的区别
+title: let、const 和 var 的区别
 date: '2020-03-15'
 updated: '2026-11-21'
 type: 技术

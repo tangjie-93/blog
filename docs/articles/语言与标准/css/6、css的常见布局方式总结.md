@@ -1,5 +1,5 @@
 ---
-title: 6、css的常见布局方式总结
+title: CSS 的常见布局方式总结
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

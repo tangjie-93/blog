@@ -1,5 +1,5 @@
 ---
-title: 3.vue之虚拟dom
+title: Vue 之虚拟 DOM
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

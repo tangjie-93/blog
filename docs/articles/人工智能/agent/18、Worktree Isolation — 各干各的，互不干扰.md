@@ -1,5 +1,5 @@
 ---
-title: "18、Worktree Isolation — 各干各的，互不干扰"
+title: "Worktree Isolation — 各干各的，互不干扰"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

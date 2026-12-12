@@ -1,5 +1,5 @@
 ---
-title: 5.Proxy和Object.defineProperty的对比
+title: Proxy 和 Object.defineProperty 的对比
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

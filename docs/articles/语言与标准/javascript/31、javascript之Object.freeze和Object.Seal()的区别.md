@@ -1,5 +1,5 @@
 ---
-title: 32、Object.freeze和Object.Seal()的区别
+title: Object.freeze 和 Object.Seal()的区别
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

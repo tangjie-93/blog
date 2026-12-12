@@ -1,5 +1,5 @@
 ---
-title: jquery之样式获取兼容总结
+title: jquery 之样式获取兼容总结
 date: '2020-11-25'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 27、javascript之性能提升之路
+title: JavaScript 之性能提升之路
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

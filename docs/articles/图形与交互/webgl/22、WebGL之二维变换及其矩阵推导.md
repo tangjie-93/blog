@@ -1,5 +1,5 @@
 ---
-title: 22.WebGL之二维变换及其矩阵推导
+title: WebGL 之二维变换及其矩阵推导
 date: '2024-06-14'
 updated: '2026-11-21'
 type: 技术

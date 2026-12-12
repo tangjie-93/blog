@@ -1,5 +1,5 @@
 ---
-title: 10、css选择器的优先级
+title: CSS 选择器的优先级
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: "07、Skill Loading — 用到的时候才加载"
+title: "Skill Loading — 用到的时候才加载"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

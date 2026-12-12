@@ -1,5 +1,5 @@
 ---
-title: "01、Agent Loop — 一个循环就够了"
+title: "Agent Loop — 一个循环就够了"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

@@ -1,5 +1,5 @@
 ---
-title: 8、attribute和property的区别
+title: attribute 和 property 的区别
 date: '2025-03-21'
 updated: '2026-11-21'
 type: 技术

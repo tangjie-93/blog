@@ -1,5 +1,5 @@
 ---
-title: "05、TodoWrite — 没有计划的 Agent，做着做着就偏了"
+title: "TodoWrite — 没有计划的 Agent，做着做着就偏了"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

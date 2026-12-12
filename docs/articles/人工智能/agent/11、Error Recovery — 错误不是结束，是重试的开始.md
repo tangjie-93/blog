@@ -1,5 +1,5 @@
 ---
-title: "11、Error Recovery — 错误不是结束，是重试的开始"
+title: "Error Recovery — 错误不是结束，是重试的开始"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

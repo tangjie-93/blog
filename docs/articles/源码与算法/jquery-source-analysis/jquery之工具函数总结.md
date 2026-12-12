@@ -1,5 +1,5 @@
 ---
-title: jquery之工具函数总结
+title: jquery 之工具函数总结
 date: '2020-10-22'
 updated: '2026-11-21'
 type: 技术

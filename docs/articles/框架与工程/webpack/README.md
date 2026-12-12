@@ -1,5 +1,5 @@
 ---
-title: webpack基础知识点总结
+title: Webpack 基础知识点总结
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: canvas基础api总结
+title: canvas 基础 API 总结
 date: '2020-01-4'
 updated: '2026-11-21'
 type: 技术

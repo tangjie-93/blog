@@ -1,5 +1,5 @@
 ---
-title: 9、css属性继承总结
+title: CSS 属性继承总结
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

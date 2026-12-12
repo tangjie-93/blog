@@ -1,5 +1,5 @@
 ---
-title: 5.vue3数据代理功能的实现
+title: Vue3 数据代理功能的实现
 date: '2020-12-7'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 15、javascript之初始化构造函数时new所起的作用
+title: JavaScript 之初始化构造函数时 new 所起的作用
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

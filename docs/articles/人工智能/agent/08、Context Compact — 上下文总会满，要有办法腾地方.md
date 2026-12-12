@@ -1,5 +1,5 @@
 ---
-title: "08、Context Compact — 上下文总会满，要有办法腾地方"
+title: "Context Compact — 上下文总会满，要有办法腾地方"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

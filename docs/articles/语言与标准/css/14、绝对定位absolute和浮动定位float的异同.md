@@ -1,5 +1,5 @@
 ---
-title: 14、绝对定位absolute和浮动定位float的区别
+title: 绝对定位 absolute 和浮动定位 float 的区别
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

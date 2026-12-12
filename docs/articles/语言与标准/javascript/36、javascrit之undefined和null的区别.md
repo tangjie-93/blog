@@ -1,5 +1,5 @@
 ---
-title: 37、undefined和null的区别
+title: undefined 和 null 的区别
 date: '2020-01-14'
 updated: '2026-10-19'
 type: 技术

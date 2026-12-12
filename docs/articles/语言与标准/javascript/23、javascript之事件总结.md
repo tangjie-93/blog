@@ -1,5 +1,5 @@
 ---
-title: 24、javascript之事件总结
+title: JavaScript 之事件总结
 date: '2020-10-24'
 updated: '2026-11-21'
 type: 技术

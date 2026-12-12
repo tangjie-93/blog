@@ -1,5 +1,5 @@
 ---
-title: 27.对vue组件化的理解
+title: 对 Vue 组件化的理解
 date: '2020-06-21'
 updated: '2026-11-21'
 type: 技术

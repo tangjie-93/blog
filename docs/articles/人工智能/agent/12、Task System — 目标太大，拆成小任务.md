@@ -1,5 +1,5 @@
 ---
-title: "12、Task System — 目标太大，拆成小任务"
+title: "Task System — 目标太大，拆成小任务"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

@@ -1,5 +1,5 @@
 ---
-title: ES6之Class详解
+title: ES6 之 Class 详解
 date: '2020-03-15'
 updated: '2026-11-21'
 type: 技术

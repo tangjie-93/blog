@@ -1,5 +1,5 @@
 ---
-title: "17、Autonomous Agents — 自己看板，自己认领"
+title: "Autonomous Agents — 自己看板，自己认领"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

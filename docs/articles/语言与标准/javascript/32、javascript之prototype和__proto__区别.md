@@ -1,5 +1,5 @@
 ---
-title: 33、prototype和__proto__区别​
+title: prototype 和__proto__区别
 date: '2020-01-14'
 updated: '2026-10-19'
 type: 技术

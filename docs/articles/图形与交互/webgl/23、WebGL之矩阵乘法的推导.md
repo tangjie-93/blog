@@ -1,5 +1,5 @@
 ---
-title: 23.WebGL之矩阵乘法的推导
+title: WebGL 之矩阵乘法的推导
 date: '2024-06-14'
 updated: '2026-11-21'
 lastmodifydate: '2024-06-16'

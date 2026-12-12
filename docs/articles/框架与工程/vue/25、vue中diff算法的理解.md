@@ -1,5 +1,5 @@
 ---
-title: 26.vue中diff算法的理解
+title: Vue 中 diff 算法的理解
 date: '2020-06-21'
 updated: '2026-11-21'
 type: 技术

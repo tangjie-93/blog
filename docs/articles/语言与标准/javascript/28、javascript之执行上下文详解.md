@@ -1,5 +1,5 @@
 ---
-title: 29、javascript之执行上下文详解
+title: JavaScript 之执行上下文详解
 date: '2020-10-22'
 updated: '2026-11-21'
 type: 技术

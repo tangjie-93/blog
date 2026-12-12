@@ -1,5 +1,5 @@
 ---
-title: "25、Cost and Reliability — 让 Agent 跑得稳、算得清"
+title: "Cost and Reliability — 让 Agent 跑得稳、算得清"
 date: "2026-10-17"
 updated: "2026-10-19"
 type: "技术"

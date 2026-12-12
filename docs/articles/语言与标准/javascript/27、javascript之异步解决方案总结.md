@@ -1,5 +1,5 @@
 ---
-title: 28、javascript之异步解决方案总结
+title: JavaScript 之异步解决方案总结
 date: '2020-03-17'
 updated: '2026-11-21'
 type: 技术

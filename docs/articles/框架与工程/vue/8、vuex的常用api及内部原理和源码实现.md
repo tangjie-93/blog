@@ -1,5 +1,5 @@
 ---
-title: 9.vuex的常用api
+title: Vuex 的常用 API
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

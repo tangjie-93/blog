@@ -1,5 +1,5 @@
 ---
-title: node基础知识点总结
+title: Node.js 基础知识点总结
 date: '2020-01-14'
 updated: '2026-10-19'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 18.WebGL渲染和执行流程
+title: WebGL 渲染和执行流程
 date: '2024-06-11'
 updated: '2026-11-21'
 type: 技术

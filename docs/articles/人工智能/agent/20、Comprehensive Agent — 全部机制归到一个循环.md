@@ -1,5 +1,5 @@
 ---
-title: "20、Comprehensive Agent — 全部机制归到一个循环"
+title: "Comprehensive Agent — 全部机制归到一个循环"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

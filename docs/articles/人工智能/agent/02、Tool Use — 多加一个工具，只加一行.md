@@ -1,5 +1,5 @@
 ---
-title: "02、Tool Use — 多加一个工具，只加一行"
+title: "Tool Use — 多加一个工具，只加一行"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

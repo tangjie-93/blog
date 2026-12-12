@@ -1,5 +1,5 @@
 ---
-title: 20.WebGL坐标系详解
+title: WebGL 坐标系详解
 date: '2024-06-12'
 updated: '2026-11-21'
 type: 技术

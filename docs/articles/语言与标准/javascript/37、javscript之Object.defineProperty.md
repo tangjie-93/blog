@@ -1,5 +1,5 @@
 ---
-title: 38、Object.defineProperty​详解
+title: Object.defineProperty 详解
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 36、javascript之WebWorker详解
+title: JavaScript 之 WebWorker 详解
 date: '2020-03-23'
 updated: '2026-10-19'
 type: 技术

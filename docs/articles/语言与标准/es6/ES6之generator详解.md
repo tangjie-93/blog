@@ -1,5 +1,5 @@
 ---
-title: ES6之generator详解
+title: ES6 之 generator 详解
 date: '2020-03-15'
 updated: '2026-11-21'
 type: 技术

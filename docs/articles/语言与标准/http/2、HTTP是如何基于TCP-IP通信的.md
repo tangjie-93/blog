@@ -1,5 +1,5 @@
 ---
-title: 3、HTTP是如何基于TCP/IP通信的
+title: HTTP 是如何基于 TCP/IP 通信的
 date: '2020-08-18'
 updated: '2026-11-21'
 type: 技术

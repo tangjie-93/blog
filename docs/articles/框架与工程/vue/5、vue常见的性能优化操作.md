@@ -1,5 +1,5 @@
 ---
-title: 6.Vue性能优化
+title: Vue 性能优化
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: "15、Agent Teams — 一个搞不定，组队来"
+title: "Agent Teams — 一个搞不定，组队来"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

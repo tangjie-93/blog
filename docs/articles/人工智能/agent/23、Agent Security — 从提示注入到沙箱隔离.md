@@ -1,5 +1,5 @@
 ---
-title: "23、Agent Security — 从提示注入到沙箱隔离"
+title: "Agent Security — 从提示注入到沙箱隔离"
 date: "2026-10-17"
 updated: "2026-10-18"
 type: "技术"

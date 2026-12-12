@@ -1,5 +1,5 @@
 ---
-title: 10.Axios源码详解
+title: Axios 源码详解
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

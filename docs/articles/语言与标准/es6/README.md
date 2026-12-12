@@ -1,5 +1,5 @@
 ---
-title: 我所理解的promise
+title: 我所理解的 promise
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

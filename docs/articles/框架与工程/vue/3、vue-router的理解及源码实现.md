@@ -1,5 +1,5 @@
 ---
-title: 4.vue-router的理解
+title: Vue Router 的理解
 date: '2020-03-13'
 updated: '2026-11-21'
 type: 技术

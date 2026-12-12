@@ -1,5 +1,5 @@
 ---
-title: 1、HTTP相关知识点总结​
+title: HTTP 相关知识点总结
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

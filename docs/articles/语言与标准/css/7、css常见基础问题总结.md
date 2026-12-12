@@ -1,5 +1,5 @@
 ---
-title: 7、css常见基础问题总结
+title: CSS 常见基础问题总结
 date: '2020-03-14'
 updated: '2026-11-21'
 type: 技术

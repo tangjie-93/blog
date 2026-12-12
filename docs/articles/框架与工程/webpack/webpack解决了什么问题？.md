@@ -1,5 +1,5 @@
 ---
-title: webpack解决了什么问题？
+title: Webpack 解决了什么问题？
 date: '2020-05-25'
 updated: '2026-10-19'
 type: 技术

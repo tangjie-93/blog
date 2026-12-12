@@ -1,5 +1,5 @@
 ---
-title: react之虚拟dom
+title: React 之虚拟 DOM
 date: '2020-07-06'
 updated: '2026-11-21'
 type: 技术

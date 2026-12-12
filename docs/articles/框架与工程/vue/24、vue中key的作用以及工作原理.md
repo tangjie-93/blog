@@ -1,5 +1,5 @@
 ---
-title: 25.vue中key的作用以及工作原理
+title: Vue 中 key 的作用以及工作原理
 date: '2020-06-20'
 updated: '2026-11-21'
 type: 技术

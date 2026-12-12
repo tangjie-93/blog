@@ -1,5 +1,5 @@
 ---
-title: 4.Vue3是如何进行依赖收集的
+title: Vue3 是如何进行依赖收集的
 date: '2020-12-7'
 updated: '2026-11-21'
 type: 技术

@@ -1,5 +1,5 @@
 ---
-title: 15.vue的生命周期
+title: Vue 的生命周期
 date: '2020-05-18'
 updated: '2026-11-21'
 type: 技术

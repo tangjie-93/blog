@@ -1,5 +1,5 @@
 ---
-title: 12、ShaderMaterial实现原生效果
+title: ShaderMaterial 实现原生效果
 date: '2024-07-11'
 updated: '2026-11-21'
 lastmodifydate: '2024-07-11'

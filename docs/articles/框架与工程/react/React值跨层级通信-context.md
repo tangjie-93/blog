@@ -1,5 +1,5 @@
 ---
-title: react基本知识点总结
+title: React 基本知识点总结
 date: '2020-07-05'
 updated: '2026-11-21'
 type: 技术

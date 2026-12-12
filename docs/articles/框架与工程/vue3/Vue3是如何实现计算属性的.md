@@ -1,5 +1,5 @@
 ---
-title: 6.Vue3计算属性的实现
+title: Vue3 计算属性的实现
 date: '2020-12-8'
 updated: '2026-11-21'
 type: 技术

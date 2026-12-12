@@ -1,5 +1,5 @@
 ---
-title: 12.computed和watch的区别
+title: computed 和 watch 的区别
 date: '2020-07-24'
 updated: '2026-11-21'
 type: 技术

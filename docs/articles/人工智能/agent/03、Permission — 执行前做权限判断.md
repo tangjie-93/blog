@@ -1,5 +1,5 @@
 ---
-title: "03、Permission — 执行前做权限判断"
+title: "Permission — 执行前做权限判断"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

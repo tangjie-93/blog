@@ -1,5 +1,5 @@
 ---
-title: 7、Cors请求的两种方式总结
+title: Cors 请求的两种方式总结
 date: '2020-08-04'
 updated: '2026-11-21'
 type: 技术

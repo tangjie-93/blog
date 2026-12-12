@@ -1,5 +1,5 @@
 ---
-title: es6数组flat方法的代码实现
+title: es6 数组 flat 方法的代码实现
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

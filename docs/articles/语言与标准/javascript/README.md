@@ -1,5 +1,5 @@
 ---
-title: 1、js变量声明提升
+title: js 变量声明提升
 date: '2020-01-14'
 updated: '2026-10-19'
 type: 技术

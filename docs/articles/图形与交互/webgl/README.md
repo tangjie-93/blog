@@ -1,5 +1,5 @@
 ---
-title: 0.WebGL基础知识总结
+title: WebGL 基础知识总结
 date: '2021-06-13'
 updated: '2026-11-21'
 type: 技术

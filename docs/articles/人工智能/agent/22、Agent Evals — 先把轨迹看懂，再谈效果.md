@@ -1,5 +1,5 @@
 ---
-title: "22、Agent Evals — 先把轨迹看懂，再谈效果"
+title: "Agent Evals — 先把轨迹看懂，再谈效果"
 date: "2026-10-17"
 updated: "2026-10-19"
 type: "技术"

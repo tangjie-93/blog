@@ -1,5 +1,5 @@
 ---
-title: "10、System Prompt — 运行时组装，不硬编码"
+title: "System Prompt — 运行时组装，不硬编码"
 date: "2026-10-14"
 updated: "2026-10-19"
 type: "技术"

@@ -1,5 +1,5 @@
 ---
-title: 22、avascript之设计模式
+title: avascript 之设计模式
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

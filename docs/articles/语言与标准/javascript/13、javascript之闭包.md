@@ -1,5 +1,5 @@
 ---
-title: 14、javascript之闭包
+title: JavaScript 之闭包
 date: '2020-08-05'
 updated: '2026-10-19'
 type: 技术

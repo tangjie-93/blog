@@ -1,5 +1,5 @@
 ---
-title: 41.WebGL之多视图多画布
+title: WebGL 之多视图多画布
 date: '2024-06-28'
 updated: '2026-11-21'
 lastmodifydate: '2024-07-018'

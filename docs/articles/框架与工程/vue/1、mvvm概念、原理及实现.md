@@ -1,5 +1,5 @@
 ---
-title: 2.mvvm概念、原理及实现
+title: MVVM 概念、原理及实现
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

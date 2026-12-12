@@ -1,5 +1,5 @@
 ---
-title: 数据类型Symbo及其常见用法
+title: 数据类型 Symbo 及其常见用法
 date: '2020-03-15'
 updated: '2026-11-21'
 type: 技术

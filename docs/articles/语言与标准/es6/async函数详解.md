@@ -1,5 +1,5 @@
 ---
-title: async函数详解
+title: async 函数详解
 date: '2020-03-16'
 updated: '2026-11-21'
 type: 技术

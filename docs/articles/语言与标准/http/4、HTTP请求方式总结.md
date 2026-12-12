@@ -1,5 +1,5 @@
 ---
-title: 5、HTTP请求方式总结
+title: HTTP 请求方式总结
 date: '2020-08-18'
 updated: '2026-11-21'
 type: 技术

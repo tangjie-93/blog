@@ -1,5 +1,5 @@
 ---
-title: "01. LLM 与 Agent 基础"
+title: "LLM 与 Agent 基础"
 date: "2026-07-04"
 updated: "2026-10-19"
 type: "技术"

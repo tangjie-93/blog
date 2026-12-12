@@ -1,5 +1,5 @@
 ---
-title: egg源码实现
+title: egg 源码实现
 date: '2020-08-24'
 updated: '2026-11-21'
 type: 技术

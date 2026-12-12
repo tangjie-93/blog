@@ -1,5 +1,5 @@
 ---
-title: 16、对BFC的理解
+title: 对 BFC 的理解
 date: '2020-03-14'
 updated: '2026-11-21'
 type: 技术

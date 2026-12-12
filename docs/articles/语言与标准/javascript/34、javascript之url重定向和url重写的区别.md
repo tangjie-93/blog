@@ -1,5 +1,5 @@
 ---
-title: 35、url重定向和url重写的区别
+title: url 重定向和 url 重写的区别
 date: '2020-01-14'
 updated: '2026-10-18'
 type: 技术

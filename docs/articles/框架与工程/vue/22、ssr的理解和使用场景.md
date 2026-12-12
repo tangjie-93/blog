@@ -1,5 +1,5 @@
 ---
-title: 23.ssr的理解和使用场景
+title: SSR 的理解和使用场景
 date: '2020-06-14'
 updated: '2026-11-21'
 type: 技术

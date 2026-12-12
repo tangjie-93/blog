@@ -1,5 +1,5 @@
 ---
-title: 初识shell
+title: 初识 shell
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

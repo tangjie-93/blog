@@ -1,5 +1,5 @@
 ---
-title: 核心模块http详解
+title: 核心模块 HTTP 详解
 date: '2020-03-19'
 updated: '2026-11-21'
 type: 技术

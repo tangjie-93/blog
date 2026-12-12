@@ -1,5 +1,5 @@
 ---
-title: 核心模块path详解
+title: 核心模块 path 详解
 date: '2020-03-19'
 updated: '2026-11-21'
 type: 技术

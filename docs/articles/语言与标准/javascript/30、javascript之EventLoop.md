@@ -1,5 +1,5 @@
 ---
-title: 31、javascript之EventLoop
+title: JavaScript 之 EventLoop
 date: '2020-01-14'
 updated: '2026-11-21'
 type: 技术

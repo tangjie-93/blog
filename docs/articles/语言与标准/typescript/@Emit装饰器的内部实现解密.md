@@ -1,5 +1,5 @@
 ---
-title: Emit装饰器的内部实现解密
+title: Emit 装饰器的内部实现解密
 date: '2020-06-16'
 updated: '2026-11-21'
 type: 技术

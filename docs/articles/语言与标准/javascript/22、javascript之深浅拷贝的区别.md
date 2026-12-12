@@ -1,5 +1,5 @@
 ---
-title: 23、javascript之深浅拷贝的区别
+title: JavaScript 之深浅拷贝的区别
 date: '2020-10-19'
 updated: '2026-11-21'
 type: 技术

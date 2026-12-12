@@ -1,5 +1,5 @@
 ---
-title: jquery之队列
+title: jquery 之队列
 date: '2020-11-27'
 updated: '2026-11-21'
 type: 技术

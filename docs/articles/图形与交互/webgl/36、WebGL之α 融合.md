@@ -1,5 +1,5 @@
 ---
-title: 36.WebGL之α融合
+title: WebGL 之α融合
 date: '2024-06-20'
 updated: '2026-11-21'
 lastmodifydate: '2024-06-20'
