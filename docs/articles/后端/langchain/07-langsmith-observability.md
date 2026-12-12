@@ -131,6 +131,8 @@ Feedback 是用户或人工评审对回答的反馈。
 - 检索为空比例
 - 用户负反馈比例
 
+指标要长期留存，就得先决定采集之后放在哪。`LangSmith` 自带托管版按 `trace` 量计费；如果只是想先看到链路，[Langfuse](https://tangjie-blog.pages.dev/go/langfuse) 也提供托管方案，两者都能接 `OpenTelemetry`，迁移的麻烦主要在数据模型而不是接入层。先按自己的调用量估算，再决定自建还是托管。
+
 ## 7. 可运行 Demo
 
 完成 [示例统一准备](./examples/)。评估与监控概念默认可离线运行，Dataset 和 Feedback 只有传入 `--write` 才写入远端：

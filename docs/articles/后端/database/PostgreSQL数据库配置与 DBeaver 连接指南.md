@@ -62,6 +62,8 @@ GRANT ALL PRIVILEGES ON DATABASE fastapi_db TO fastapi_user;
 psql -U postgres -d fastapi_db -h localhost -p 5432
 ```
 
+本地验证通过后，如果不想长期维护这台数据库服务，可以直接换成托管实例：把主机、端口、库名和账号换成服务商给的值，上面的命令本身不用改。常见的起步选择是 [Neon](https://tangjie-blog.pages.dev/go/neon) 的免费额度；如果后面想把数据库和服务器放在同一家，也可以看阿里云 `RDS`、腾讯云 `PostgreSQL`。
+
 ---
 
 ## 二、`DBeaver` 连接 `PostgreSQL` 数据库
@@ -174,6 +176,8 @@ cp .env.example .env
 ```dotenv
 DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/fastapi_db
 ```
+
+换成托管实例时只改这一行里的主机、端口和账号，其余配置不用动；例如 [Neon](https://tangjie-blog.pages.dev/go/neon) 会在控制台直接给出可复制的连接串。
 
 ### 3. 安装依赖
 
