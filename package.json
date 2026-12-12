@@ -13,7 +13,7 @@
     "docs:build": "pnpm run build",
     "docs:preview": "vitepress preview docs",
     "deploy:github": "git push origin dev",
-    "deploy:cloudflare": "pnpm run build && wrangler pages deploy docs/.vitepress/dist --project-name tangjie-blog --branch dev",
+    "deploy:cloudflare": "VITEPRESS_SITE_URL=${VITEPRESS_SITE_URL:-https://jamestang.cn} pnpm run build && wrangler pages deploy docs/.vitepress/dist --project-name tangjie-blog --branch dev",
     "deploy:vercel": "node scripts/deploy-vercel.mjs",
     "deploy": "node scripts/deploy-all.mjs",
     "seo:indexnow": "node scripts/indexnow.mjs",

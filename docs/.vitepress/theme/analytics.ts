@@ -1,4 +1,7 @@
-export const DEFAULT_ANALYTICS_ORIGIN = 'https://tangjie-blog.pages.dev'
+export const DEFAULT_ANALYTICS_ORIGIN = 'https://jamestang.cn'
+
+/** 直接托管 Pages 项目的主机，接口与页面同源，直接上报到自身。 */
+const SAME_ORIGIN_HOSTS = new Set(['jamestang.cn', 'www.jamestang.cn'])
 
 const TRACK_DEDUPE_MS = 1500
 
@@ -14,7 +17,7 @@ export interface AnalyticsLocation {
 export function resolveAnalyticsOrigin(location: AnalyticsLocation, configured?: string): string | null {
     const explicit = (configured ?? '').trim().replace(/\/+$/, '')
     if (explicit) return explicit
-    if (/(^|\.)pages\.dev$/i.test(location.hostname)) return ''
+    if (SAME_ORIGIN_HOSTS.has(location.hostname) || /(^|\.)pages\.dev$/i.test(location.hostname)) return ''
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)) return null
     return DEFAULT_ANALYTICS_ORIGIN
 }

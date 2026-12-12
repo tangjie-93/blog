@@ -3,7 +3,7 @@ import { cfProperties, clean, clientIp, dayKey, looksLikeBot, type Env } from '.
 /**
  * 推广 / 外链跳转白名单。
  * 只允许这里登记的目标，避免 /go/:slug 变成任意地址跳转（开放重定向）。
- * 新增一条后，文章里改用 `https://tangjie-blog.pages.dev/go/<slug>` 即可统计点击。
+ * 新增一条后，文章里改用 `https://jamestang.cn/go/<slug>` 即可统计点击。
  */
 const TARGETS: Record<string, string> = {
     'ahrefs-keyword': 'https://ahrefs.com/keyword-generator',

@@ -48,7 +48,7 @@ note: "以容器、镜像和仓库为主线梳理 `Docker` 的工作模型，覆
 + 提供软件及服务（SaaS）应用程序。
 + 高性能、超大规模的宿主机部署。
 
-真要把容器跑起来，得先有一台机器。本地跑通后，需要公网访问时再租云主机：[DigitalOcean](https://tangjie-blog.pages.dev/go/digitalocean) 与 Vultr 这类按小时计费，起步成本低；阿里云 `ECS`、腾讯云 `CVM` 在国内访问更稳。
+真要把容器跑起来，得先有一台机器。本地跑通后，需要公网访问时再租云主机：[DigitalOcean](https://jamestang.cn/go/digitalocean) 与 Vultr 这类按小时计费，起步成本低；阿里云 `ECS`、腾讯云 `CVM` 在国内访问更稳。
 
 ### 4、docker命令详解
 

@@ -48,7 +48,7 @@ Boundary: Theme frequency does not decide product priority.
 
 再从已有相关教程、产品入口添加描述明确的普通链接，帮助访问者与爬虫发现该页。相关性不足的页面不要硬塞入口，价格信息也不必在多个页面复制出互相冲突的版本。
 
-找词和判断竞争程度可以借助第三方工具，例如 [Ahrefs 关键词生成器](https://tangjie-blog.pages.dev/go/ahrefs-keyword) 的免费额度，付费能力见 [Ahrefs 定价](https://tangjie-blog.pages.dev/go/ahrefs-pricing)；同类还有 `Semrush`。先用免费额度核对搜索量与结果页，再决定是否付费。工具给出的难度分只是起点，不能替代自己把目标词的搜索结果前十名点开看一遍。
+找词和判断竞争程度可以借助第三方工具，例如 [Ahrefs 关键词生成器](https://jamestang.cn/go/ahrefs-keyword) 的免费额度，付费能力见 [Ahrefs 定价](https://jamestang.cn/go/ahrefs-pricing)；同类还有 `Semrush`。先用免费额度核对搜索量与结果页，再决定是否付费。工具给出的难度分只是起点，不能替代自己把目标词的搜索结果前十名点开看一遍。
 
 ## 3. 上线后先检查“能否被处理”
 
@@ -62,7 +62,7 @@ Boundary: Theme frequency does not decide product priority.
 
 留一条检查记录：页面地址、发布时间、响应状态、可见正文、索引指令、自声明规范页、工具状态和复查日期。`site:` 搜索只能辅助观察，不能替代完整索引诊断。
 
-单一引擎的诊断结果会有盲区，可以用 [Bing Webmaster Tools](https://tangjie-blog.pages.dev/go/bing-webmaster) 交叉核对同一地址的抓取与索引状态，它同样免费，也支持站点地图提交。需要按周跟踪目标词位次时再考虑第三方排名监测服务，这类服务多为付费，先确认日更数据是否真的影响你的下一步动作。
+单一引擎的诊断结果会有盲区，可以用 [Bing Webmaster Tools](https://jamestang.cn/go/bing-webmaster) 交叉核对同一地址的抓取与索引状态，它同样免费，也支持站点地图提交。需要按周跟踪目标词位次时再考虑第三方排名监测服务，这类服务多为付费，先确认日更数据是否真的影响你的下一步动作。
 
 ## 4. 先两种语言，再谈地区矩阵
 

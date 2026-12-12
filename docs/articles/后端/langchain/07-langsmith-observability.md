@@ -131,7 +131,7 @@ Feedback 是用户或人工评审对回答的反馈。
 - 检索为空比例
 - 用户负反馈比例
 
-指标要长期留存，就得先决定采集之后放在哪。`LangSmith` 自带托管版按 `trace` 量计费；如果只是想先看到链路，[Langfuse](https://tangjie-blog.pages.dev/go/langfuse) 也提供托管方案，两者都能接 `OpenTelemetry`，迁移的麻烦主要在数据模型而不是接入层。先按自己的调用量估算，再决定自建还是托管。
+指标要长期留存，就得先决定采集之后放在哪。`LangSmith` 自带托管版按 `trace` 量计费；如果只是想先看到链路，[Langfuse](https://jamestang.cn/go/langfuse) 也提供托管方案，两者都能接 `OpenTelemetry`，迁移的麻烦主要在数据模型而不是接入层。先按自己的调用量估算，再决定自建还是托管。
 
 ## 7. 可运行 Demo
 

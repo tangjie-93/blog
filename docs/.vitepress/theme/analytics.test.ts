@@ -5,6 +5,7 @@ import { normalizePagePath } from '../../../functions/api/_utils.ts'
 
 test('analytics reports to Cloudflare from every deployment platform', () => {
     assert.equal(resolveAnalyticsOrigin({ hostname: 'tangjie-blog.pages.dev', pathname: '/' }), '')
+    assert.equal(resolveAnalyticsOrigin({ hostname: 'jamestang.cn', pathname: '/' }), '')
     assert.equal(resolveAnalyticsOrigin({ hostname: 'tangjie-93.github.io', pathname: '/blog/' }), DEFAULT_ANALYTICS_ORIGIN)
     assert.equal(resolveAnalyticsOrigin({ hostname: 'blog-tangjie.vercel.app', pathname: '/' }), DEFAULT_ANALYTICS_ORIGIN)
     assert.equal(resolveAnalyticsOrigin({ hostname: 'tangjie.me', pathname: '/' }), DEFAULT_ANALYTICS_ORIGIN)

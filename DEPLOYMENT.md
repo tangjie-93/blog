@@ -17,19 +17,19 @@ pnpm run build
 | 平台 | 用途 | 发布方式 | 典型地址 |
 | --- | --- | --- | --- |
 | `GitHub Pages` | 仓库的静态镜像 | 推送 `dev`，由 GitHub Actions 发布 | `https://tangjie-93.github.io/blog/` |
-| `Cloudflare Pages` | 主站（唯一内容域名） | 连接 GitHub 自动发布，或使用 `wrangler` 手动发布 | `https://tangjie-blog.pages.dev/` |
+| `Cloudflare Pages` | 主站（唯一内容域名） | 连接 GitHub 自动发布，或使用 `wrangler` 手动发布 | `https://jamestang.cn/` |
 | `Vercel` | 全站 `301` 到主站的入口 | 连接 GitHub 自动发布，或使用 Vercel CLI | Vercel 项目中的域名 |
 
 同一个提交可能同时触发三个平台的构建。`GitHub Pages` 必须保留 `/blog/` 基础路径；`Cloudflare Pages` 和 `Vercel` 使用 `/`。
 
 ## 主站与重复内容收敛
 
-主站固定为 `https://tangjie-blog.pages.dev/`，其余地址向主站收敛：
+主站固定为 `https://jamestang.cn/`，其余地址向主站收敛：
 
 | 平台 | 收敛方式 |
 | --- | --- |
 | `Cloudflare Pages` | 主站，`canonical`、`og:url`、`sitemap.xml`、`robots.txt` 都指向自身根路径 |
-| `Vercel` | `vercel.json` 全站 `301` 到 `https://tangjie-blog.pages.dev/$1`，不再提供独立内容 |
+| `Vercel` | `vercel.json` 全站 `301` 到 `https://jamestang.cn/$1`，不再提供独立内容 |
 | `GitHub Pages` | 纯静态托管无法返回 `301`，构建时把 `canonical`、`og:url`、`sitemap.xml`、`robots.txt` 指向主站根路径（`VITEPRESS_CANONICAL_BASE=/`） |
 
 `Vercel` 部署仍会执行构建，但访问任何路径都会先跳转到主站；评论后端（`tangjie-blog-comments`）与统计接口（`pages.dev/api/*`）是独立服务，不受影响。
@@ -49,7 +49,7 @@ Cloudflare Pages 会把任何 `.html` 请求 `308` 重定向到无后缀地址�
 | 平台 | 生产地址 | `dev` 预览地址 |
 | --- | --- | --- |
 | `GitHub Pages` | [tangjie-93.github.io/blog](https://tangjie-93.github.io/blog/) | — |
-| `Cloudflare Pages` | [tangjie-blog.pages.dev](https://tangjie-blog.pages.dev/) | 由 Cloudflare 部署记录生成 |
+| `Cloudflare Pages` | [jamestang.cn](https://jamestang.cn/)（项目地址 `tangjie-blog.pages.dev` 仍可访问） | 由 Cloudflare 部署记录生成 |
 | `Vercel` | [blog-sigma-lovat-54.vercel.app](https://blog-sigma-lovat-54.vercel.app/)（`301` → 主站） | [blog-git-dev-tangjie-93s-projects.vercel.app](https://blog-git-dev-tangjie-93s-projects.vercel.app/)（需登录） |
 
 `Vercel` 的生产地址是项目当前的生产别名，所有路径都会 `301` 到 `Cloudflare` 主站；旧的 `blog-modawuw25-tangjie-93s-projects.vercel.app` 已随部署被替换（当前返回 `410`）。`dev` 地址是分支别名，会始终指向 `dev` 分支最新的预览部署，访问需要 Vercel 登录。每次提交对应的临时预览地址会变化。`Cloudflare Pages` 的预览地址请在项目的 `Deployments` 页面查看。
@@ -78,13 +78,13 @@ VITEPRESS_BASE=/blog/ pnpm run build
 VITEPRESS_BASE=/blog/ pnpm run docs:preview
 ```
 
-SEO 元信息里的 `canonical`、`og:url`、`sitemap.xml`、`robots.txt` 都依赖站点域名，构建时用 `VITEPRESS_SITE_URL` 指定（默认 `https://tangjie-blog.pages.dev`）；部署基础路径与主站路径不一致时，再用 `VITEPRESS_CANONICAL_BASE` 单独指定元信息路径（默认等于 `VITEPRESS_BASE`）：
+SEO 元信息里的 `canonical`、`og:url`、`sitemap.xml`、`robots.txt` 都依赖站点域名，构建时用 `VITEPRESS_SITE_URL` 指定（默认 `https://jamestang.cn`）；部署基础路径与主站路径不一致时，再用 `VITEPRESS_CANONICAL_BASE` 单独指定元信息路径（默认等于 `VITEPRESS_BASE`）：
 
 | 平台 | 构建环境变量 |
 | --- | --- |
-| Cloudflare Pages | `VITEPRESS_SITE_URL=https://tangjie-blog.pages.dev` |
-| GitHub Pages | `VITEPRESS_BASE=/blog/` + `VITEPRESS_SITE_URL=https://tangjie-blog.pages.dev` + `VITEPRESS_CANONICAL_BASE=/` |
-| Vercel | `VITEPRESS_SITE_URL=https://tangjie-blog.pages.dev`（内容全站 301，元信息仅用于兜底） |
+| Cloudflare Pages | `VITEPRESS_SITE_URL=https://jamestang.cn` |
+| GitHub Pages | `VITEPRESS_BASE=/blog/` + `VITEPRESS_SITE_URL=https://jamestang.cn` + `VITEPRESS_CANONICAL_BASE=/` |
+| Vercel | `VITEPRESS_SITE_URL=https://jamestang.cn`（内容全站 301，元信息仅用于兜底） |
 
 ## 发布到 Cloudflare Pages
 
@@ -242,7 +242,7 @@ pnpm exec wrangler d1 execute tangjie-analytics --remote --file=scripts/analytic
 ### 3. 三个平台
 
 - Cloudflare Pages：`/api/track` 与站点同源，自动生效。
-- GitHub Pages：前端默认上报到 `https://tangjie-blog.pages.dev/api/track`；如果有自定义域名，构建时设置 `VITE_ANALYTICS_ORIGIN` 指向 Cloudflare 站点地址。
+- GitHub Pages：前端默认上报到 `https://jamestang.cn/api/track`；如果有自定义域名，构建时设置 `VITE_ANALYTICS_ORIGIN` 指向 Cloudflare 站点地址。
 - Vercel：全站 `301` 到主站，不再产生独立访问，统计统一由 Cloudflare 记录。
 - 本地开发不上报（`localhost` 自动跳过），但 `/stats/` 可以在本地直接查询线上数据。
 
