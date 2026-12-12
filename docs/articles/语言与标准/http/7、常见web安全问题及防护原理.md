@@ -6,7 +6,7 @@ type: 技术
 tags: http
 note: 从 `XSS`、`CSRF`、点击劫持、注入和会话安全等方面分析攻击原理，并整理前后端防护要点。
 ---
-<img src="../../../images/http/web安全.png" alt="暂无图片" />
+<img src="../../../images/http/web安全.png" alt="暂无图片" width="1400" height="2169" decoding="async">
 
 **常见web安全问题及防护原理**
 

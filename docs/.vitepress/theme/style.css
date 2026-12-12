@@ -226,6 +226,8 @@ html::-webkit-scrollbar-track:vertical {
     & .vp-doc h1 { letter-spacing: -.8px; line-height: 1.45; }
     & .vp-doc > div > h2 { margin-top: 44px; border-top-color: var(--blog-border); }
     & .vp-doc p, & .vp-doc li { line-height: 1.8; }
+    /* 宽高属性只用来预留占位、避免 CLS，实际高度按原始比例自适应。 */
+    & .vp-doc img[width][height] { max-width: 100%; height: auto; }
     & .vp-doc img[src*='/image/jev/'][src$='.svg'] {
         width: auto;
         height: auto;

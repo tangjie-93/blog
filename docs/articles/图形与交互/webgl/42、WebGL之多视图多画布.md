@@ -128,7 +128,7 @@ function render() {
 ```
 上面的效果如下：
 
-<img width=300 src = '../../../images/webgl/多视图多画布-gl.viewport.png'>
+<img src="../../../images/webgl/多视图多画布-gl.viewport.webp" width="300" height="156" decoding="async">
 
 但是如果当我们调用`gl.clear`时，它会清除画布的。
 ```js
@@ -153,7 +153,7 @@ gl.clearColor(0, 0, 1, 1);  // 蓝色的
 ```
 你会发现左边什么都没有了，因为`gl.clearColor`设置的是整个画布的颜色。
 
-<img width=300 src = '../../../images/webgl/多视图多画布-gl.viewport-clearColor.png'><br>
+<img src="../../../images/webgl/多视图多画布-gl.viewport-clearColor.webp" width="300" height="155" loading="lazy" decoding="async"><br>
 
 想要解决上面的问题，我们可以使用`gl.scissor`，来开启剪刀测试。
 ```js
@@ -195,7 +195,7 @@ function render() {
 ```
 最终的视觉效果如下所示：
 
-<img width=300 src = '../../../images/webgl/多视图多画布-gl.viewport-clearColor-scissor.png'><br>
+<img src="../../../images/webgl/多视图多画布-gl.viewport-clearColor-scissor.webp" width="300" height="155" loading="lazy" decoding="async"><br>
 
 `demo`地址 [多视图](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%9D%82%E9%A1%B9/%E5%A4%9A%E8%A7%86%E5%9B%BE%E5%A4%9A%E7%94%BB%E5%B8%83/%E5%A4%9A%E8%A7%86%E5%9B%BE.html)
 
@@ -349,7 +349,7 @@ requestAnimationFrame(render);
 
 最终的视觉效果如下所示：
 
-<img  width=300 src='../../../images/webgl/多画布.png'>
+<img src="../../../images/webgl/多画布.webp" width="300" height="156" loading="lazy" decoding="async">
 
 #### 我们为什么会用下面的这行代码移动画布？
 ```js
@@ -357,7 +357,7 @@ requestAnimationFrame(render);
  ```
  这是因为，如果我们在页面上滚动，希望画布跟随页面一起滚动,如果不添加上面的代码，则会出现如下所示的问题，画布将与 `HTML` 同步滚动，但我们想要绘制内容的新区域将是空白的。
  
- <img width = 300 src ='../../../images/webgl/多画布-问题.png'>
+ <img src="../../../images/webgl/多画布-问题.webp" width="300" height="152" loading="lazy" decoding="async">
 
 `demo`地址 [多画布](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%9D%82%E9%A1%B9/%E5%A4%9A%E8%A7%86%E5%9B%BE%E5%A4%9A%E7%94%BB%E5%B8%83/%E5%A4%9A%E7%94%BB%E5%B8%83.html)
 

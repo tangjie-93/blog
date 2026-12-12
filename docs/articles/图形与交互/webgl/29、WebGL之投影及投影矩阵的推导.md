@@ -61,15 +61,15 @@ note: 介绍投影坐标转换与投影分类，推导二维和三维投影矩�
 
 **第2步矩阵运算过程(2倍缩放)** 如下所示(矩阵运算是从右往左计算的，所以第1步得到的矩阵放在右边)。
 
-<img src='../../../images/webgl/2维投影矩阵推导1.png'>
+<img src="../../../images/webgl/2维投影矩阵推导1.png" width="962" height="262" decoding="async">
 
 **第3步矩阵运算过程(平移-1个单位)** 如下所示
 
-<img src='../../../images/webgl/2维投影矩阵推导2.png'>
+<img src="../../../images/webgl/2维投影矩阵推导2.png" width="946" height="244" loading="lazy" decoding="async">
 
 **第4步矩阵运算过程(沿y轴缩放-1倍)** 如下所示
 
-<img src='../../../images/webgl/2维投影矩阵推导3.png'>
+<img src="../../../images/webgl/2维投影矩阵推导3.png" width="948" height="236" loading="lazy" decoding="async">
 
 所以用`js`代码表示出来就是下面这个样子,`WebGL`使用的是列主序。
 ```js
@@ -125,15 +125,15 @@ function createProjectionMatrix(width, height) {
 
 **第2步矩阵运算过程(2倍缩放)** 如下所示(矩阵运算是从右往左计算的，所以第1步得到的矩阵放在右边)。
 
-<img src='../../../images/webgl/3维投影矩阵推导1.png'>
+<img src="../../../images/webgl/3维投影矩阵推导1.webp" width="1168" height="304" loading="lazy" decoding="async">
 
 **第3步矩阵运算过程(平移-1个单位)** 如下所示
 
-<img src='../../../images/webgl/3维投影矩阵推导2.png'>
+<img src="../../../images/webgl/3维投影矩阵推导2.webp" width="1178" height="302" loading="lazy" decoding="async">
 
 **第4步矩阵运算过程(沿y轴缩放-1倍)** 如下所示
 
-<img src='../../../images/webgl/3维投影矩阵推导3.png'>
+<img src="../../../images/webgl/3维投影矩阵推导3.webp" width="1196" height="324" loading="lazy" decoding="async">
 
 ## 3.投影的分类
 我们可以将三维模型限制在一定的空间范围内，只有当模型在可视范围内，`WebGL`才会去绘制它。可视范围我们称之为**可视空间**,包括水平视角、垂直视角和可视深度。`WebGL`中有两类常用的可视空间，分别是：

@@ -71,7 +71,7 @@ function createTexture(gl) {
 ```
 视觉效果如下所示
 
-<img width=300 src='../../../images/webgl/立方体贴图-图片.png'>
+<img src="../../../images/webgl/立方体贴图-图片.webp" width="300" height="216" decoding="async">
 
 `demo`地址 [立方体贴图-使用图片绘制纹理](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E4%B8%89%E7%BB%B4%E7%BA%B9%E7%90%86/%E7%AB%8B%E6%96%B9%E4%BD%93%E8%B4%B4%E5%9B%BE-%E4%BD%BF%E7%94%A8%E5%9B%BE%E7%89%87%E7%BB%98%E5%88%B6%E7%BA%B9%E7%90%86.html)
 #### `1.2` 使用canvas绘制纹理
@@ -140,7 +140,7 @@ function generateFace(ctx, faceColor, textColor, text) {
 ```
 视觉效果如下所示
 
-<img width=300 src='../../../images/webgl/立方体贴图-canvas.png'>
+<img src="../../../images/webgl/立方体贴图-canvas.webp" width="300" height="217" loading="lazy" decoding="async">
 
 与使用图片绘制纹理的区别在于传递纹理时的参数不同
 ```js
@@ -152,7 +152,7 @@ function generateFace(ctx, faceColor, textColor, text) {
 在 `WebGL` 中，天空盒子`（skybox）`是一种常见的技术，用于模拟远处的环境，使场景看起来像被包围在一个巨大的立方体或球体内。天空盒子通常使用立方体贴图`（cube map）`来创建。
 
 如果绘制一个立方体，当相机朝不同的方向看时，盒子的角会比侧面更远，如下图所示：<br>
-<img width=300 src='../../../images/webgl/skybox-issues.svg'><br>
+<img src="../../../images/webgl/skybox-issues.svg" width="300" height="300" loading="lazy" decoding="async"><br>
 你可以看到上图，我们需要确保立方体最远点在视锥体内，但是由于这个原因，立方体的某些边缘可能最终覆盖了我们不想掩盖的物体。
 
 典型的解决方案是关闭深度检测并首先绘制天空盒，但是我们也不能利用深度检测不会绘制场景中会被覆盖的物体的特性了。
@@ -303,7 +303,7 @@ gl.uniform1i(skyboxLocation, 0);
 ```
 视觉效果如下所示
 
-<img src ='../../../images/webgl/天空盒子.gif'>
+<img src="../../../images/webgl/天空盒子.gif" width="200" height="104" loading="lazy" decoding="async">
 
 `demo`地址 [天空盒子](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E4%B8%89%E7%BB%B4%E7%BA%B9%E7%90%86/%E5%A4%A9%E7%A9%BA%E7%9B%92%E5%AD%90.html)
 
@@ -453,7 +453,7 @@ function drawScene(time) {
 ```
 具体效果如下所示
 
-<img src='../../../images/webgl/环境反射.gif'>
+<img src="../../../images/webgl/环境反射.webp" width="200" height="186" loading="lazy" decoding="async">
 
 **参考文档**<br>
 [`WebGL` 立方体贴图](https://webglfundamentals.org/webgl/lessons/zh_cn/webgl-cube-maps.html)<br>

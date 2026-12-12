@@ -10,7 +10,7 @@ note: 通过深度纹理和离屏渲染生成阴影贴图，演示 `WebGL` 场�
 
 在 [平面的投影映射文章](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84/WebGL%E5%B9%B3%E9%9D%A2%E6%8A%95%E5%BD%B1%E6%98%A0%E5%B0%84-%E8%A7%86%E9%94%A5%E4%BD%93-%E4%BD%BF%E7%94%A8%E6%8A%95%E5%BD%B1%E7%9F%A9%E9%98%B5.html) 中，我们知道了如何将一张图像投影到物体上，假如视锥体的顶端有一个光源，而被投影的纹理包含了在该光源视角下的深度信息，那么球体会得到一个更加接近光源的深度值，而平面会得到一个稍微远离光源的深度值。越靠近光源的像素的深度值越小。
 
-<img width=300 src='../../../images/webgl/depth-map-generation.svg' /><br>
+<img src="../../../images/webgl/depth-map-generation.svg" width="300" height="250" decoding="async"><br>
 
 如果我们具有了这些深度信息，那么我们在选择要渲染哪个颜色的时候，我们就可以从被投影的纹理中进行采样，得到一个采样深度值，然后和当前正在绘制的像素的深度值进行比较。如果当前像素的深度值比采样得到的深度值大，则说明还有其他东西比当前像素更加接近光源。也就是说，某样东西挡住了光源，因此该像素是处于阴影中的。
 
@@ -277,7 +277,7 @@ void main() {
 
 此时的视觉效果如下所示
 
-<img width=300 src='../../../images/webgl/阴影-差.png'>
+<img src="../../../images/webgl/阴影-差.png" width="300" height="178" decoding="async">
 
 我们可以在地面看到球体的阴影，但是这些位于应该没有阴影的地方的奇怪图案是什么？这些图案被称为阴影痤疮（`shadow acne`）。这些图案的来源是因为存储在深度纹理里的深度数据已经被量化了，深度数据已经是一个纹理，一个像素网格了，它被从光源视角中投影出来，但是我们要把它和相机视角的深度值进行比较。即意味着在这个深度纹理网格中的值和我们相机没有对齐，因此，当我们计算 `currentDepth` 时，有时会出现比 `projectedDepth` 稍微大的值，有时会出现稍微小的值。
 
@@ -307,7 +307,7 @@ void main() {
 ```
 此时的视觉效果如下
 
-<img width=300 src='../../../images/webgl/无光照阴影.png'>
+<img src="../../../images/webgl/无光照阴影.png" width="300" height="178" loading="lazy" decoding="async">
 
 `demo`地址 [无光照阴影](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E9%98%B4%E5%BD%B1/%E6%97%A0%E5%85%89%E7%85%A7%E9%98%B4%E5%BD%B1.html)
 

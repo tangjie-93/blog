@@ -29,7 +29,7 @@ note: 分析 `WebGL` 画布 `drawingbuffer` 尺寸与 `CSS` 尺寸不一致造�
 ```
 如果我们在画布上绘制以一个单像素宽度的线，就会得到这样的结果
 
-<img width=300 src='../../../images/webgl/锯齿.png'>
+<img src="../../../images/webgl/锯齿.png" width="300" height="226" decoding="async">
 
 `demo`地址 [画布渲染尺寸跟显示尺寸不一样](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E9%94%AF%E9%BD%BF/%E7%94%BB%E5%B8%83%E6%B8%B2%E6%9F%93%E5%B0%BA%E5%AF%B8%E8%B7%9F%E6%98%BE%E7%A4%BA%E5%B0%BA%E5%AF%B8%E4%B8%8D%E4%B8%80%E6%A0%B7.html)
 
@@ -37,7 +37,7 @@ note: 分析 `WebGL` 画布 `drawingbuffer` 尺寸与 `CSS` 尺寸不一致造�
 ```js
 <canvas id="c" width="10" height="15" style="width: 400px; height: 300px;"></canvas>
 ```
-<img width =300 src='../../../images/webgl/消除锯齿.png'>
+<img src="../../../images/webgl/消除锯齿.png" width="300" height="225" loading="lazy" decoding="async">
 
 当我们不知道 画布的具体的 `css`尺寸时，我们如果想将 `drawingbuffer` 尺寸和 `CSS` 显示的尺寸设置为一致，可以调用下面的方法。
 ```js
@@ -81,7 +81,7 @@ function resizeCanvasToDisplaySize(canvas) {
 </html>
 ```
 并且也将`drawingbuffer` 尺寸和 `CSS` 显示的尺寸设置为一致了，但是这个线没有覆盖整个区域。<br>
-<img width=300 src='../../../images/webgl/抗锯齿2.png'>
+<img src="../../../images/webgl/抗锯齿2.png" width="300" height="119" loading="lazy" decoding="async">
 
 原因是当我们重置画布尺寸的时候还需要调用 `gl.viewport` 设置视域， `gl.viewport` 告诉 `WebGL` 如何将裁剪空间`（-1 到 +1）`中的点转换到像素空间， 也就是画布内。
 ```js

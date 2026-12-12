@@ -17,7 +17,7 @@ note: 说明正交投影的可视空间和近远裁剪面，推导正交投影�
 
 **正交投影，可视范围是一个长方体盒子。**
 
-<img src='../../../images/webgl/正交投影.png'>
+<img src="../../../images/webgl/正交投影.webp" width="1086" height="762" decoding="async">
 
 接下来我们将推导一下**正交投影**的矩阵是如何得到的。
 
@@ -38,7 +38,7 @@ note: 说明正交投影的可视空间和近远裁剪面，推导正交投影�
 ##  2.正交投影矩阵的推导
 首先我们需要找出 `p`和 `p'`之间的关系。`p`和`p'`之间的关系可以用如下矩阵来表示。
 
-<img src='../../../images/webgl/正射矩阵推导过程1.png'>
+<img src="../../../images/webgl/正射矩阵推导过程1.png" width="776" height="304" loading="lazy" decoding="async">
 
 上面的矩阵运算后可以得到下面的计算结果。
 
@@ -104,7 +104,7 @@ z' = ix + jy + kz + l = 2z/(zFar-zNear) - (zFar+zNear)/(zFar-zNear)
 ```
 根据上面得到的计算结果，即可求出**正交投影矩阵**。
 
-<img src='../../../images/webgl/正交投影.svg' >
+<img src="../../../images/webgl/正交投影.svg" width="56" height="20" loading="lazy" decoding="async">
 
 用 `JavaScript` 实现正交投影矩阵的代码则如下所示
 ```js

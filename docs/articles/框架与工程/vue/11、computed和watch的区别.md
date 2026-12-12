@@ -14,7 +14,7 @@ note: "从求值时机、缓存、依赖追踪和副作用职责比较 `computed
 
 #### `Computed` 初始化时的流程图如下：
 
-<img src="../../../images/vue/computed的初始化流程图.jpg" alt="暂无图片">
+<img src="../../../images/vue/computed的初始化流程图.webp" alt="暂无图片" width="1400" height="893" decoding="async">
 
 **`computed` 的源码解析如下：**
 + 1、在 `computed` 初始化的过程中会创建一个 `watcher` 并设置`lazy=true`,所以在初始化时会求值，在页面中调用 `computed` 时，开始求值，调用 `watcher.evaluate()`方法,并将 `dirty=false`。
@@ -31,7 +31,7 @@ note: "从求值时机、缓存、依赖追踪和副作用职责比较 `computed
 `watch` 适合一个值影响多个值的情形。`computed` 适合多个值影响一个值的情形。
 
 **`watch` 初始化时的流程图如下**：
-<img src="../../../images/vue/watch的初始化流程.jpg" alt="暂无图片">
+<img src="../../../images/vue/watch的初始化流程.webp" alt="暂无图片" width="1400" height="821" loading="lazy" decoding="async">
  
 
 #### `watch` 的源码解析如下：

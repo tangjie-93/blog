@@ -6,7 +6,7 @@ type: 技术
 tags: webpack
 note: <汇总 Webpack 常见的体积与速度优化手段：代码分割、Tree Shaking、缓存与并行压缩。>
 ---
-<img src="../../../images/webpack/webpack优化.png" alt="暂无图片">
+<img src="../../../images/webpack/webpack优化.png" alt="暂无图片" width="1400" height="733" decoding="async">
 
 ### 4、常见优化手段
 **`4.1` 开发环境下的优化**

@@ -10,7 +10,7 @@ note: 梳理 `WebGL` 从数据提交、顶点处理到光栅化和片元输出�
 ## 1、`WebGL`渲染流程
 
 `WebGL`渲染流程可以用下面的流程图来表示。
-<img src="../../../images/webgl/webgl-渲染管线.png" alt="暂无数据" />
+<img src="../../../images/webgl/webgl-渲染管线.png" alt="暂无数据" width="763" height="530" decoding="async">
 
 `WebGL（Web Graphics Library）`是一种用于在`Web`浏览器中进行3D图形渲染的技术，其渲染管线包括以下步骤：
 

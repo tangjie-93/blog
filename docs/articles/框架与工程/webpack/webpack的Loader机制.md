@@ -9,4 +9,4 @@ note: "围绕 `Webpack Loader` 的执行链和模块转换过程，说明 `Loade
 
 ## 1、`Loader` 机制图解
 
-<img src="../../../images/webpack/webpack原理.png" alt="暂无图"/>
+<img src="../../../images/webpack/webpack原理.png" alt="暂无图" width="1400" height="2056" decoding="async">

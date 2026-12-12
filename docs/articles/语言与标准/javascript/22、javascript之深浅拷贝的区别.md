@@ -222,7 +222,7 @@ console.log(person);
 </svg>
 </figure>
 
-<img width="300px"  src="../../../images/js/深拷贝.png">
+<img src="../../../images/js/深拷贝.png" width="472" height="264" decoding="async">
 
 ## 3、对象合并
 ```js

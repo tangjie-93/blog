@@ -82,7 +82,7 @@ function render(gl, positions) {
 
 ## 4、动画效果
 
-<img src="../../../images/webgl/纹理动画-向左运动.gif" alt="暂无数据" width=300>
+<img src="../../../images/webgl/纹理动画-向左运动.webp" alt="暂无数据" width="300" height="169" decoding="async">
 
 ## 5、参考资料
 

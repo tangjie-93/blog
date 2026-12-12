@@ -15,7 +15,7 @@ note: 解释三维旋转的旋转轴、方向和角度，推导旋转矩阵并�
 
 旋转中，右手握拳，大拇指伸直并指向其旋转轴的正方向，那么右手其余几个手指久指明了旋转的方向，因此沿着逆时针旋转的正旋转又可以称为**右手法则旋转**。它是`WebGL`程序的默认设定。
 下面我们通过计算一个绕`Z`轴旋转的模型，来推导选轴公式和旋转矩阵。
-<img src='../../../images/webgl/绕Z轴旋轴.png'>
+<img src="../../../images/webgl/绕Z轴旋轴.webp" width="1004" height="764" decoding="async">
 
 上图中，`r` 是从原点到 `p`点的距离。而`𝛼`则是 `X`轴旋轴到`p`点的角度，用着两个变量可以得出  `p` 点的坐标。
 ```js
@@ -74,7 +74,7 @@ gl.uniform1f(u_SinB, sinB);
 
 ## 2.旋转矩阵的推导
 可以使用以下的矩阵能来实现三角形的旋转。
-<img src='../../../images/webgl/平移矩阵.png'>
+<img src="../../../images/webgl/平移矩阵.png" width="730" height="304" loading="lazy" decoding="async">
 上面矩阵的乘法结果如下所示。
 
 ```js
@@ -91,6 +91,6 @@ i = 0,j = 0,K = 1,l = 0;
 m = 0,n = 0,o = 0,p = 1;
 ```
 所以可以得到平移矩阵如下所示
-<img src='../../../images/webgl/旋转矩阵-推导结果.png'>
+<img src="../../../images/webgl/旋转矩阵-推导结果.png" width="864" height="304" loading="lazy" decoding="async">
 
 具体的`demo` 可以参考 [旋转-矩阵](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E6%97%8B%E8%BD%AC%E5%B9%B3%E7%A7%BB%E5%92%8C%E6%97%8B%E8%BD%AC/demo/%E6%97%8B%E8%BD%AC-%E7%9F%A9%E9%98%B5.html) 。

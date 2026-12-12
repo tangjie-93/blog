@@ -17,8 +17,8 @@ note: 区分本地、世界、视图、裁剪、`NDC` 与屏幕坐标系，说�
 + 屏幕坐标系
 
 它们之间的关系如下图所示。<br>
-<img width=800 src='../../../images/webgl/坐标系.png'><br>
-<img width=800 src='../../../images/webgl/坐标系2.png'><br>
+<img src="../../../images/webgl/坐标系.webp" width="800" height="371" decoding="async"><br>
+<img src="../../../images/webgl/坐标系2.webp" width="800" height="285" loading="lazy" decoding="async"><br>
 >裁剪坐标系之前的这几个坐标系，我们都可以使用 `JavaScript` 控制。从裁剪坐标系到 `NDC` 坐标系，这一个步骤是**顶点着色器**最后自动完成的，我们无法干预。
 
 ## 1.本地坐标系

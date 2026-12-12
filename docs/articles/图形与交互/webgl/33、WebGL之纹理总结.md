@@ -175,7 +175,7 @@ gl.uniform2f(textureSizeLocation, image.width, image.height);
 
 三维纹理跟二维纹理唯一不同的就是，三维不再是一个面了，三维需要给多个面添加纹理。这里使用官网的一个 绘制 `F`的模型的例子。来解析纹理坐标跟模型坐标的关系。如下所示是 `F` 图片。
 
-<img width=200 src='../../../images/webgl/F-纹理.png'>
+<img src="../../../images/webgl/F-纹理.webp" width="200" height="200" decoding="async">
 
 着色器代码跟二维纹理的一样，不同的是模型数据和纹理坐标数据不一样了。
 > 创建模型数据
@@ -477,19 +477,19 @@ function setTexcoords(gl) {
 
 最终的效果如下图所示
 
-<img src='../../../images/webgl/F效果.png'><br>
+<img src="../../../images/webgl/F效果.png" width="648" height="451" loading="lazy" decoding="async"><br>
 
 
 如果我只想使用一部分图像覆盖 `F` 的正面怎么办，纹理是通过 **纹理坐标** 来引用的。下面是纹理坐标的示意图。<br>
-<img src='../../../images/webgl/texture-coordinates-diagram.svg'><br>
+<img src="../../../images/webgl/texture-coordinates-diagram.svg" width="405" height="360" loading="lazy" decoding="async"><br>
 
 通过在 `PS` 软件中，我们是可以得到图片中  `F` 字的坐标的。<br>
-<img src='../../../images/webgl/F-纹理.png'><br>
+<img src="../../../images/webgl/F-纹理.webp" width="548" height="548" loading="lazy" decoding="async"><br>
 
 > 将像素坐标转换成纹理坐标
 
 下面是将正反两面的图形换了。效果就是  `F` 模型跟 `F` 图片贴合了。<br>
-<img src='../../../images/webgl/F贴合.png'><br>
+<img src="../../../images/webgl/F贴合.png" width="648" height="451" loading="lazy" decoding="async"><br>
 
 ```js
 texcoordX = pixelCoordX / (width  - 1)
@@ -726,7 +726,7 @@ image.addEventListener('load', function() {
 
 首先准备一张图片。
 
-<img src='../../../images/webgl/noodles.jpeg'><br>
+<img src="../../../images/webgl/noodles.webp" width="512" height="256" loading="lazy" decoding="async"><br>
 
 > 准备立方体的数据。
 ```js
@@ -837,7 +837,7 @@ function setTexcoords(gl) {
 ```
 具体效果如下图所示：<br>
 
-<img src='../../../images//webgl/纹理图集.gif'>
+<img src="../../../images//webgl/纹理图集.webp" width="200" height="134" loading="lazy" decoding="async">
 
 ### 5.纹理动画
 **本质上是设置纹理重复并通过改变顶点的坐标来实现的**。

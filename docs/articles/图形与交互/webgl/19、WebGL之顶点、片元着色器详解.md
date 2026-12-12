@@ -250,7 +250,7 @@ const count = 9;
 gl.drawArrays(primitiveType, offset, count);
 ```
 这里的9表示 **处理9个顶点**，所以将会有9个顶点被转换。下面是处理顶点的示意图。(图片来自官网)
-<img src='../../../images/webgl/vertex-shader-anim.gif'>
+<img src="../../../images/webgl/vertex-shader-anim.gif" width="405" height="245" decoding="async">
 
 着色器中的代码在绘制每个顶点的时候都会被调用一次。顶点在顶点着色器中被处理后会被保存到 `gl_Position`变量中， 这个变量就是该顶点转换到裁剪空间中的坐标值，`GPU` 接收该值并将其保存起来。
 #### `3.2` 片元着色器的工作原理
@@ -259,7 +259,7 @@ gl.drawArrays(primitiveType, offset, count);
 
 这是因为顶点传递到片元着色器后，会转换成像素，其它非顶点像素的颜色都是通过顶点颜色差值生成的。颜色差值的主要原理可以看下下面的图片。[差值的动态过程](https://webglfundamentals.org/webgl/lessons/zh_cn/webgl-how-it-works.html)
 
-<img src='../../../images/webgl/差值的动态过程.png'>
+<img src="../../../images/webgl/差值的动态过程.png" width="600" height="400" loading="lazy" decoding="async">
 
 如果我们像实现颜色的自定义，就需要使用变量 `varing`,来将在点段着色器中的 颜色值传递给片元着色器中。
 注意：颜色必须从点元着色器中通过变量 `attribute`  去接收，最后通过 `varying` 传递给 片元着色器。

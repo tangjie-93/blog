@@ -10,7 +10,7 @@ note: "沿着模板获取、解析、生成渲染函数到挂载的流程分析 
 ## 1、编译流程概览
 
 `Vue` 的编译过程内部是比较复杂的，牵涉到虚拟 `dom` , 还牵涉到 `patch`算法。`Vue`的编译过程可以用下面的一张图来表达。
-<img src="../../../images/vue/Vue编译原理.png" alt="暂无图片">
+<img src="../../../images/vue/Vue编译原理.webp" alt="暂无图片" width="1400" height="369" decoding="async">
 
 ## 2、编译与挂载步骤
 

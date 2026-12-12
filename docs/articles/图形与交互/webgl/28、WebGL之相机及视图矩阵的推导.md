@@ -65,7 +65,7 @@ yAxis= zAxis × xAxis
 #### 4. 构建旋转矩阵
 将求得的`X,Y,Z`轴的方向都归一化后，根据归一化的`X,Y,Z`轴基向量`xAxis(xx, xy, xz)、yAxis(yx, yy, yz)、zAxis(zx, zy, zz)`
 
-<img src='../../../images/webgl/相机矩阵.png'>
+<img src="../../../images/webgl/相机矩阵.png" width="234" height="135" decoding="async">
 
 通过对相机矩阵，求逆矩阵就可以得到我们的**视图矩阵**。
 

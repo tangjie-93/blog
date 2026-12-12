@@ -9,4 +9,4 @@ note: <从入口解析、依赖收集到模块构建与产物输出，梳理 Web
 
 ## 1、`webpack` 工作流程图
 
-<img src="../../../images/webpack/webpack工作原理概括.png" alt="暂无图片" />
+<img src="../../../images/webpack/webpack工作原理概括.webp" alt="暂无图片" width="1400" height="1277" decoding="async">

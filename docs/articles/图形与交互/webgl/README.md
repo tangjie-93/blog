@@ -84,7 +84,7 @@ void main() {
 ### 4、`gl_PointCoord`
 渲染点片元坐标。一个顶点渲染为一个正方形区域，每个正方形区域以正方向区域的左上角建立一个直角坐标系，然后使用内置变量`gl_PointCoord` 描述正方形区域中像素或者说片元的坐标，比如正方形区域的左上角坐标是 `(0.0,0.0`),正方形区域几何中心坐标是 `(0.5,0.5)`，右下角坐标是`(1.0,1.0)`。 图片来源于网络
 
-<img src="../../../images/webgl/PointCoord.png" />
+<img src="../../../images/webgl/PointCoord.png" width="600" height="400" decoding="async">
 
 **`gl_PointCoord` 在片元着色器中的应用** 
 ```js
@@ -103,7 +103,7 @@ void main(){
 ```
 下面是使用 `gl_pointCoord`裁剪成 **圆形** 的图片和没有被裁减的 **正方形** 的图片对比情况。
 <div style='text-align:center'>
-<img src="../../../images/webgl/PointCoord-圆形.png" width='300' />  <img src="../../../images/webgl/PointCoord-正方形.png" width='300' />
+<img src="../../../images/webgl/PointCoord-圆形.png" width="300" height="301" loading="lazy" decoding="async">  <img src="../../../images/webgl/PointCoord-正方形.png" width="300" height="299" loading="lazy" decoding="async">
 </div>
 
 ### 5、`gl_FragCoord`
@@ -131,7 +131,7 @@ void main(){
 ```
 结果如下图所示：
 
-<img src="../../../images/webgl/gl_FragCoord.png" width='400' />
+<img src="../../../images/webgl/gl_FragCoord.png" width="400" height="395" loading="lazy" decoding="async">
 
 ## 3、attribute和uniform以及varying的区别
 `attribute` 和 `uniform` 关键字的目的主要是为了 `javascript` 语言可以通过相关的`WebGL` `API`把一些数据传递给着色器。而`varying` 主要是将顶点着色器中的数据传递给片元着色器。
@@ -200,21 +200,21 @@ R3 = B1 x A1 + B2 x (1 - A1)
 
 开始  `α融合` 后的效果
 
-<img src='../../../images/webgl/webgl-α融合.png' alt='暂无图片' width='300'>
+<img src="../../../images/webgl/webgl-α融合.png" alt="暂无图片" width="300" height="300" loading="lazy" decoding="async">
 
 不开启的效果
 
-<img src='../../../images/webgl/webgl-未开启α融合.png' width='300'>
+<img src="../../../images/webgl/webgl-未开启α融合.png" width="300" height="300" loading="lazy" decoding="async">
 
 #### 2、深度测试
 
 深度测试跟片元的深度值`z`有关。片元的深度值`Z`反应的是一个片元距离观察位置的远近。
 + **开启渲染管线的深度测试单元**(`gl.enable(gl.DEPTH_TEST)`)，所有的片元会经过该功能单元的逐片元测试，通过比较片元深度值`Z`，`WebGL`图形系统默认沿着Z轴正方向观察， 同一个屏幕坐标位置的所有片元离观察点远的会被舍弃，只保留一个离眼睛近的片元。前面的立方体中都开启了深度测试单元。<br>
-<img src='../../../images/webgl/立方体-开始深度测试.png' alt='暂无图片' width='300' /><br>
+<img src="../../../images/webgl/立方体-开始深度测试.png" alt="暂无图片" width="300" height="300" loading="lazy" decoding="async"><br>
 + 如果**渲染管线没有开启深度测试单元**， 深度缓冲区中的片元深度数据(`z`值)不会起到什么作用。对于相同屏幕坐标的片元，`WebGL`会按照片元的绘制顺序覆盖替换，后绘制片元的像素值覆盖颜色缓冲区中已经绘制片元的像素值。立方体每个面的片元绘制顺序是由该面的顶点在类型数据中的顺序决定的。<br>
-<img src='../../../images/webgl/立方体-未开启深度测试.png' alt='暂无图片' width='300' /><br>
+<img src="../../../images/webgl/立方体-未开启深度测试.png" alt="暂无图片" width="300" height="300" loading="lazy" decoding="async"><br>
 + 如果立方体开启深度测试的同时还开启了α融合的话，如果想要α融合起作用的话，需要关闭深度测试(调用`gl.blendFunc()`)， α融合会在深度测试之后进行。 **深度测试单元是比较先后绘制两个片元的深度值决定取舍，α融合单元是把先后绘制的两个片元RGB值分别乘以一个系数得到新的`RGB`值**，覆盖替换原来颜色缓冲区中同屏幕坐标的RGB值。<br>
-<img src='../../../images/webgl/立方体-开始深度测试和α融合.png' alt='暂无图片' width='300'><br>
+<img src="../../../images/webgl/立方体-开始深度测试和α融合.png" alt="暂无图片" width="300" height="300" loading="lazy" decoding="async"><br>
 
 ## 5、`WebGL`坐标系
 `WebGL` 采用右手坐标系，`X`轴向右为正，`Y` 轴向上为正，`Z` 轴沿着屏幕往往为正。
@@ -227,9 +227,9 @@ R3 = B1 x A1 + B2 x (1 - A1)
 + **观察坐标系**：将世界空间坐标转化为用户视野前方的坐标而产生的结果。人眼或者摄像机看到的世界中的物体相对于他自身的位置所参照的坐标系就叫观察坐标系。是以人眼/摄像机为原点而建立的坐标系。
 + **裁剪坐标系**：将相机坐标进行投影变换后得到的坐标，也就是 `gl_Position` 接收的坐标。观察坐标变换为裁剪坐标的投影矩阵可以为两种不同的形式，每种形式都定义了不同的平截头体。
   + 正射投影矩阵：又名正交投影，正射投影矩阵创建的是一个立方体的观察箱，它定义了一个裁剪空间，在该裁剪空间之外的坐标都会被丢弃。 正射投影矩阵需要指定观察箱的长度、宽度和高度。经过正射投影矩阵映射后的坐标 `w` 分量不会改变，始终是 1，所以在经过透视除法后物体的轮廓比例不会发生改变，这种投影一般用在建筑施工图纸中，不符合人眼观察世界所产生的近大远小的规律。
-<img src='../../../images/webgl/正射投影矩阵.png'>
+<img src="../../../images/webgl/正射投影矩阵.png" width="1060" height="856" loading="lazy" decoding="async">
   + 透视投影矩阵: 透视投影矩阵将给定的平截头体范围映射到裁剪空间，除此之外它还会修改每个顶点坐标的 `w` 值，使得离人眼越远的物体的坐标 `w` 值越大。被变换到裁剪空间的坐标都会在 `-w` 到 `w` 的范围之间（任何大于这个范围的坐标都会被裁剪掉）。`WebGL` 要求所有可见的坐标都落在`【-1.0 - 1.0】`范围内，因此，一旦坐标转换到裁剪空间，透视除法就会被应用到裁剪坐标上。透视投影需要设置**近平面、远平面、透视深度**。
-<img src='../../../images/webgl/透视投影矩阵.png' alt='暂无图片'>
+<img src="../../../images/webgl/透视投影矩阵.png" alt="暂无图片" width="1032" height="850" loading="lazy" decoding="async">
 **NDC坐标系**：一旦所有顶点被变换到裁剪空间，`GPU` 会对裁剪坐标执行透视除法，在这个过程中 `GPU` 会将顶点坐标的 `X，Y，Z` 分量分别除以齐次 `W` 分量。这一步会在每一个顶点着色器运行的最后被自动执行。最终所有坐标分量的范围都会在 `【-1，1】`之间，超出这个范围的坐标都将被 `GPU` 丢弃。
 **屏幕坐标系**：有了 `NDC` 坐标之后，`GPU` 会执行最后一步变换操作，视口变换，这个过程会将所有在`【-1, 1】`之间的坐标映射到屏幕空间中，并被变换成片段。
 
@@ -251,7 +251,7 @@ R3 = B1 x A1 + B2 x (1 - A1)
 
 在着色器中图片的坐标称为**纹理坐标**，图片称为**纹理图像**，图片上的一个像素称为**纹素**，一个纹素就是一个 `RGB` 或者`RGBA`值。把整个图片看成一个平面区域，用一个二维`UV`坐标可以描述每一个纹素的位置。下图来源于网络。
 
-<img src="../../../images/webgl/webgl-UV.png" alt="暂无图片" />
+<img src="../../../images/webgl/webgl-UV.png" alt="暂无图片" width="800" height="450" loading="lazy" decoding="async">
 
 上图展示了 **纹理坐标** 和 **顶点坐标** 的对应关系。在纹理坐标系统中左下角是坐标原点 `(0,0)`。顶点坐标在顶点着色器中经过光栅化处理后得到片元数据，纹理坐标在光栅化过程中会进行插值计算，得到一系列的纹理坐标数据，纹理坐标会按照一定的规律对应纹理图像上的纹素，内插得到的片元纹理坐标会传递给片元着色器。
 
@@ -631,4 +631,4 @@ function setGeometry(gl) {
 ```
 + 最终呈现的结果
 
-<img src='../../../images/webgl/F.png'>
+<img src="../../../images/webgl/F.png" width="164" height="173" loading="lazy" decoding="async">

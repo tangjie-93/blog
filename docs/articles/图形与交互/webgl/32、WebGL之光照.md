@@ -27,7 +27,7 @@ note: 梳理平行光、点光源和环境光，结合漫反射与环境反射�
 ```js
 物体漫反射光颜色 = 入射光颜色 X 表面基底色 X cos𝜃
 ```
-<img width=200 src='../../../images/webgl/漫反射.png' />
+<img src="../../../images/webgl/漫反射.webp" width="200" height="108" decoding="async">
 
 ### 2.环境反射
 
@@ -39,7 +39,7 @@ note: 梳理平行光、点光源和环境光，结合漫反射与环境反射�
 物体环境反射光颜色 = 入射光颜色 X 表面基颜色
 ```
 
-<img width='200' src='../../../images/webgl/环境反射.png'>
+<img src="../../../images/webgl/环境反射.png" width="200" height="120" loading="lazy" decoding="async">
 
 + **漫反射和环境反射** 同时存在时物体的颜色计算
 
@@ -116,7 +116,7 @@ gl.uniformMatrix4fv(u_MvpMatrix, false, mvpMatrix.elements);
 ```
 具体的 `demo`地址  [平行光的漫反射](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E5%85%89%E7%85%A7/demo/%E5%B9%B3%E8%A1%8C%E5%85%89%E7%9A%84%E6%BC%AB%E5%8F%8D%E5%B0%84.html) 。
 最终的绘制效果如下所示：
-<img width=200 src='../../../images/webgl/平行光下的漫反射.png'>
+<img src="../../../images/webgl/平行光下的漫反射.png" width="200" height="203" loading="lazy" decoding="async">
 从上面的图片中我们可以看到右侧表面是全黑的。这是因为我们没有考虑到环境光对物体的照射效果。所以我们还需要加上物体表面的环境反射光的颜色，才能得到物体表面最终的颜色。
 
 所以我们需要对上面的代码做以下修改。
@@ -142,7 +142,7 @@ gl.uniform3f(u_AmbientLight, 0.2, 0.2, 0.2);
 ...
 ```
 最终的绘制结果如下所示
-<img src='../../../images/webgl/环境光下的漫反射.png'>
+<img src="../../../images/webgl/环境光下的漫反射.png" width="392" height="392" loading="lazy" decoding="async">
 
 `demo` 地址  [环境光下的漫反射](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E5%85%89%E7%85%A7/demo/%E7%8E%AF%E5%A2%83%E5%85%89%E4%B8%8B%E7%9A%84%E6%BC%AB%E5%8F%8D%E5%B0%84.html)
 
@@ -199,7 +199,7 @@ vec3 lightDirection = normalize(u_LightPosition - vec3(vertexPosition));
 ```
 最终的展示效果如下所示：
 
-<img width=200 src='../../../images/webgl/点光源.png'>
+<img src="../../../images/webgl/点光源.png" width="200" height="197" loading="lazy" decoding="async">
 
 具体的`demo`地址 [点光源光](https://github.com/tangjie-93/WebGL/blob/main/%E8%B7%9F%E7%9D%80%E5%AE%98%E7%BD%91%E5%AD%A6WebGL%2BWebGL%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E5%85%89%E7%85%A7/demo/%E7%82%B9%E5%85%89%E6%BA%90%E5%85%89.html) 
 
@@ -258,11 +258,11 @@ precision mediump float;
 
 **测试方法**：如果入射角和反射角恰好与眼睛和和光源的夹角相同，那么光线就会反射到眼前。
 
-<img width=300 src='../../../images/webgl/镜面高光.png'>
+<img src="../../../images/webgl/镜面高光.png" width="300" height="240" loading="lazy" decoding="async">
 
 **计算方法**：根据物体表面到光源的方向，加上物体表面到视点/眼睛/相机的方向，再除以 `2` 得到 `halfVector` 向量， 将这个向量和法向量比较，如果方向一致，那么光线就会被反射到眼前。
 
-<img width=300 src='../../../images/webgl/光线到眼睛.png'>
+<img src="../../../images/webgl/光线到眼睛.png" width="300" height="240" loading="lazy" decoding="async">
 
 在着色器中中的代码表示如下所示：
 + 顶点着色器
@@ -357,7 +357,7 @@ gl.uniform3fv(viewWorldPositionLocation, camera);
 
 但是上面计算得到的高光效果并不是我们想要的，太亮了。
 
-<img width=300 src='../../../images/webgl/高光-太亮.png'>
+<img src="../../../images/webgl/高光-太亮.png" width="300" height="224" loading="lazy" decoding="async">
 
 为了解决太亮的问题，我们可以将点乘结果(`dot(normal, halfVector)`)进行求幂运算来解决太亮的问题， 它会把高光从线性变换变成指数变换。
 ```js
@@ -415,7 +415,7 @@ gl.uniform3fv(specularColorLocation, m4.normalize([1, 0.6, 0.6]));  // 红光
 ```
 下面是视觉效果
 
-<img width=300 src='../../../images/webgl/高光-设置颜色.png'>
+<img src="../../../images/webgl/高光-设置颜色.webp" width="300" height="194" loading="lazy" decoding="async">
 
 `demo`地址 [镜面高光效果](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E5%85%89%E7%85%A7/%E4%B8%89%E7%BB%B4%E7%82%B9%E5%85%89%E6%BA%90-%E9%AB%98%E5%85%89.html)
 
@@ -424,7 +424,7 @@ gl.uniform3fv(specularColorLocation, m4.normalize([1, 0.6, 0.6]));  // 红光
 #### 1.聚光灯的原理
 把点光源想象成一个点，光线从那个点照向所有方向。 实现聚光灯只需要**以那个点为起点选择一个方向，作为聚光灯的方向**， 然后将其他光线方向与所选方向点乘，然后随意选择一个限定范围， 然后判断光线是否在限定范围内，如果不在就不照亮。<br>
 
-<img width=300 src='../../../images/webgl/高光.png'><br>
+<img src="../../../images/webgl/高光.webp" width="300" height="240" loading="lazy" decoding="async"><br>
 
 在上方的图示中我们可以看到光线照向所有的方向，并且将每个方向的点乘结果显示在上面。 然后指定一个`方向`表示聚光灯的方向，选择一个限定（上方以度为单位）。计算`dot(surfaceToLight, -lightDirection)`的点乘结果。如果点乘结果大于这个限定，就照亮，否则不照亮。计算公式如下：
 ```js
@@ -504,7 +504,7 @@ gl.uniform1f(limitLocation, Math.cos(limit));
 
 此时得到的光照效果如下，非常粗糙和僵硬。只有在聚光灯范围内才有光照效果， 在外面就直接变黑，没有任何过渡。
 
-<img width=300 src='../../../images/webgl/聚光灯-粗糙.png'><br>
+<img src="../../../images/webgl/聚光灯-粗糙.png" width="300" height="189" loading="lazy" decoding="async"><br>
 
 #### 3.平滑过渡
 
@@ -541,7 +541,7 @@ smoothstep(lowerBound, upperBound, value)
 
 最终的聚光灯效果如下所示
 
-<img width=300 src='../../../images/webgl/聚光灯-平滑.png'><br>
+<img src="../../../images/webgl/聚光灯-平滑.webp" width="300" height="232" loading="lazy" decoding="async"><br>
 
 完整`demo`地址 [聚光灯](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E5%85%89%E7%85%A7/%E4%B8%89%E7%BB%B4%E8%81%9A%E5%85%89%E7%81%AF.html)
 

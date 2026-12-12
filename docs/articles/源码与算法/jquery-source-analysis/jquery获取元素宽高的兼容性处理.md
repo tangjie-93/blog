@@ -7,7 +7,7 @@ tags: jquery
 note: "结合窗口、文档和元素三类对象，说明 `jQuery` 获取宽高时对 `innerWidth`、`outerWidth` 等属性的兼容封装。"
 ---
 下面盗用一张[艾伦 Aaron](https://www.cnblogs.com/aaronjs/p/3564562.html)大佬总结的图
-<img src="../../../images/css/outer-innner--width-height.jpg"/>
+<img src="../../../images/css/outer-innner--width-height.jpg" width="473" height="304" decoding="async">
 
 ## 1、获取元素宽高的兼容处理
 ```js

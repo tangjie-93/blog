@@ -30,7 +30,7 @@ note: "比较欧拉角与四元数表示三维旋转的数学特点，说明万�
 
 以 `XYZ` 顺序为例，`XYZ` 顺序的欧拉旋转可以表示如下：
 
-<img src='../../../images/webgl/Euler_angles1.svg' />
+<img src="../../../images/webgl/Euler_angles1.svg" width="16" height="2" decoding="async">
 
 上面的公式有两种理解方式：
 + 参照自身坐标系，先绕 `X` 轴旋转，再绕 `Y` 轴旋转，最后绕 `Z` 轴旋转。

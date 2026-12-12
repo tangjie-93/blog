@@ -61,7 +61,7 @@ function tranlate() {
 ```
 图片拉伸效果如下图所示：
 
-<img src='../../../images/webgl/webgl-图片拉伸.png' alt='暂无图片'>
+<img src="../../../images/webgl/webgl-图片拉伸.png" alt="暂无图片" width="400" height="400" decoding="async">
 
 ## 2、彩色图转灰度图
 灰度图颜色只有黑白两色。本质上是修改光的亮度。黑色相当于没有光照，白色相当于最大光照强度。通过计算`RGB`分量的值，来最终赋予`gl_FragColor`,从而实现灰度效果。光亮度的计算公式如下：
@@ -92,7 +92,7 @@ function tranlate() {
 ```
 最终效果如下图所示：
 
-<img src='../../../images/webgl/彩色图转灰度图.png' alt='暂无图片'>
+<img src="../../../images/webgl/彩色图转灰度图.png" alt="暂无图片" width="400" height="400" loading="lazy" decoding="async">
 
 
 **参考**<br>

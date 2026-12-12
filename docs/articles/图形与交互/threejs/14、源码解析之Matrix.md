@@ -183,7 +183,7 @@ determinant() {
 ```
 下面是这个函数的详细解析：
 下面是三阶行列式的计算公式<br>
-<img width=500 src='../../../images/threejs/三阶行列式.png' /><br>
+<img src="../../../images/threejs/三阶行列式.webp" width="500" height="476" decoding="async"><br>
 
 #### 1.提取矩阵元素
 ```js

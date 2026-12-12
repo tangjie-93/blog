@@ -344,7 +344,7 @@ drawObjects(gl, mat, solidColorProgramInfo, clipspaceCubeBufferInfo);
 ```
 具体效果如下所示
 
-<img width=300 src='../../../images/webgl/相机可视化.png'>
+<img src="../../../images/webgl/相机可视化.webp" width="300" height="154" decoding="async">
 
 > 上面代码为什么使用 `perspectiveProjectionMatrix` 而不使用 `perspectiveProjectionMatrix2`?
 

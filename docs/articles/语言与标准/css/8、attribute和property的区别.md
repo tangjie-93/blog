@@ -47,8 +47,8 @@ window.onload=function(){
 **操作自定义属性**(没添加属性之前————>添加属性之后————>删除属性之后) **没修改成功** 。
 `test` 自定义属性还存在。
 
-<img width="30%" height="200px" style="{ 'margin':'20px'}" src="../../../images/css/没添加属性之前.png" alt='没添加属性之前'>  
+<img src="../../../images/css/没添加属性之前.png" alt="没添加属性之前" style="{ 'margin':'20px'}" width="487" height="277" decoding="async">  
 
-<img width="30%" height="200px" style="{margin:'20px'}" src="../../../images/css/添加属性时.png" alt='添加属性之后'>
+<img src="../../../images/css/添加属性时.png" alt="添加属性之后" style="{margin:'20px'}" width="567" height="271" loading="lazy" decoding="async">
 
-<img width="30%" height="200px" style="{margin:'20px'}" src="../../../images/css/删除属性后.png" alt='删除属性后'>
+<img src="../../../images/css/删除属性后.png" alt="删除属性后" style="{margin:'20px'}" width="558" height="273" loading="lazy" decoding="async">

@@ -245,7 +245,7 @@ class Node {
 
 最终的实际效果如下所示：
 
-<img width=300 src='../../../images/webgl/场景图.png'>
+<img src="../../../images/webgl/场景图.webp" width="300" height="155" decoding="async">
 
 重写的`demo`地址 [太阳系场景图-使用TRS](https://github.com/tangjie-93/WebGL/blob/main/fundmantalExamples/%E5%9C%BA%E6%99%AF%E5%9B%BE/%E5%A4%AA%E9%98%B3%E7%B3%BB%E5%9C%BA%E6%99%AF%E5%9B%BE-%E4%BD%BF%E7%94%A8TRS.html)
 

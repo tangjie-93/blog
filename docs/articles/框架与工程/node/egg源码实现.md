@@ -11,4 +11,4 @@ note: "通过 `Egg` 的 `MVC` 分层和启动流程分析其目录组织、模�
 
 `egg`是一个比较成熟的`node`框架。采用了常见的 `mvc` 分层架构。
 
-<img src='../../../images/node/egg项目结构.png'>
+<img src="../../../images/node/egg项目结构.png" width="1400" height="1123" decoding="async">

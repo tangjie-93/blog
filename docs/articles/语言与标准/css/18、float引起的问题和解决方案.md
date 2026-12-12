@@ -112,12 +112,12 @@ note: "解释浮动导致父元素高度塌陷、文本环绕和布局错位的�
 ```
 
 **不给父元素添加after伪类时的效果如下所示：行内元素（span）紧挨着浮动元素、块级元素位于浮动元素之下。**
-<img src="../../../images/css/float.png" alt="暂无图片">
+<img src="../../../images/css/float.png" alt="暂无图片" width="1400" height="531" decoding="async">
 
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f837603d405e5?w=1916&h=727&f=png&s=96304) -->
 
 **给父元素添加after伪类时的效果如下所示：父元素同级的元素（span div#test2）将都另起一行。**
-<img src="../../../images/css/float-after.png" alt="暂无图片">
+<img src="../../../images/css/float-after.png" alt="暂无图片" width="1400" height="538" loading="lazy" decoding="async">
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f83160d7eb2b5?w=1889&h=726&f=png&s=96500) -->
 
 ### 3.3 浮动外部元素
@@ -145,7 +145,7 @@ span{
 <span>我是span标签</span>
 <div id="test2">我是块级元素</div>
 ```   
-<img src="../../../images/css/float-4.png" alt="暂无图片">
+<img src="../../../images/css/float-4.png" alt="暂无图片" width="1400" height="122" loading="lazy" decoding="async">
 
 ### 3.4 设置父元素的 `overflow`
 
@@ -175,5 +175,5 @@ span{
 ```
 
 **效果如下所示：父元素同级的元素（span div#test2）将都另起一行。**
-<img src="../../../images/css/float-overflow.png">
+<img src="../../../images/css/float-overflow.png" width="1400" height="492" loading="lazy" decoding="async">
 <!-- ![](https://user-gold-cdn.xitu.io/2019/4/7/169f839ef647d6dd?w=1912&h=672&f=png&s=93624) -->

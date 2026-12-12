@@ -26,7 +26,7 @@ Renderer 渲染器：把相机视野内的场景画到 <canvas>
 
 先看整体分层，再进入具体对象，会比零散记 `API` 更省力：
 
-<img src="../../../images/threejs/threejs9结构.svg" alt="Three.js 整体结构：场景、相机、渲染器与对象的关系">
+<img src="../../../images/threejs/threejs9结构.svg" alt="Three.js 整体结构：场景、相机、渲染器与对象的关系" width="531" height="501" decoding="async">
 
 ## 2、学习路线
 
