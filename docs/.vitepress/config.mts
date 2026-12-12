@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import type { HeadConfig, PageData } from 'vitepress'
+import type { DefaultTheme, HeadConfig, PageData } from 'vitepress'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ import { createNavigation } from './navigation.mjs'
 import { rewriteArticlePath } from './articleCategories.mjs'
 import { articleGroups, categoryLabels } from './articleTaxonomy.mjs'
 
-const { sidebar } = createNavigation(fileURLToPath(new URL('../articles', import.meta.url)))
+const { sidebar: articleSidebar } = createNavigation(fileURLToPath(new URL('../articles', import.meta.url)))
 const base = process.env.VITEPRESS_BASE || '/'
 const siteUrl = (process.env.VITEPRESS_SITE_URL || 'https://tangjie-blog.pages.dev').replace(/\/+$/, '')
 const basePath = base.replace(/\/+$/, '')
@@ -19,6 +19,22 @@ const docsDir = fileURLToPath(new URL('..', import.meta.url))
 const cleanUrls = base === '/'
 /** 主站始终使用无后缀地址，canonical / sitemap 必须与之一致；GitHub Pages 构建同理。 */
 const canonicalClean = true
+
+/**
+ * 侧栏同时驱动“上一篇 / 下一篇”，主站既会把 .html 308 到无后缀地址，
+ * 就统一输出 canonical 路径，省掉一次站内跳转；GitHub Pages 子路径构建保留后缀。
+ */
+function withCleanArticleLinks(groups: Record<string, DefaultTheme.SidebarItem[]>, clean: boolean): Record<string, DefaultTheme.SidebarItem[]> {
+  if (!clean) return groups
+  const cleanItems = (items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] => items.map(item => ({
+    ...item,
+    ...(item.link?.endsWith('.html') ? { link: item.link.slice(0, -5) } : {}),
+    ...(item.items ? { items: cleanItems(item.items) } : {})
+  }))
+  return Object.fromEntries(Object.entries(groups).map(([key, items]) => [key, cleanItems(items)]))
+}
+
+const sidebar = withCleanArticleLinks(articleSidebar, cleanUrls)
 const siteTitle = '前端技术积累'
 const siteDescription = '记录前端学习与实践，分享 JavaScript、Vue、WebGL、工程化和算法的深入思考。'
 const enSiteTitle = 'Tangjie Blog'

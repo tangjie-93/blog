@@ -124,15 +124,17 @@ function resolvePostDates(frontmatter: BlogSourcePost['frontmatter'], gitDates: 
 /**
  * 规范化正式文章元数据并按日期倒序排列，排除教程示例资料。
  * @param pages 使用逻辑页面路径的原始文章数据。
+ * @param cleanUrls 主站启用无后缀地址时为 true，文章链接与 canonical 一致，避免站内 308。
  * @returns 保留无日期文章、排除 examples 目录后的文章列表。
  */
-export function mapPosts(pages: BlogSourcePost[]): BlogPost[] {
+export function mapPosts(pages: BlogSourcePost[], cleanUrls = false): BlogPost[] {
     const posts = pages.filter(page => !/^\/articles\/[^/]+\/examples(?:\/|$)/u.test(page.url)).map(({ url, src, frontmatter, gitDates }) => {
         const isCategoryIndex = /(?:\/README(?:\.html)?|\/)$/u.test(url)
+        const pageUrl = url.replace(/\/README(?:\.html)?$/, '/')
         const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags : String(frontmatter.tags ?? '').split('|')
         const { created, updated } = resolvePostDates(frontmatter, gitDates)
         return {
-            url: encodePostPath(url.replace(/\/README(?:\.html)?$/, '/')),
+            url: encodePostPath(cleanUrls ? pageUrl.replace(/\.html$/u, '') : pageUrl),
             title: String(frontmatter.title || url.split('/').pop()?.replace(/\.html$/, '') || '未命名文章'),
             date: created?.date ?? '',
             createdYear: created ? Number(created.date.slice(0, 4)) : undefined,

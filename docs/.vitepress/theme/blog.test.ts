@@ -13,6 +13,15 @@ test('article paths encode reserved filename characters once and map README to d
     assert.equal(getPostPageUrl('articles/vue/index.md'), '/articles/vue/')
 })
 
+test('clean-url builds publish canonical article links while subpath builds keep the suffix', () => {
+    const pages = [
+        { url: '/articles/vue/14、生命周期.html', frontmatter: {} },
+        { url: '/articles/vue/README.html', frontmatter: {} },
+    ]
+    assert.deepEqual(mapPosts(pages, true).map(post => post.url), ['/articles/vue/14%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F', '/articles/vue/'])
+    assert.deepEqual(mapPosts(pages).map(post => post.url), ['/articles/vue/14%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F.html', '/articles/vue/'])
+})
+
 test('comment keys preserve old base, encoded titles and README directory URLs', () => {
     assert.equal(getCommentPath('articles/vue/README.md'), '/blog/articles/vue/')
     assert.equal(getCommentPath('articles/vue/index.md'), '/blog/articles/vue/')
