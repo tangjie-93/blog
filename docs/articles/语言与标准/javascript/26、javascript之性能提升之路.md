@@ -18,6 +18,60 @@ note: 所以通过查阅相关资料并实践后，总结出如下知识点来�
 
 > 1、将所有script标签放在尽可能接近body标签底部的位置，尽可能减少对整个页面下载的影响。
 
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 300" width="100%" role="img" aria-label="脚本位置对比时间线：script 放在 head 会阻塞页面解析，放在 body 底部则在解析完成后下载执行" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev5-flow { stroke-dasharray: 6 6; animation: ev5-flow 3.2s linear infinite; }
+    @keyframes ev5-flow { to { stroke-dashoffset: -24; } }
+    .ev5-pulse { animation: ev5-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev5-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev5-flow, .ev5-pulse { animation: none; } }
+    .ev5-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev5-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev5-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <defs>
+    <marker id="ev5-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="299" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="34" class="ev5-cn">脚本位置与页面解析的时间线</text>
+  <text x="32" y="114" class="ev5-cn">script 在 head</text>
+  <text x="32" y="182" class="ev5-cn">script 在 body 底部</text>
+  <path d="M170 86 H722" class="ev5-flow" fill="none" stroke="#7fdcff" stroke-width="1.2" marker-end="url(#ev5-arrow)"/>
+  <path d="M170 154 H722" class="ev5-flow" fill="none" stroke="#7fdcff" stroke-width="1.2" marker-end="url(#ev5-arrow)"/>
+  <rect x="170" y="92" width="140" height="36" fill="#5eead4" fill-opacity=".14" stroke="#5eead4" stroke-opacity=".5"/>
+  <rect x="310" y="92" width="160" height="36" fill="#f87171" fill-opacity=".16" stroke="#f87171" stroke-opacity=".55"/>
+  <rect x="470" y="92" width="170" height="36" fill="#5eead4" fill-opacity=".14" stroke="#5eead4" stroke-opacity=".5"/>
+  <rect x="640" y="92" width="86" height="36" fill="#7fdcff" fill-opacity=".14" stroke="#7fdcff" stroke-opacity=".5"/>
+  <text x="240" y="115" class="ev5-cn" text-anchor="middle">解析</text>
+  <text x="390" y="115" class="ev5-cn" text-anchor="middle">阻塞：下载 + 执行</text>
+  <text x="555" y="115" class="ev5-cn" text-anchor="middle">继续解析</text>
+  <text x="683" y="115" class="ev5-cn" text-anchor="middle">渲染</text>
+  <path d="M388 52 L402 76 L374 76 Z" fill="#fbbf24" fill-opacity=".22" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="388" y="72" class="ev5-s" text-anchor="middle" fill="#fbbf24">!</text>
+  <text x="412" y="70" class="ev5-cn" fill="#fbbf24">阻塞期间页面白屏</text>
+  <rect x="170" y="160" width="430" height="36" fill="#5eead4" fill-opacity=".14" stroke="#5eead4" stroke-opacity=".5"/>
+  <rect x="600" y="160" width="64" height="36" fill="#fbbf24" fill-opacity=".16" stroke="#fbbf24" stroke-opacity=".55"/>
+  <rect x="664" y="160" width="62" height="36" fill="#7fdcff" fill-opacity=".14" stroke="#7fdcff" stroke-opacity=".5"/>
+  <text x="385" y="183" class="ev5-cn" text-anchor="middle">解析 HTML</text>
+  <text x="695" y="183" class="ev5-cn" text-anchor="middle">渲染</text>
+  <text x="632" y="208" class="ev5-s" text-anchor="middle">下载并执行</text>
+  <line x1="170" y1="218" x2="726" y2="218" stroke="#1d2c42"/>
+  <text x="726" y="236" class="ev5-s" text-anchor="end">时间 →</text>
+  <rect x="170" y="248" width="10" height="10" fill="#5eead4" fill-opacity=".5"/>
+  <text x="186" y="257" class="ev5-s">解析</text>
+  <rect x="240" y="248" width="10" height="10" fill="#f87171" fill-opacity=".5"/>
+  <text x="256" y="257" class="ev5-s">阻塞</text>
+  <rect x="310" y="248" width="10" height="10" fill="#fbbf24" fill-opacity=".5"/>
+  <text x="326" y="257" class="ev5-s">下载执行</text>
+  <rect x="400" y="248" width="10" height="10" fill="#7fdcff" fill-opacity=".5"/>
+  <text x="416" y="257" class="ev5-s">渲染</text>
+  <text x="32" y="282" class="ev5-cn">脚本前置会阻塞解析；放到 body 底部后，解析完成再下载执行，首屏更快。</text>
+</svg>
+</figure>
+
 > 2、尽量少用全局变量（解决办法：使用严格模式可以避免）。因为变量在作用域链中的位置越深，访问的时间就越长。局部变量位于作用域链中的第一个对象中，全局变量总是位于作用域链的最后一环，所以全局变量总是最慢的。 
 
 > 3、避免全局查询，如果一定要用到全局变量时，并且需要在某个函数中多次用到该全局变量时，可以定义一个局部变量指向全局变量，来缩短在作用域链中的查询深度。 

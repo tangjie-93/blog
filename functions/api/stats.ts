@@ -22,6 +22,11 @@ interface ReferrerRow {
     pv: number
 }
 
+interface AffiliateRow {
+    page: string
+    clicks: number
+}
+
 interface VisitRow {
     created_at: number
     page: string
@@ -63,11 +68,13 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
     const since = new Date((Date.now() + 8 * 3600_000) - (days - 1) * 86400_000).toISOString().slice(0, 10)
 
     const db = env.ANALYTICS_DB
+    // `/go/<slug>` 是外链点击记录，不计入站点 PV/UV，单独按 slug 聚合。
     const statements = [
-        db.prepare(`SELECT COUNT(*) AS pv, ${UV} FROM visits WHERE is_bot = 0`),
-        db.prepare(`SELECT day, COUNT(*) AS pv, ${UV} FROM visits WHERE is_bot = 0 AND day >= ? GROUP BY day ORDER BY day`).bind(since),
+        db.prepare(`SELECT COUNT(*) AS pv, ${UV} FROM visits WHERE is_bot = 0 AND page NOT LIKE '/go/%'`),
+        db.prepare(`SELECT day, COUNT(*) AS pv, ${UV} FROM visits WHERE is_bot = 0 AND page NOT LIKE '/go/%' AND day >= ? GROUP BY day ORDER BY day`).bind(since),
         db.prepare(`SELECT page, COUNT(*) AS pv, ${UV} FROM visits WHERE is_bot = 0 AND day >= ? GROUP BY page ORDER BY pv DESC, page ASC LIMIT 20`).bind(since),
         db.prepare(`SELECT referrer, COUNT(*) AS pv FROM visits WHERE is_bot = 0 AND day >= ? GROUP BY referrer ORDER BY pv DESC LIMIT 12`).bind(since),
+        db.prepare(`SELECT page, COUNT(*) AS clicks FROM visits WHERE is_bot = 0 AND page LIKE '/go/%' AND day >= ? GROUP BY page ORDER BY clicks DESC`).bind(since),
     ]
     if (authorized) {
         statements.push(
@@ -76,7 +83,7 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
         )
     }
 
-    const [total, trend, pages, referrers, visits, count] = await db.batch(statements)
+    const [total, trend, pages, referrers, affiliate, visits, count] = await db.batch(statements)
 
     const totalRow = (total.results?.[0] ?? { pv: 0, uv: 0 }) as CountRow
     const today = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10)
@@ -93,6 +100,10 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
         trend: trend.results ?? [],
         pages: pages.results ?? [],
         referrers: referrers.results ?? [],
+        affiliate: (affiliate?.results ?? []).map(row => {
+            const item = row as AffiliateRow
+            return { slug: item.page.replace('/go/', ''), clicks: item.clicks }
+        }),
         visits: authorized ? {
             total: ((count?.results?.[0] ?? { total: 0 }) as TotalRow).total,
             limit,

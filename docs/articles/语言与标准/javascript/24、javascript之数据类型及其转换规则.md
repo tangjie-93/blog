@@ -285,6 +285,44 @@ var pattern=/llo/;
 var matches=str.match(pattern);
 console.log(matches)
 ```
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 280" width="100%" role="img" aria-label="match 方法返回的匹配数组示意：数组首项是匹配文本，并附带 index、input、groups 字段" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev1-flow { stroke-dasharray: 6 6; animation: ev1-flow 3.2s linear infinite; }
+    @keyframes ev1-flow { to { stroke-dashoffset: -24; } }
+    .ev1-pulse { animation: ev1-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev1-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    .ev1-type { animation: ev1-type 4s steps(24) infinite; }
+    @keyframes ev1-type { 0%,80% { opacity:1 } 90%,100% { opacity:.5 } }
+    @media (prefers-reduced-motion: reduce) { .ev1-flow, .ev1-pulse, .ev1-type { animation: none; } }
+    .ev1-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev1-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev1-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <rect x=".5" y=".5" width="759" height="279" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <circle cx="30" cy="28" r="5" fill="#2b3d55"/>
+  <circle cx="48" cy="28" r="5" fill="#2b3d55"/>
+  <circle cx="66" cy="28" r="5" fill="#2b3d55"/>
+  <text x="88" y="32" class="ev1-s">match.js — node</text>
+  <line x1="32" y1="48" x2="728" y2="48" stroke="#1d2c42"/>
+  <text x="32" y="82" class="ev1-s ev1-type">$ node match.js</text>
+  <text x="32" y="110" class="ev1-t">var matches = "hello world".match(/llo/);</text>
+  <text x="32" y="142" class="ev1-t ev1-pulse" style="fill:#7fdcff">["llo", index: 2, input: "hello world", groups: undefined]</text>
+  <line x1="32" y1="154" x2="404" y2="154" stroke="#7fdcff" class="ev1-flow" opacity=".55"/>
+  <rect x="32" y="170" width="222" height="54" rx="9" fill="#0d1726" stroke="#1d2c42"/>
+  <text x="48" y="194" class="ev1-s" style="fill:#7fdcff">index: 2</text>
+  <text x="48" y="212" class="ev1-cn">匹配项起始下标</text>
+  <rect x="272" y="170" width="248" height="54" rx="9" fill="#0d1726" stroke="#1d2c42"/>
+  <text x="288" y="194" class="ev1-s" style="fill:#5eead4">input: "hello world"</text>
+  <text x="288" y="212" class="ev1-cn">被搜索的原字符串</text>
+  <rect x="536" y="170" width="192" height="54" rx="9" fill="#0d1726" stroke="#1d2c42"/>
+  <text x="552" y="194" class="ev1-s" style="fill:#fbbf24">groups: undefined</text>
+  <text x="552" y="212" class="ev1-cn">未使用命名分组</text>
+  <text x="32" y="252" class="ev1-cn">非全局正则的 match 只返回首个匹配，数组上附带 index、input、groups 三个字段</text>
+</svg>
+</figure>
+
         
 &#8195;&#8195;**search():** 与match方法的参数相同,要么是正则表达式，要么是RegExp对象。返回字符串中第一个匹配项的索引。如果没有匹配上则返回-1。并且始终从字符串开始向后查找。
 ```js           
@@ -303,6 +341,45 @@ var res2 = str.replace(/l/g, "ww");
 console.log(res2);//hewwwwo worwwd
 ```
 &#8195;&#8195;如果第二个参数为字符串，还可以使用一些特殊的字符序列。
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 320" width="100%" role="img" aria-label="replace 第二个参数为字符串时的特殊替换序列：美元符与号、美元符反引号、美元符单引号、1 到 9 号捕获组以及双美元符" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev2-flow { stroke-dasharray: 6 6; animation: ev2-flow 3.2s linear infinite; }
+    @keyframes ev2-flow { to { stroke-dashoffset: -24; } }
+    .ev2-pulse { animation: ev2-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev2-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    .ev2-type { animation: ev2-type 4s steps(24) infinite; }
+    @keyframes ev2-type { 0%,80% { opacity:1 } 90%,100% { opacity:.5 } }
+    @media (prefers-reduced-motion: reduce) { .ev2-flow, .ev2-pulse, .ev2-type { animation: none; } }
+    .ev2-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev2-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev2-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <rect x=".5" y=".5" width="759" height="319" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="40" class="ev2-t">String.prototype.replace(searchValue, replacement)</text>
+  <text x="32" y="62" class="ev2-cn">replacement 是字符串时可用的特殊字符序列</text>
+  <rect x="24" y="80" width="712" height="32" rx="8" fill="#12202f"/>
+  <text x="48" y="101" class="ev2-s" style="fill:#d7e3f4">序列</text>
+  <text x="216" y="101" class="ev2-s" style="fill:#d7e3f4">含义</text>
+  <line x1="24" y1="112" x2="736" y2="112" stroke="#7fdcff" class="ev2-flow" opacity=".5"/>
+  <text x="48" y="134" class="ev2-s" style="fill:#7fdcff">$&amp;</text>
+  <text x="216" y="134" class="ev2-cn">匹配到的子字符串整体</text>
+  <text x="48" y="170" class="ev2-s" style="fill:#7fdcff">$`</text>
+  <text x="216" y="170" class="ev2-cn">匹配项左侧的全部文本</text>
+  <text x="48" y="206" class="ev2-s" style="fill:#7fdcff">$'</text>
+  <text x="216" y="206" class="ev2-cn">匹配项右侧的全部文本</text>
+  <rect x="24" y="216" width="712" height="36" rx="6" fill="#12202f"/>
+  <rect x="24" y="216" width="4" height="36" rx="2" fill="#5eead4" class="ev2-pulse"/>
+  <text x="48" y="239" class="ev2-s" style="fill:#5eead4">$1 ~ $9</text>
+  <text x="216" y="239" class="ev2-cn">第 1~9 个捕获组的内容，未捕获时为 undefined</text>
+  <text x="48" y="275" class="ev2-s" style="fill:#7fdcff">$$</text>
+  <text x="216" y="275" class="ev2-cn">一个字面量美元符号</text>
+  <line x1="196" y1="120" x2="196" y2="288" stroke="#1d2c42" stroke-dasharray="4 4"/>
+  <text x="32" y="306" class="ev2-s">// 例：str.replace(/(.ll)/g, "123($1)") → "h123(ell)o world h123(ell)o h123(ell)o"</text>
+</svg>
+</figure>
+
 实例如下：
 ```js           
 var str="hello world hello hello";
@@ -331,6 +408,43 @@ alert(str.localeCompare("aca"));//1
 alert(str.localeCompare("bbc"));//0
 ```
 + 8、`HTML`方法    
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 260" width="100%" role="img" aria-label="String 的 HTML 方法示意：调用 bold 返回被 b 标签包裹的字符串" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev3-flow { stroke-dasharray: 6 6; animation: ev3-flow 3.2s linear infinite; }
+    @keyframes ev3-flow { to { stroke-dashoffset: -24; } }
+    .ev3-pulse { animation: ev3-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev3-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    .ev3-type { animation: ev3-type 4s steps(24) infinite; }
+    @keyframes ev3-type { 0%,80% { opacity:1 } 90%,100% { opacity:.5 } }
+    @media (prefers-reduced-motion: reduce) { .ev3-flow, .ev3-pulse, .ev3-type { animation: none; } }
+    .ev3-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev3-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev3-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <defs>
+    <marker id="ev3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="259" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="40" class="ev3-t">String 的 HTML 方法</text>
+  <rect x="32" y="70" width="250" height="86" rx="10" fill="#0d1726" stroke="#1d2c42"/>
+  <text x="52" y="104" class="ev3-s" style="fill:#7fdcff">"Hello".bold()</text>
+  <text x="52" y="126" class="ev3-cn">String.prototype.bold</text>
+  <text x="52" y="146" class="ev3-s">// 调用</text>
+  <line x1="292" y1="113" x2="356" y2="113" stroke="#7fdcff" stroke-width="1.6" class="ev3-flow" marker-end="url(#ev3-arrow)"/>
+  <rect x="376" y="70" width="352" height="86" rx="10" fill="#0d1726" stroke="#1d2c42"/>
+  <text x="396" y="104" class="ev3-s" style="fill:#5eead4">&quot;&lt;b&gt;Hello&lt;/b&gt;&quot;</text>
+  <text x="396" y="126" class="ev3-cn">返回拼接了标签的新字符串</text>
+  <text x="396" y="146" class="ev3-s">// 渲染为粗体 Hello</text>
+  <line x1="32" y1="182" x2="728" y2="182" stroke="#1d2c42"/>
+  <text x="32" y="208" class="ev3-s">// 等价于 "&lt;b&gt;" + "Hello" + "&lt;/b&gt;"</text>
+  <text x="32" y="236" class="ev3-cn">语义化标签优先，尽量不用这些方法</text>
+</svg>
+</figure>
+
 但是尽量不去使用这些方法，因为他们创建的标记通常无法表达语义。
 
 ## 6、symbol
@@ -393,6 +507,63 @@ typeof function(){} //function
  
 **类型的转换规则如下表所示**。转载自ConardLi大神的[JS 进阶】你真的掌握变量和类型了吗]
 (https://juejin.im/post/5cec1bcff265da1b8f1aa08f)
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 360" width="100%" role="img" aria-label="类型转换规则表：undefined、null、布尔值、数字、字符串、对象分别转成 Number、String、Boolean 的结果" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev4-flow { stroke-dasharray: 6 6; animation: ev4-flow 3.2s linear infinite; }
+    @keyframes ev4-flow { to { stroke-dashoffset: -24; } }
+    .ev4-pulse { animation: ev4-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev4-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    .ev4-type { animation: ev4-type 4s steps(24) infinite; }
+    @keyframes ev4-type { 0%,80% { opacity:1 } 90%,100% { opacity:.5 } }
+    @media (prefers-reduced-motion: reduce) { .ev4-flow, .ev4-pulse, .ev4-type { animation: none; } }
+    .ev4-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev4-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev4-cn { font: 11px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <rect x=".5" y=".5" width="759" height="359" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="40" class="ev4-t">类型转换规则：ToNumber / ToString / ToBoolean</text>
+  <text x="32" y="62" class="ev4-cn">行是待转换的值，列是要转换成的目标类型</text>
+  <rect x="24" y="80" width="712" height="32" rx="8" fill="#12202f"/>
+  <text x="44" y="101" class="ev4-s" style="fill:#d7e3f4">值</text>
+  <text x="224" y="101" class="ev4-s" style="fill:#d7e3f4">ToNumber</text>
+  <text x="402" y="101" class="ev4-s" style="fill:#d7e3f4">ToString</text>
+  <text x="584" y="101" class="ev4-s" style="fill:#d7e3f4">ToBoolean</text>
+  <line x1="24" y1="112" x2="736" y2="112" stroke="#7fdcff" class="ev4-flow" opacity=".5"/>
+  <rect x="24" y="112" width="712" height="36" fill="#0c1522"/>
+  <text x="44" y="134" class="ev4-s" style="fill:#fbbf24">undefined</text>
+  <text x="224" y="134" class="ev4-s" style="fill:#7fdcff">NaN</text>
+  <text x="402" y="134" class="ev4-s">"undefined"</text>
+  <text x="584" y="134" class="ev4-s">false</text>
+  <text x="44" y="170" class="ev4-s" style="fill:#fbbf24">null</text>
+  <text x="224" y="170" class="ev4-s" style="fill:#7fdcff">0</text>
+  <text x="402" y="170" class="ev4-s">"null"</text>
+  <text x="584" y="170" class="ev4-s">false</text>
+  <rect x="218" y="148" width="62" height="34" rx="6" fill="none" stroke="#5eead4" stroke-width="1.4" class="ev4-pulse"/>
+  <rect x="24" y="184" width="712" height="36" fill="#0c1522"/>
+  <text x="44" y="206" class="ev4-s" style="fill:#fbbf24">true / false</text>
+  <text x="224" y="206" class="ev4-s">1 / 0</text>
+  <text x="402" y="206" class="ev4-s">"true" / "false"</text>
+  <text x="584" y="206" class="ev4-s">true / false</text>
+  <text x="44" y="242" class="ev4-s" style="fill:#fbbf24">数字 12</text>
+  <text x="224" y="242" class="ev4-s">12</text>
+  <text x="402" y="242" class="ev4-s">"12"</text>
+  <text x="584" y="242" class="ev4-s">true（0、NaN 除外）</text>
+  <rect x="24" y="256" width="712" height="36" fill="#0c1522"/>
+  <text x="44" y="278" class="ev4-s" style="fill:#fbbf24">字符串 "12"</text>
+  <text x="224" y="278" class="ev4-s">12；非数值 NaN</text>
+  <text x="402" y="278" class="ev4-s">"12"</text>
+  <text x="584" y="278" class="ev4-s">true（空串除外）</text>
+  <text x="44" y="314" class="ev4-s" style="fill:#fbbf24">对象 {}</text>
+  <text x="224" y="314" class="ev4-s">NaN（多数）</text>
+  <text x="402" y="314" class="ev4-s">"[object Object]"</text>
+  <text x="584" y="314" class="ev4-s">true</text>
+  <line x1="24" y1="328" x2="736" y2="328" stroke="#1d2c42"/>
+  <text x="32" y="348" class="ev4-cn">对象先按 Symbol.toPrimitive → valueOf() → toString() 转成原始值，再参与转换</text>
+</svg>
+</figure>
+
 #### 1 非`Nmbere`类型的数学运算
 我们在对各种非 `Number` 类型运用数学运算符`(- * /)` 时，会先将非 `Number` 类型转换为 `Number` 类型。
 ```js        

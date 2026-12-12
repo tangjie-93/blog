@@ -70,6 +70,52 @@ var result=compare(5,10)
 
 上面代码的执行环境、作用域链与变量对象关系如下：
 
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 320" width="100%" role="img" aria-label="执行环境示意图：全局执行环境的变量对象含 compare 与 result，compare 函数执行环境的活动对象含 value1 与 value2，两者以作用域链相连" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev4-flow { stroke-dasharray: 6 6; animation: ev4-flow 3.2s linear infinite; }
+    @keyframes ev4-flow { to { stroke-dashoffset: -24; } }
+    .ev4-pulse { animation: ev4-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev4-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev4-flow, .ev4-pulse { animation: none; } }
+    .ev4-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev4-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev4-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <defs>
+    <marker id="ev4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="319" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="34" class="ev4-cn">执行环境与作用域链：全局 EC(G) 与 compare() 的 EC(compare)</text>
+  <rect x="32" y="52" width="300" height="176" rx="12" fill="#0f1626" stroke="#1d2c42"/>
+  <text x="48" y="78" class="ev4-t">EC(G)</text>
+  <text x="98" y="78" class="ev4-cn">全局执行环境</text>
+  <line x1="44" y1="90" x2="320" y2="90" stroke="#1d2c42"/>
+  <text x="48" y="114" class="ev4-cn" fill="#7fdcff">变量对象 VO（全局）</text>
+  <text x="60" y="146" class="ev4-t">compare</text>
+  <text x="142" y="146" class="ev4-s">→ function</text>
+  <text x="60" y="176" class="ev4-t">result</text>
+  <text x="142" y="176" class="ev4-s">→ undefined</text>
+  <text x="48" y="206" class="ev4-cn">变量提升：result 尚未初始化</text>
+  <rect x="396" y="52" width="332" height="176" rx="12" fill="#0f1626" stroke="#1d2c42"/>
+  <text x="412" y="78" class="ev4-t">EC(compare)</text>
+  <text x="524" y="78" class="ev4-cn">函数执行环境</text>
+  <line x1="408" y1="90" x2="716" y2="90" stroke="#1d2c42"/>
+  <text x="412" y="114" class="ev4-cn" fill="#5eead4">活动对象 AO（被激活）</text>
+  <text x="424" y="146" class="ev4-t">value1</text>
+  <text x="500" y="146" class="ev4-s">→ 5</text>
+  <text x="424" y="176" class="ev4-t">value2</text>
+  <text x="500" y="176" class="ev4-s">→ 10</text>
+  <text x="412" y="206" class="ev4-cn">AO 由 arguments 初始化</text>
+  <path d="M394 140 H340" class="ev4-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev4-arrow)"/>
+  <text x="366" y="128" class="ev4-cn" text-anchor="middle" fill="#7fdcff">作用域链</text>
+  <text x="32" y="256" class="ev4-cn">函数执行时创建新的执行环境，作用域链 = [AO(compare), VO(G)]，内层在前、全局在后。</text>
+  <text x="32" y="282" class="ev4-cn">标识符解析沿作用域链由内向外查找：先 AO，再全局 VO。</text>
+</svg>
+</figure>
+
 **关系分析：** 全局环境的变量对象有两个——`compare` 和 `result` (根据变量声明提升，`result` 提升其所在作用域的顶端时还没初始化，所以为 `undefined` )。在`compare()` 函数执行过程中，会创建一个函数执行环境，执行环境的变量对象由函数内部活动对象和全局变量对象组成，并创建一个预先包含全局变量对象的作用域链。
 ## 4、函数的执行机制
 **函数执行时是按照以下步骤来运行的：**

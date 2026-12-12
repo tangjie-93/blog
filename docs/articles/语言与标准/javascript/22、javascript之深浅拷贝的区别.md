@@ -80,6 +80,53 @@ console.log(person);
 ```
 输出结果如下：
 
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 280" width="100%" role="img" aria-label="浅拷贝示意图：obj1 与 obj2 的 name 是各自独立的基本类型值，arr 仍然指向同一个数组" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev3-pulse { animation: ev3-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev3-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev3-pulse { animation: none; } }
+    .ev3-h { font: 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#7fdcff }
+    .ev3-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev3-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev3-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+    .ev3-k { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#7fdcff }
+    .ev3-cy { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#7fdcff }
+    .ev3-tl { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#5eead4 }
+  </style>
+  <rect x=".5" y=".5" width="759" height="279" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <defs>
+    <marker id="ev3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <text class="ev3-h" x="380" y="30" text-anchor="middle">修改 obj2.arr[0] = 23 之后</text>
+  <rect x="44" y="58" width="216" height="104" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev3-t" x="60" y="80">obj1</text>
+  <text class="ev3-s" x="244" y="80" text-anchor="end">原对象</text>
+  <path d="M58 90 H246" stroke="#1d2c42" fill="none"/>
+  <text class="ev3-s" x="60" y="112">name</text>
+  <text class="ev3-cy" x="112" y="112">'李明'</text>
+  <text class="ev3-s" x="60" y="140">arr</text>
+  <text class="ev3-k" x="112" y="140">→ 同一个数组</text>
+  <rect x="500" y="58" width="216" height="104" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev3-t" x="516" y="80">obj2</text>
+  <text class="ev3-s" x="700" y="80" text-anchor="end">浅拷贝结果</text>
+  <path d="M514 90 H702" stroke="#1d2c42" fill="none"/>
+  <text class="ev3-s" x="516" y="112">name</text>
+  <text class="ev3-cy" x="568" y="112">'张三'</text>
+  <text class="ev3-s" x="516" y="140">arr</text>
+  <text class="ev3-k" x="568" y="140">→ 同一个数组</text>
+  <path d="M260 140 C288 140 296 158 304 172" stroke="#7fdcff" fill="none" marker-end="url(#ev3-arrow)"/>
+  <path d="M500 140 C472 140 464 158 456 172" stroke="#7fdcff" fill="none" marker-end="url(#ev3-arrow)"/>
+  <rect x="290" y="178" width="180" height="56" rx="10" fill="#101f33" stroke="#1d2c42"/>
+  <rect class="ev3-pulse" x="290" y="178" width="180" height="56" rx="10" fill="none" stroke="#5eead4"/>
+  <text class="ev3-t" x="306" y="202">[23, 2, 3, 4]</text>
+  <text class="ev3-cn" x="306" y="222">同一块堆内存</text>
+  <text class="ev3-tl" x="380" y="262" text-anchor="middle">浅拷贝：引用类型共享</text>
+</svg>
+</figure>
+
 **分析：** 可以看出修改拷贝后对象的name属性，没有改变原来对象的name属性。改变拷贝后对象的arr属性后，拷贝前对象的arr属性也改变了。这是因为name属性对应的值是你基本数据类型，所以互不影响。而arr对应的属性是数组是引用类型，拷贝前后对象的arr属性指向的还是同一个内存地址。所以互相影响。
 
 ## 2、深拷贝
@@ -119,6 +166,61 @@ console.log(sCopyData);
 console.log(person);
 ```
 输出结果如下所示。从输出结果可以看出，name属性和arr属性都改变了，但是拷贝前后对象互不影响。
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 280" width="100%" role="img" aria-label="深拷贝示意图：obj1 与 obj2 各自持有一份独立数组，修改一方不再影响另一方" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev4-pulse { animation: ev4-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev4-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev4-pulse { animation: none; } }
+    .ev4-h { font: 13px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#7fdcff }
+    .ev4-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev4-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev4-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+    .ev4-k { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#7fdcff }
+    .ev4-cy { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#7fdcff }
+    .ev4-tl { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#5eead4 }
+    .ev4-am { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#fbbf24 }
+  </style>
+  <rect x=".5" y=".5" width="759" height="279" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <defs>
+    <marker id="ev4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <text class="ev4-h" x="380" y="30" text-anchor="middle">修改 obj2.arr[0] = 23 之后</text>
+  <rect x="44" y="58" width="216" height="104" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev4-t" x="60" y="80">obj1</text>
+  <text class="ev4-s" x="244" y="80" text-anchor="end">原对象</text>
+  <path d="M58 90 H246" stroke="#1d2c42" fill="none"/>
+  <text class="ev4-s" x="60" y="112">name</text>
+  <text class="ev4-cy" x="112" y="112">'李明'</text>
+  <text class="ev4-s" x="60" y="140">arr</text>
+  <text class="ev4-k" x="112" y="140">→ 自己的数组</text>
+  <rect x="500" y="58" width="216" height="104" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev4-t" x="516" y="80">obj2</text>
+  <text class="ev4-s" x="700" y="80" text-anchor="end">深拷贝结果</text>
+  <path d="M514 90 H702" stroke="#1d2c42" fill="none"/>
+  <text class="ev4-s" x="516" y="112">name</text>
+  <text class="ev4-cy" x="568" y="112">'张三'</text>
+  <text class="ev4-s" x="516" y="140">arr</text>
+  <text class="ev4-k" x="568" y="140">→ 自己的数组</text>
+  <path d="M260 140 C218 142 182 156 172 172" stroke="#7fdcff" fill="none" marker-end="url(#ev4-arrow)"/>
+  <path d="M500 140 C542 142 578 156 588 172" stroke="#7fdcff" fill="none" marker-end="url(#ev4-arrow)"/>
+  <rect x="76" y="178" width="190" height="56" rx="10" fill="#101f33" stroke="#1d2c42"/>
+  <rect class="ev4-pulse" x="76" y="178" width="190" height="56" rx="10" fill="none" stroke="#5eead4"/>
+  <text class="ev4-t" x="92" y="202">[1, 2, 3, 4]</text>
+  <text class="ev4-cn" x="92" y="222">obj1 独占一份</text>
+  <rect x="494" y="178" width="190" height="56" rx="10" fill="#101f33" stroke="#1d2c42"/>
+  <rect class="ev4-pulse" x="494" y="178" width="190" height="56" rx="10" fill="none" stroke="#5eead4"/>
+  <text class="ev4-t" x="510" y="202">[23, 2, 3, 4]</text>
+  <text class="ev4-cn" x="510" y="222">obj2 独占一份</text>
+  <rect x="320" y="186" width="120" height="40" rx="20" fill="#0f1a2b" stroke="#1d2c42"/>
+  <rect class="ev4-pulse" x="320" y="186" width="120" height="40" rx="20" fill="none" stroke="#fbbf24"/>
+  <text class="ev4-am" x="380" y="211" text-anchor="middle">无共享引用</text>
+  <text class="ev4-tl" x="380" y="262" text-anchor="middle">深拷贝：引用类型各自独立</text>
+</svg>
+</figure>
 
 <img width="300px"  src="../../../images/js/深拷贝.png">
 

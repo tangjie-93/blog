@@ -185,19 +185,26 @@
 
 ---
 
-## 6. 埋点方案
+## 6. 埋点方案（已实现）
 
 不做埋点就无法回答"哪篇文章真的带来了点击"，两周后只能靠猜。
 
-| 项 | 设计 |
+| 项 | 实现 |
 | --- | --- |
-| 跳转入口 | 新增 `functions/api/go.ts`，路径 `/go/:slug` |
-| 记录表 | `D1` 表 `affiliate_clicks`：`slug`、`article`、`referer`、`ip_hash`、`created_at` |
-| 跳转方式 | `302` 到目标地址，响应头加 `X-Robots-Tag: noindex` |
-| 链接写法 | `<a href="/go/neon" rel="sponsored nofollow">` |
-| 统计查询 | 按 `article` 聚合点击，与 `/api/stats` 的 `UV` 对齐算点击率 |
+| 跳转入口 | `functions/go/[slug].ts`，路径 `/go/:slug` |
+| 白名单 | 文件内 `TARGETS` 常量，未登记的 slug 直接 `404`，避免开放重定向 |
+| 记录位置 | 复用现有 `visits` 表，`page` 写 `/go/<slug>`，`referrer` 写文章地址，`url` 写目标地址 |
+| 跳转方式 | `302` + `x-robots-tag: noindex` + `cache-control: no-store` |
+| 容错 | 写库失败仍然跳转，统计不能挡住用户 |
+| 统计接口 | `/api/stats` 新增 `affiliate: [{ slug, clicks }]`；`PV`/`UV` 已排除 `/go/%` |
+| 链接写法 | `https://tangjie-blog.pages.dev/go/<slug>`，必须是绝对地址 |
 
-判定口径：**点击率 = 该文章推广点击 / 该文章 `UV`**，低于 0.5% 就换位置，不是加链接。
+判定口径：**点击率 = 该文章带来的 `/go/` 点击 / 该文章 `UV`**，低于 0.5% 就换位置，不是加链接。
+
+两个设计取舍：
+
+1. **复用 `visits` 而不是新建表**：免去一次远程建表，点击会直接出现在现有统计页的"热门页面"里，`referrer` 天然就是来源文章。
+2. **必须用绝对地址**：`/go/` 是 Cloudflare Pages Functions，只在该平台存在；GitHub Pages 与 Vercel 上没有这个路由，相对路径会 404。绝对地址还能被 `check-build` 当作外链跳过，不用改检查脚本。
 
 ---
 
@@ -237,3 +244,40 @@
 ### 8.3 止损线
 
 两周后同时满足这三条才继续扩：有点击、有成交、单篇点击率 ≥ 0.5%。只满足点击没有成交，说明选品错，先换品类再加文章。
+
+---
+
+## 9. 执行记录
+
+### 9.1 第 1 批（2026-12-12，已完成）
+
+| 文章 | 位置 | 实际插入内容 | 链接 |
+| --- | --- | --- | --- |
+| `07-SEO与本地化实战` | `## 2.` 末尾（原 L49 后） | 一句工具建议 + 难度分不能替代人工看结果的边界 | `ahrefs.com/keyword-generator`、`ahrefs.com/pricing` |
+| `07-SEO与本地化实战` | `## 3.` 末尾（原 L61 后） | 单一引擎有盲区，补第二个免费诊断入口 | `bing.com/webmasters` |
+| `04-海外收款与支付状态机` | `## 1.` 末尾（原 L31 后） | 五项成本自算口径 + 官方定价页起算 + 不推荐平台 | `paddle.com/pricing`、`stripe.com/pricing` |
+
+验证：`pnpm test` 239 项全部通过。
+
+### 9.2 与计划的偏差
+
+- `04` 原计划指向"自建费率对比工具页"，但该工具页尚不存在，且站内 `/go/:slug` 跳转还没建。本轮改为指向官方定价页，作用是把"比价"这个决策点先立起来，等工具页上线再换成自己的链接。
+- `04` 未使用任何联盟链接。这一篇的读者正在判断开户资格，硬推平台会直接损伤可信度，也是本系列最不该出现软文的地方。
+- 链接已全部改走 `/go/<slug>` 跳转，可以统计点击，但仍然不是推广链接，因此暂不加 `rel="sponsored"`；等接入联盟参数后再补，并同步加披露。
+
+### 9.3 跳转与埋点（2026-12-12，已完成）
+
+| 改动 | 文件 |
+| --- | --- |
+| 新增 `/go/:slug` 跳转与点击记录 | `functions/go/[slug].ts` |
+| 统计接口增加 `affiliate` 字段，`PV`/`UV` 排除 `/go/%` | `functions/api/stats.ts` |
+| 两篇文章的 5 个外链改走跳转 | `07-SEO与本地化实战`、`04-海外收款与支付状态机` |
+
+已登记 slug：`ahrefs-keyword`、`ahrefs-pricing`、`bing-webmaster`、`paddle-pricing`、`stripe-pricing`。
+
+未做的事项：
+
+- [ ] 统计页 `/stats/` 还没有展示 `affiliate` 的界面，目前只能从接口 JSON 查看
+- [ ] 接入联盟参数后需要补 `rel="sponsored nofollow"` 与披露文案
+- [ ] 第 2 批（PostgreSQL / FastAPI / docker）插入前需重新核对行号
+

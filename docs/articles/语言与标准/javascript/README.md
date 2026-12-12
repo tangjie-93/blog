@@ -86,6 +86,38 @@ console.log(foo);
 
 运行结果如下:
 
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 260" width="100%" role="img" aria-label="变量提升示例的终端输出：先打印函数 foo，随后两次打印 10" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev7-flow { stroke-dasharray: 6 6; animation: ev7-flow 3.2s linear infinite; }
+    @keyframes ev7-flow { to { stroke-dashoffset: -24; } }
+    .ev7-pulse { animation: ev7-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev7-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    .ev7-type { animation: ev7-type 4s steps(24) infinite; }
+    @keyframes ev7-type { 0%,80% { opacity:1 } 90%,100% { opacity:.5 } }
+    .ev7-cursor { animation: ev7-cursor 1.1s steps(1) infinite; }
+    @keyframes ev7-cursor { 0%,50% { opacity:1 } 50.1%,100% { opacity:0 } }
+    @media (prefers-reduced-motion: reduce) { .ev7-flow, .ev7-pulse, .ev7-type, .ev7-cursor { animation: none; } }
+    .ev7-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev7-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev7-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <rect x=".5" y=".5" width="759" height="259" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <circle cx="30" cy="26" r="5" fill="#2b3d55"/>
+  <circle cx="48" cy="26" r="5" fill="#2b3d55"/>
+  <circle cx="66" cy="26" r="5" fill="#2b3d55"/>
+  <text x="88" y="30" class="ev7-s">hoisting.js — node</text>
+  <line x1="32" y1="44" x2="728" y2="44" stroke="#1d2c42"/>
+  <text x="32" y="78" class="ev7-s ev7-type">$ node hoisting.js</text>
+  <text x="32" y="110" class="ev7-t" style="fill:#7fdcff">[Function: foo]</text>
+  <text x="32" y="140" class="ev7-t">10</text>
+  <text x="32" y="170" class="ev7-t">10</text>
+  <rect x="52" y="158" width="8" height="14" fill="#5eead4" class="ev7-cursor"/>
+  <text x="32" y="212" class="ev7-cn">// function 声明先提升并赋值，var 的赋值在后，最终打印 10</text>
+  <text x="32" y="236" class="ev7-cn">// 后两次打印的都是 10（此时 foo 已被赋值为 10）</text>
+</svg>
+</figure>
+
 ```js
 //代码5
 function foo(){

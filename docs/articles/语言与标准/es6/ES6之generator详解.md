@@ -142,6 +142,49 @@ console.log( genObj.next('b'));
 ```       
 &#8195;&#8195;输出结果如下：
 
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 300" width="100%" role="img" aria-label="Generator 执行状态机：start 经 next 推进到 yield 1、var a = yield，最后由 return 返回 done 为 true" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev3-flow { stroke-dasharray: 6 6; animation: ev3-flow 3.2s linear infinite; }
+    @keyframes ev3-flow { to { stroke-dashoffset: -24; } }
+    .ev3-pulse { animation: ev3-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev3-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev3-flow, .ev3-pulse { animation: none; } }
+    .ev3-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev3-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev3-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+  </style>
+  <defs>
+    <marker id="ev3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="299" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <text x="32" y="38" class="ev3-cn">Generator 执行状态机：每次 next() 推进到下一个 yield 处暂停</text>
+  <rect x="36" y="104" width="150" height="78" rx="12" fill="#0f1626" stroke="#1d2c42"/>
+  <text x="111" y="136" class="ev3-t" text-anchor="middle">start</text>
+  <text x="111" y="158" class="ev3-s" text-anchor="middle">genObj = gen()</text>
+  <rect x="212" y="100" width="158" height="86" rx="14" fill="none" stroke="#7fdcff" stroke-width="1.4" class="ev3-pulse"/>
+  <rect x="216" y="104" width="150" height="78" rx="12" fill="#0f1626" stroke="#7fdcff"/>
+  <text x="291" y="136" class="ev3-t" text-anchor="middle" fill="#7fdcff">yield 1</text>
+  <text x="291" y="158" class="ev3-s" text-anchor="middle">{1, done:false}</text>
+  <rect x="396" y="104" width="150" height="78" rx="12" fill="#0f1626" stroke="#1d2c42"/>
+  <text x="471" y="136" class="ev3-t" text-anchor="middle">var a = yield</text>
+  <text x="471" y="158" class="ev3-s" text-anchor="middle">next('a') 传入</text>
+  <rect x="576" y="104" width="150" height="78" rx="12" fill="#0f1626" stroke="#5eead4"/>
+  <text x="651" y="136" class="ev3-t" text-anchor="middle" fill="#5eead4">return 'result'</text>
+  <text x="651" y="158" class="ev3-s" text-anchor="middle">done: true</text>
+  <text x="199" y="92" class="ev3-s" text-anchor="middle" fill="#7fdcff">next()</text>
+  <text x="379" y="92" class="ev3-s" text-anchor="middle" fill="#7fdcff">next('a')</text>
+  <text x="559" y="92" class="ev3-s" text-anchor="middle" fill="#7fdcff">next('b')</text>
+  <path d="M186 143 H210" class="ev3-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev3-arrow)"/>
+  <path d="M366 143 H394" class="ev3-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev3-arrow)"/>
+  <path d="M546 143 H574" class="ev3-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev3-arrow)"/>
+  <text x="36" y="240" class="ev3-cn">start 之后每调用一次 next()，就向下执行到下一个 yield 并暂停；</text>
+  <text x="36" y="264" class="ev3-cn">第四次 next('b') 执行 return 'result'，返回对象的 done 变为 true。</text>
+</svg>
+</figure>
+
 &#8195;&#8195;结果分析：第一次调用 `next()`,执行到 `yield 1`结束；第二次调用`next()`执行到`yield`结束；第三次调用`next("a")`执行 `var a=yield`中的 `yield`；第四次调用`next("b")`方法调用`var a=yield`语句和`var b=yield`中的`yield`；
 
 ## 3、for…of

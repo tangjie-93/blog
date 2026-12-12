@@ -279,6 +279,59 @@ let p3=Object.create(person,{
 })
 console.log(p3);
 ```
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 300" width="100%" role="img" aria-label="Object.create 创建 p3 的结果示意：p3 的自有属性来自描述符，原型指向 person，右侧为控制台输出" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev6-pulse { animation: ev6-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev6-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev6-pulse { animation: none; } }
+    .ev6-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev6-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev6-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+    .ev6-cy { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#7fdcff }
+    .ev6-tl { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#5eead4 }
+  </style>
+  <rect x=".5" y=".5" width="759" height="299" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <defs>
+    <marker id="ev6-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <text class="ev6-cn" x="380" y="28" text-anchor="middle">Object.create 生成 p3：自有属性来自描述符，原型指向 person</text>
+  <rect x="28" y="54" width="200" height="116" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev6-cy" x="42" y="78">Object.create</text>
+  <path d="M40 88 H216" stroke="#1d2c42" fill="none"/>
+  <text class="ev6-s" x="42" y="110">person</text>
+  <text class="ev6-s" x="42" y="128">name: { age }</text>
+  <text class="ev6-cn" x="42" y="150">→ 返回实例</text>
+  <path d="M228 108 H262" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev6-arrow)"/>
+  <rect x="272" y="54" width="190" height="116" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <rect class="ev6-pulse" x="272" y="54" width="190" height="116" rx="10" fill="none" stroke="#5eead4"/>
+  <text class="ev6-tl" x="286" y="78">p3</text>
+  <path d="M284 88 H450" stroke="#1d2c42" fill="none"/>
+  <text class="ev6-s" x="286" y="110">name: { age: … }</text>
+  <text class="ev6-cy" x="286" y="132">__proto__ → person</text>
+  <text class="ev6-cn" x="286" y="154">自有属性只有 name</text>
+  <path d="M367 170 V188" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev6-arrow)"/>
+  <rect x="272" y="192" width="190" height="68" rx="10" fill="#101f33" stroke="#1d2c42"/>
+  <text class="ev6-cn" x="286" y="212">person（原型对象）</text>
+  <text class="ev6-s" x="286" y="234">name: 'nicholas'</text>
+  <text class="ev6-s" x="286" y="254">friends: Array(3)</text>
+  <rect x="492" y="54" width="240" height="172" rx="10" fill="#0d1726" stroke="#1d2c42"/>
+  <path d="M492 80 H732" stroke="#1d2c42" fill="none"/>
+  <circle cx="508" cy="68" r="3.5" fill="#ff5f57" opacity=".85"/>
+  <circle cx="522" cy="68" r="3.5" fill="#febc2e" opacity=".85"/>
+  <circle cx="536" cy="68" r="3.5" fill="#28c840" opacity=".85"/>
+  <text class="ev6-s" x="506" y="100">&gt; console.log(p3)</text>
+  <text class="ev6-s" x="506" y="122">{ name: { … } }</text>
+  <text class="ev6-s" x="506" y="144">&#160;&#160;name: { age: 'james' }</text>
+  <text class="ev6-s" x="506" y="166">&#160;&#160;[[Prototype]]: Object</text>
+  <text class="ev6-s" x="506" y="188">&#160;&#160;&#160;&#160;name: 'nicholas'</text>
+  <text class="ev6-s" x="506" y="210">&#160;&#160;&#160;&#160;friends: Array(3)</text>
+  <text class="ev6-cn" x="380" y="286" text-anchor="middle">p3 的自有属性由描述符定义，name / friends 通过 __proto__ 来自 person</text>
+</svg>
+</figure>
         
 
 ### 5、寄生式继承
@@ -313,6 +366,53 @@ console.log(p);
 console.log(p2);
 ```
 从下面的图片中可以看出p和p2的输出是完全一样的。
+
+<figure style="margin:22px 0">
+<svg viewBox="0 0 760 260" width="100%" role="img" aria-label="对比示意：p 与 p2 的自有属性都是 sayHi，原型都是 person，控制台输出一致" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .ev7-pulse { animation: ev7-pulse 2.4s ease-in-out infinite; }
+    @keyframes ev7-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
+    @media (prefers-reduced-motion: reduce) { .ev7-pulse { animation: none; } }
+    .ev7-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
+    .ev7-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
+    .ev7-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
+    .ev7-cy { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#7fdcff }
+    .ev7-k { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#fbbf24 }
+    .ev7-eq { font: 26px ui-monospace, "SF Mono", Menlo, monospace; fill:#fbbf24 }
+  </style>
+  <rect x=".5" y=".5" width="759" height="259" rx="14" fill="#0a111d" stroke="#1d2c42"/>
+  <defs>
+    <marker id="ev7-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
+    </marker>
+  </defs>
+  <text class="ev7-cn" x="380" y="28" text-anchor="middle">p 与 p2 的 console 输出结构完全一致</text>
+  <rect x="44" y="54" width="240" height="140" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev7-cy" x="60" y="78">p</text>
+  <text class="ev7-s" x="268" y="78" text-anchor="end">createAnother(person)</text>
+  <path d="M56 88 H272" stroke="#1d2c42" fill="none"/>
+  <text class="ev7-t" x="60" y="110">sayHi: ƒ</text>
+  <text class="ev7-cy" x="60" y="132">__proto__: person</text>
+  <text class="ev7-s" x="60" y="154">name: 'nicholas'</text>
+  <text class="ev7-s" x="60" y="176">friends: Array(3)</text>
+  <rect x="476" y="54" width="240" height="140" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
+  <text class="ev7-cy" x="492" y="78">p2</text>
+  <text class="ev7-s" x="700" y="78" text-anchor="end">Object.create(person, …)</text>
+  <path d="M488 88 H704" stroke="#1d2c42" fill="none"/>
+  <text class="ev7-t" x="492" y="110">sayHi: ƒ</text>
+  <text class="ev7-cy" x="492" y="132">__proto__: person</text>
+  <text class="ev7-s" x="492" y="154">name: 'nicholas'</text>
+  <text class="ev7-s" x="492" y="176">friends: Array(3)</text>
+  <path d="M284 124 H318" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev7-arrow)"/>
+  <path d="M476 124 H442" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev7-arrow)"/>
+  <rect x="326" y="94" width="108" height="52" rx="26" fill="#0f1a2b" stroke="#1d2c42"/>
+  <rect class="ev7-pulse" x="326" y="94" width="108" height="52" rx="26" fill="none" stroke="#fbbf24"/>
+  <text class="ev7-eq" x="380" y="133" text-anchor="middle">≡</text>
+  <text class="ev7-k" x="380" y="170" text-anchor="middle">输出一致</text>
+  <text class="ev7-cn" x="380" y="228" text-anchor="middle">两者的自有属性都是 sayHi，原型都是 person，控制台里看起来一模一样</text>
+</svg>
+</figure>
+
 
 ### 6、寄生组合式继承
 
