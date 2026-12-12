@@ -10,6 +10,7 @@ import BlogList from './components/BlogList.vue'
 import ArticleDates from './components/ArticleDates.vue'
 import ArticleConnections from './components/ArticleConnections.vue'
 import ArticleReadingCabin from './components/ArticleReadingCabin.vue'
+import ArticleBreadcrumb from './components/ArticleBreadcrumb.vue'
 import { data as posts } from '../posts.data'
 import { getPostPageUrl } from './blog'
 import Tags from './components/Tags.vue'
@@ -64,8 +65,8 @@ export default {
         return h(ElConfigProvider, { locale: elementLocale.value }, () => h(DefaultTheme.Layout, null, {
             // 全站神经网络背景：固定在最底层，桌面端启用，窄屏自动退回样式渐变。
             'layout-top': () => h(GlobalNeuralBackdrop),
-            // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环。
-            'doc-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'band' }) : null,
+            // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环；面包屑与 JSON-LD 同层。
+            'doc-before': () => isArticle() ? [h(ArticleBreadcrumb), h(ArticleReadingCabin, { variant: 'band' })] : null,
             'aside-outline-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'ring' }) : null,
             'doc-after': () => {
                 if (!isArticle()) return null

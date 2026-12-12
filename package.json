@@ -16,6 +16,7 @@
     "deploy:cloudflare": "pnpm run build && wrangler pages deploy docs/.vitepress/dist --project-name tangjie-blog --branch dev",
     "deploy:vercel": "node scripts/deploy-vercel.mjs",
     "deploy": "node scripts/deploy-all.mjs",
+    "seo:indexnow": "node scripts/indexnow.mjs",
     "test": "node --test tests/*.test.mjs docs/.vitepress/theme/*.test.ts"
   },
   "engines": {

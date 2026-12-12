@@ -46,6 +46,18 @@ export function clean(value: unknown, max: number): string {
     return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
+/**
+ * 统一统计路径：去掉 GitHub Pages 的 /blog 前缀、index.html 与 .html 后缀。
+ * 同一篇文章只保留一个 key，避免统计里出现 .html 与无后缀两条记录。
+ */
+export function normalizePagePath(value: unknown): string {
+    let path = clean(value, 240).split('#')[0].split('?')[0].trim()
+    if (!path.startsWith('/')) return ''
+    if (path === '/blog' || path.startsWith('/blog/')) path = path.slice(5) || '/'
+    path = path.replace(/(^|\/)index\.html$/i, '$1').replace(/\.html$/i, '')
+    return path || '/'
+}
+
 /** 统计按东八区切日，避免凌晨前后的数据串到前一天。 */
 export function dayKey(timestamp: number): string {
     return new Date(timestamp + 8 * 3600_000).toISOString().slice(0, 10)

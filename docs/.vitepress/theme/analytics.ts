@@ -19,14 +19,16 @@ export function resolveAnalyticsOrigin(location: AnalyticsLocation, configured?:
     return DEFAULT_ANALYTICS_ORIGIN
 }
 
-/** 去掉 GitHub Pages 的 /blog 前缀，得到站内路由路径。 */
+/** 去掉 GitHub Pages 的 /blog 前缀和 .html 后缀，得到唯一的站内路由路径。 */
 export function normalizeTrackPath(pathname: string, base: string): string {
     let path = (pathname.split('#')[0].split('?')[0] || '/')
     const prefix = base && base !== '/' ? base.replace(/\/+$/, '') : ''
     if (prefix && (path === prefix || path.startsWith(`${prefix}/`))) {
         path = path.slice(prefix.length) || '/'
     }
-    return path.startsWith('/') ? path : `/${path}`
+    path = path.replace(/(^|\/)index\.html$/i, '$1').replace(/\.html$/i, '')
+    if (!path.startsWith('/')) path = `/${path}`
+    return path || '/'
 }
 
 /** 统计页与 404 页面自身不参与统计。 */

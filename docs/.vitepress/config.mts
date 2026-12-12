@@ -56,7 +56,7 @@ function truncate(value: string, limit: number): string {
 const pageDescriptions = new Map<string, string>()
 
 /** frontmatter 摘要优先，其次正文首段，最后回退到站点描述。 */
-function pageDescription(pageData: PageData): string {
+function resolveDescription(pageData: PageData): string {
   const fallback = /^en\//i.test(pageData.filePath || '') ? enSiteDescription : siteDescription
   const frontmatter = pageData.frontmatter as Record<string, unknown>
   for (const key of ['description', 'note']) {
@@ -74,6 +74,14 @@ function pageDescription(pageData: PageData): string {
     pageDescriptions.set(pageData.filePath, truncate(text, 140) || fallback)
   }
   return pageDescriptions.get(pageData.filePath)!
+}
+
+/** 过短的摘要补上标题，避免搜索结果里只剩一句没信息量的短语。 */
+function pageDescription(pageData: PageData): string {
+  const text = resolveDescription(pageData)
+  const title = pageData.title?.trim()
+  if (title && text.length < 60 && !text.startsWith(title)) return truncate(`${title}｜${text}`, 150)
+  return text
 }
 
 /** page 已是 rewrite 后的公开路径；主站用无后缀 URL，GitHub Pages 子路径则保留 .html。 */
@@ -159,6 +167,51 @@ function jsonLd(data: Record<string, unknown>): HeadConfig {
   return ['script', { type: 'application/ld+json' }, JSON.stringify(data).replace(/</g, '\\u003c')]
 }
 
+/** RSS 是纯文本拼装，标题里的 & < > 必须实体化，否则解析器直接报错。 */
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
+/** RSS 2.0：取最近 30 篇，日期走 RFC 822，同一链接只保留一条。 */
+function buildFeed(): string {
+  const entries = [...new Map(feedEntries.map(item => [item.link, item])).values()]
+    .sort((a, b) => (b.updated || b.published).localeCompare(a.updated || a.published))
+    .slice(0, 30)
+  const lastBuildDate = new Date(entries[0]?.updated || entries[0]?.published || Date.now()).toUTCString()
+  const items = entries.map(item => {
+    const date = item.published || item.updated
+    return [
+      '    <item>',
+      `      <title>${xmlEscape(item.title)}</title>`,
+      `      <link>${xmlEscape(item.link)}</link>`,
+      `      <guid isPermaLink="true">${xmlEscape(item.link)}</guid>`,
+      ...(date ? [`      <pubDate>${new Date(date).toUTCString()}</pubDate>`] : []),
+      `      <description>${xmlEscape(item.description)}</description>`,
+      ...item.tags.slice(0, 3).map(tag => `      <category>${xmlEscape(tag)}</category>`),
+      '    </item>'
+    ].join('\n')
+  })
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0">',
+    '  <channel>',
+    `    <title>${xmlEscape(siteTitle)}</title>`,
+    `    <link>${xmlEscape(homeUrl)}</link>`,
+    `    <description>${xmlEscape(siteDescription)}</description>`,
+    '    <language>zh-CN</language>',
+    `    <lastBuildDate>${lastBuildDate}</lastBuildDate>`,
+    ...items,
+    '  </channel>',
+    '</rss>',
+    ''
+  ].join('\n')
+}
+
 /** 社交卡片图：首页与非文章页用默认图，文章按所属大组换色换标题。 */
 const ogGroups: Record<string, string> = {
   languages: '语言与标准',
@@ -176,9 +229,29 @@ function ogKey(page: string): string {
   return group && ogGroups[group.id] ? group.id : 'default'
 }
 
-function ogImage(page: string): { url: string; alt: string } {
+/** 有稳定访问的文章单独出图，其余继续用专题图。 */
+const articleCovers: Record<string, string> = {
+  '/articles/算法/算法基本思想之贪心算法': 'greedy-algorithm',
+  '/articles/webgl/13、WebGL之多个纹理贴图': 'webgl-multiple-textures',
+  '/articles/webpack/webpack解决了什么问题？': 'webpack-problems',
+  '/articles/python/Python 后端全栈学习路线': 'python-backend-roadmap',
+  '/articles/算法/数据结构和算法基础知识总结': 'data-structures-algorithms',
+  '/articles/算法/算法基本思想之动态规划': 'dynamic-programming',
+  '/articles/算法/leetcode之树专题': 'leetcode-tree',
+  '/articles/es6/es6数组flat方法的代码实现': 'es6-array-flat',
+  '/articles/javascript/13、javascript之闭包': 'javascript-closure'
+}
+
+function ogImage(page: string, title: string): { url: string; alt: string } {
   const key = ogKey(page)
   const isEn = page.startsWith('en/')
+  const cover = articleCovers[sitemapPath(page)]
+  if (cover) {
+    return {
+      url: new URL(`${canonicalBasePath}/image/og/articles/${cover}.jpg`, siteUrl).href,
+      alt: `${title} · ${siteTitle}`
+    }
+  }
   return {
     url: new URL(`${canonicalBasePath}/image/og/${isEn ? 'og-en-default' : `og-${key}`}.jpg`, siteUrl).href,
     alt: key === 'default'
@@ -244,7 +317,7 @@ export default defineConfig({
     const title = pageData.title || siteData.title
     const isEn = page.startsWith('en/')
     const frontmatter = pageData.frontmatter as Record<string, unknown>
-    const article = page.startsWith('articles/') && !/(^|\/)index\.md$/i.test(page)
+    const article = page.startsWith('articles/') && !/(^|\/)(?:index|README)\.md$/i.test(page)
     const published = isoDate(frontmatter.date)
     const updated = isoDate(frontmatter.updated) || published
     // 渲染阶段记录日期，sitemap 生成在渲染之后，可直接复用。
@@ -253,10 +326,11 @@ export default defineConfig({
     const tags = Array.isArray(frontmatter.tags)
       ? frontmatter.tags
       : typeof frontmatter.tags === 'string' ? [frontmatter.tags] : []
-    const cover = ogImage(page)
+    const cover = ogImage(page, title)
     const head: HeadConfig[] = [
       ['meta', { name: 'description', content: description }],
       ['link', { rel: 'canonical', href: canonical }],
+      ['link', { rel: 'alternate', type: 'application/rss+xml', title: `${siteTitle} RSS`, href: feedUrl }],
       ['meta', { property: 'og:type', content: article ? 'article' : 'website' }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
@@ -294,29 +368,39 @@ export default defineConfig({
     if (page === 'index.md' || page === 'en/index.md') {
       head.push(jsonLd({
         '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: siteData.title,
-        url: isEn ? new URL(`${canonicalBasePath}/en/`, siteUrl).href : homeUrl,
-        description,
-        inLanguage: isEn ? 'en' : 'zh-CN'
+        // 首页用 @graph 一次声明站点、组织、作者，WebSite 只出现一次。
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': websiteId,
+            name: siteData.title,
+            url: isEn ? new URL(`${canonicalBasePath}/en/`, siteUrl).href : homeUrl,
+            description,
+            inLanguage: isEn ? 'en' : 'zh-CN',
+            publisher: { '@id': organizationLd['@id'] }
+          },
+          organizationLd,
+          authorLd
+        ]
       }))
     }
     if (article) {
       const category = articleCategory(page)
+      feedEntries.push({ title, description, link: canonical, published, updated, tags: tags.map(String) })
       head.push(jsonLd({
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: title,
         description,
         url: canonical,
-        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        mainEntityOfPage: canonical,
         inLanguage: 'zh-CN',
         image: [cover.url],
         ...(published ? { datePublished: published } : {}),
         ...(updated ? { dateModified: updated } : {}),
-        author: { '@type': 'Person', name: 'tangjie', url: 'https://github.com/tangjie-93' },
-        publisher: { '@type': 'Organization', name: siteTitle, url: homeUrl },
-        isPartOf: { '@type': 'Blog', name: siteTitle, url: articleIndexUrl },
+        author: authorLd,
+        publisher: organizationLd,
+        isPartOf: { '@id': websiteId },
         ...(tags.length ? { keywords: tags.join(', ') } : {}),
         ...(category ? { articleSection: categoryLabel(category) } : {})
       }), jsonLd(breadcrumbLd(page, title, canonical)))
@@ -336,6 +420,9 @@ export default defineConfig({
   buildEnd(siteConfig) {
     const sitemapUrl = new URL(`${canonicalBasePath}/sitemap.xml`, siteUrl).href
     writeFileSync(join(siteConfig.outDir, 'robots.txt'), `User-agent: *\nDisallow: /api/\nAllow: /\n\nSitemap: ${sitemapUrl}\n`)
+    writeFileSync(join(siteConfig.outDir, 'feed.xml'), buildFeed())
+    // IndexNow 要求 key 文件放在站点根目录，用于校验推送方拥有该域名。
+    writeFileSync(join(siteConfig.outDir, `${indexNowKey}.txt`), indexNowKey)
   },
   srcExclude: ['public/**'],
   postRender(context) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DEFAULT_ANALYTICS_ORIGIN, isTrackablePath, normalizeTrackPath, resolveAnalyticsOrigin } from './analytics.ts'
+import { normalizePagePath } from '../../../functions/api/_utils.ts'
 
 test('analytics reports to Cloudflare from every deployment platform', () => {
     assert.equal(resolveAnalyticsOrigin({ hostname: 'tangjie-blog.pages.dev', pathname: '/' }), '')
@@ -13,7 +14,7 @@ test('analytics reports to Cloudflare from every deployment platform', () => {
 })
 
 test('tracked paths drop the GitHub Pages base and private pages', () => {
-    assert.equal(normalizeTrackPath('/blog/articles/vue/x.html', '/blog/'), '/articles/vue/x.html')
+    assert.equal(normalizeTrackPath('/blog/articles/vue/x.html', '/blog/'), '/articles/vue/x')
     assert.equal(normalizeTrackPath('/blog/', '/blog/'), '/')
     assert.equal(normalizeTrackPath('/blog', '/blog/'), '/')
     assert.equal(normalizeTrackPath('/timeline/', '/'), '/timeline/')
@@ -23,4 +24,17 @@ test('tracked paths drop the GitHub Pages base and private pages', () => {
     assert.equal(isTrackablePath('/stats/'), false)
     assert.equal(isTrackablePath('/stats'), false)
     assert.equal(isTrackablePath('/404.html'), false)
+})
+
+test('tracked paths keep one key per page', () => {
+    assert.equal(normalizeTrackPath('/articles/vue/x.html', '/'), '/articles/vue/x')
+    assert.equal(normalizeTrackPath('/articles/index.html', '/'), '/articles/')
+    assert.equal(normalizeTrackPath('/index.html', '/'), '/')
+    assert.equal(normalizeTrackPath('/articles/x?from=home#top', '/'), '/articles/x')
+    assert.equal(normalizePagePath('/blog/articles/vue/x.html'), '/articles/vue/x')
+    assert.equal(normalizePagePath('/articles/index.html'), '/articles/')
+    assert.equal(normalizePagePath('/blog'), '/')
+    assert.equal(normalizePagePath('/go/stripe-pricing'), '/go/stripe-pricing')
+    assert.equal(normalizePagePath('articles/x'), '')
+    assert.equal(normalizePagePath(''), '')
 })

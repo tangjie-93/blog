@@ -1,4 +1,4 @@
-import { cfProperties, clean, clientIp, dayKey, empty, json, looksLikeBot, type Env } from './_utils'
+import { cfProperties, clean, clientIp, dayKey, empty, json, looksLikeBot, normalizePagePath, type Env } from './_utils'
 
 interface TrackBody {
     path?: unknown
@@ -26,8 +26,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         return json({ error: 'invalid_json' }, 400)
     }
 
-    const path = clean(body.path, 240)
-    if (!path.startsWith('/')) return json({ error: 'invalid_path' }, 400)
+    const path = normalizePagePath(body.path)
+    if (!path) return json({ error: 'invalid_path' }, 400)
 
     const visitor = clean(body.visitor, 64)
     const now = Date.now()
