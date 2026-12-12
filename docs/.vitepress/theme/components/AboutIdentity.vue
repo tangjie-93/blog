@@ -61,7 +61,7 @@
                         <div><dt>{{ tr('起始') }}</dt><dd>{{ startYear }}</dd><span v-if="!isEn">年</span></div>
                         <div><dt>{{ tr('最近') }}</dt><dd>{{ latestYear }}</dd><span v-if="!isEn">年</span></div>
                     </dl>
-                    <p class="about-panel__foot">{{ tr('数据来自文章归档，构建期静态注入。') }}</p>
+                    <p class="about-panel__foot">{{ tr('数据来自文章归档，构建期静态注入。') }}<a class="about-panel__link" :href="withBase('/stats/')">{{ tr('查看访问统计') }} →</a></p>
                 </section>
             </aside>
         </div>
@@ -70,6 +70,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
 import { createTagCatalog } from '../tags'
 import { uniqueArticles } from '../blog'
@@ -289,6 +290,8 @@ onBeforeUnmount(() => media?.removeEventListener('change', onMotionChange))
 .about-stats dd { display: inline; margin: 0; color: var(--vp-c-text-1); font: 700 24px/1.2 var(--vp-font-family-mono); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 .about-stats span { margin-left: 4px; color: var(--vp-c-text-3); font-size: 10px; }
 .about-panel__foot { margin-top: 12px !important; color: var(--vp-c-text-3) !important; font-size: 11px !important; }
+.about-panel__link { display: inline-block; margin-left: 8px; color: var(--vp-c-brand-1); font-size: 11px; text-decoration: none; }
+.about-panel__link:hover { text-decoration: underline; }
 
 @keyframes about-spin { to { transform: rotate(360deg); } }
 @keyframes about-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }

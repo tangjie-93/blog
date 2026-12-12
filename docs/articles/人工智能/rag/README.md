@@ -92,6 +92,8 @@ import RagDemoFlow from '../../../.vitepress/theme/components/RagDemoFlow.vue'
 - `ask` 做余弦召回、阈值过滤、编号证据、带引用回答，证据不足时拒答；
 - 自带单元测试，用假客户端隔离网络。
 
+示例语料是两份虚构制度：[`data/hr-policy.md`](./examples/data/hr-policy.md) 和 [`data/security-policy.md`](./examples/data/security-policy.md)，可以直接打开对照，也可以换成自己的资料重跑一遍。
+
 **先看代码从哪里开始执行：** 两个子命令通过 `index.json` 衔接，建索引与问答不是同一次运行。
 
 <RagDemoFlow />

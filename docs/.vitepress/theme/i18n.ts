@@ -239,6 +239,7 @@ const EN_TEXT: Record<string, string> = {
     '最近': 'Latest',
     '年': 'yr',
     '数据来自文章归档，构建期静态注入。': 'Data comes from the article archive and is injected at build time.',
+    '查看访问统计': 'View visit stats',
     'Vue / 组件化': 'Vue / Components',
     'WebGL / 可视化': 'WebGL / Visualization',
     'AI 应用': 'AI Applications',
