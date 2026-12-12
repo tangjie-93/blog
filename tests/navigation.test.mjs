@@ -47,7 +47,7 @@ test('grouped article sources keep legacy routes, nested paths and README indexe
 test('indie development has its own group, topic index and migrated article navigation', () => {
   const indie = articleGroups.find(group => group.id === 'indie')
   assert.equal(indie.text, '独立开发与出海')
-  assert.deepEqual(indie.categories, ['going-global'])
+  assert.deepEqual(indie.categories, ['going-global', 'monetization'])
   assert.ok(!articleGroups.find(group => group.id === 'ai').categories.includes('going-global'))
   assert.equal(articleSourcePath('going-global'), '独立开发与出海/going-global')
   assert.equal(rewriteArticlePath('articles/独立开发与出海/going-global/README.md'), 'articles/going-global/index.md')

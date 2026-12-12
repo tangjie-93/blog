@@ -197,7 +197,7 @@
 | 跳转方式 | `302` + `x-robots-tag: noindex` + `cache-control: no-store` |
 | 容错 | 写库失败仍然跳转，统计不能挡住用户 |
 | 统计接口 | `/api/stats` 新增 `affiliate: [{ slug, clicks }]`；`PV`/`UV` 已排除 `/go/%` |
-| 链接写法 | `https://tangjie-blog.pages.dev/go/<slug>`，必须是绝对地址 |
+| 链接写法 | `https://jamestang.cn/go/<slug>`，必须是绝对地址 |
 
 判定口径：**点击率 = 该文章带来的 `/go/` 点击 / 该文章 `UV`**，低于 0.5% 就换位置，不是加链接。
 
@@ -398,6 +398,42 @@
 - 披露放在同一段最后一句，读者在同一屏内就能看到"这是推广链接"，不需要跳转或展开。
 
 待验证：部署后确认 `302` 的 `Location` 带 `referralCode=DXJMp6`；真实归因要等第一个访客，7 天后看 `Railway` 后台的 `Referrals` 是否大于 0。
+
+---
+
+## 11. 数据与收益的查看节奏
+
+数据分三层，频率不同，不要混在一起看。
+
+| 频率 | 看什么 | 在哪看 |
+| --- | --- | --- |
+| 每天 | 外链点击次数 | https://jamestang.cn/stats/ 底部的「外链点击」区块 |
+| 每周 | 哪篇文章带来了点击 | `D1` 按 `referrer` 聚合（命令见下） |
+| 有收益后 | 注册数与佣金 | https://railway.com/dashboard → `Settings` → `Referrals` |
+
+按文章归因的命令：
+
+```bash
+pnpm exec wrangler d1 execute tangjie-analytics --remote --command \
+  "SELECT referrer, COUNT(*) AS clicks FROM visits WHERE page LIKE '/go/%' AND is_bot = 0 GROUP BY referrer ORDER BY clicks DESC"
+```
+
+点击率 = 该文章的 `/go/` 点击 ÷ 该文章 `UV`（`UV` 在统计页「热门页面」里）。
+
+### 11.1 怎么读这些数
+
+| 现象 | 说明什么 | 动作 |
+| --- | --- | --- |
+| 点击为 0 | 位置没流量，或读者不关心 | 换位置，不要靠加链接解决 |
+| 有点击、`Referrals` 为 0 | 落地页或引导语没说服力 | 改那句话或换落地页 |
+| 点击率低于 0.5% | 插入点选错了 | 往更靠前的决策点挪 |
+| 有点击也有注册 | 方向成立 | 复制到第 2、3 批的其他文章 |
+
+### 11.2 三条纪律
+
+1. **新链路上线前 3 天不要下结论**。爬虫重抓和读者回访都有延迟。
+2. **先看点击率，再看绝对数**。一篇流量 3000 的文章 10 次点击，不如一篇流量 200 的文章 8 次点击。
+3. **没有数据不等于失败**。两周内所有链接都是 0 点击，说明是渠道问题（博客对这些人没有影响力），不是插入点问题，这时该换的是渠道而不是位置。
 
 ### 10.4 一个原则
 
