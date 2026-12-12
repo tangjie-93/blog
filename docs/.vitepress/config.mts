@@ -24,6 +24,19 @@ const siteDescription = '记录前端学习与实践，分享 JavaScript、Vue�
 const enSiteTitle = 'Tangjie Blog'
 const enSiteDescription = 'Notes on frontend engineering, AI applications, and building products.'
 
+/**
+ * 站长平台验证标签。token 通过构建环境变量注入，仓库里不落具体值；
+ * 变量为空时整条标签不输出，避免各站点带上别人的验证串。
+ */
+const verificationHead: HeadConfig[] = [
+  ['VITEPRESS_GOOGLE_SITE_VERIFICATION', 'google-site-verification'],
+  ['VITEPRESS_BING_SITE_VERIFICATION', 'msvalidate.01'],
+  ['VITEPRESS_BAIDU_SITE_VERIFICATION', 'baidu-site-verification']
+]
+  .map(([env, name]) => [process.env[env]?.trim() || '', name] as const)
+  .filter(([value]) => value)
+  .map(([value, name]) => ['meta', { name, content: value }])
+
 /** 折叠 Markdown 与 HTML 噪音，只保留一段可读的纯文本。 */
 function plainText(value: string): string {
   return value
@@ -348,6 +361,7 @@ export default defineConfig({
       ['meta', { name: 'twitter:image', content: cover.url }],
       ['meta', { name: 'twitter:image:alt', content: cover.alt }]
     ]
+    head.push(...verificationHead)
     if (article && published) head.push(['meta', { property: 'article:published_time', content: published }])
     if (article && updated) head.push(['meta', { property: 'article:modified_time', content: updated }])
     for (const tag of tags.slice(0, 4)) head.push(['meta', { property: 'article:tag', content: String(tag) }])
