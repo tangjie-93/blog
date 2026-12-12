@@ -12,7 +12,7 @@ const TARGETS: Record<string, string> = {
     'paddle-pricing': 'https://www.paddle.com/pricing',
     'stripe-pricing': 'https://stripe.com/pricing',
     neon: 'https://neon.com/pricing',
-    railway: 'https://railway.com/pricing',
+    railway: 'https://railway.com?referralCode=DXJMp6',
     digitalocean: 'https://www.digitalocean.com/pricing',
     runpod: 'https://www.runpod.io/pricing',
     langfuse: 'https://langfuse.com/pricing',
