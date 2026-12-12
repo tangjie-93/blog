@@ -6,7 +6,7 @@ import * as Vue from 'vue'
 import { parse, compileScript } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import { mapPosts } from '../docs/.vitepress/theme/blog.ts'
-import { articleTagLink, relatedArticles } from '../docs/.vitepress/theme/articleDiscovery.ts'
+import { articleTagLink, relatedArticles, topicArticles } from '../docs/.vitepress/theme/articleDiscovery.ts'
 
 const source = readFileSync(new URL('../docs/.vitepress/theme/components/ArticleConnections.vue', import.meta.url), 'utf8')
 const { descriptor, errors } = parse(source)
@@ -41,6 +41,19 @@ test('isolated articles do not display fabricated recommendations', async () => 
   }))
   assert.doesNotMatch(html, /<h2>|共同标签|article-connections__list/)
   assert.match(html, /返回文章库/)
+})
+
+test('topic indexes list their own articles in reading order and skip the index itself', () => {
+  const posts = mapPosts([
+    { url: '/articles/vue/10、响应式.html', frontmatter: { title: '响应式' } },
+    { url: '/articles/vue/2、this.html', frontmatter: { title: 'this' } },
+    { url: '/articles/vue/README.html', frontmatter: { title: 'Vue' } },
+    { url: '/articles/react/1、jsx.html', frontmatter: { title: 'JSX' } },
+  ])
+  assert.deepEqual(topicArticles(posts, 'vue').map(post => decodeURI(post.url)), [
+    '/articles/vue/2、this.html', '/articles/vue/10、响应式.html',
+  ])
+  assert.deepEqual(topicArticles(posts, ''), [])
 })
 
 test('article library wires search, tag filters, reset and the existing full-text search', () => {

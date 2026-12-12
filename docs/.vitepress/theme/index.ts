@@ -25,6 +25,7 @@ import ArticleDates from './components/ArticleDates.vue'
 import ArticleConnections from './components/ArticleConnections.vue'
 import ArticleReadingCabin from './components/ArticleReadingCabin.vue'
 import ArticleBreadcrumb from './components/ArticleBreadcrumb.vue'
+import TopicArticles from './components/TopicArticles.vue'
 import { data as posts } from '../posts.data'
 import { getPostPageUrl } from './blog'
 import Tags from './components/Tags.vue'
@@ -97,6 +98,7 @@ export default {
         app.provide(ID_INJECTION_KEY, { prefix: 1024, current: 0 })
         app.provide(ZINDEX_INJECTION_KEY, { current: 0 })
         app.component('BlogList', BlogList)
+        app.component('TopicArticles', TopicArticles)
         app.component('Tags', Tags)
         app.component('Valine', Valine)
         app.component('HomePage', HomePage)

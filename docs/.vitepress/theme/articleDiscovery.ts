@@ -61,6 +61,29 @@ export function articleTagLink(tag: string): string {
 }
 
 /**
+ * 专题首页正文里的文章目录：限定同一专题、排除专题首页，按文件名数字前缀排序与侧栏一致。
+ * @param posts 正式文章集合。
+ * @param category 专题名（文章 URL 的第二段）。
+ * @returns 该专题的文章，按侧栏阅读顺序排列；无匹配时返回空数组。
+ */
+export function topicArticles(posts: readonly BlogPost[], category: string): BlogPost[] {
+    if (!category) return []
+    const seen = new Set<string>()
+    return posts.filter(post => {
+        if (postCategory(post.url) !== category) return false
+        if (/\/$|\/(?:README|index)(?:\.html)?$/.test(post.url)) return false
+        if (seen.has(post.url)) return false
+        seen.add(post.url)
+        return true
+    }).sort((a, b) => articleFileName(a.url).localeCompare(articleFileName(b.url), 'zh-CN', { numeric: true }))
+}
+
+/** 按文件名排序，避免日期先行打乱专题内约定的阅读顺序。 */
+function articleFileName(url: string): string {
+    return decodeURI(url.split('/').pop() || '')
+}
+
+/**
  * 依据共同标签和同一专题推荐文章；排除自身、目录页及重复项，不强行推荐无关内容。
  * @param posts 正式文章集合。
  * @param current 当前文章。
