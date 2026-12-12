@@ -8,6 +8,7 @@ interface Counts { pv: number; uv: number }
 interface TrendDay extends Counts { day: string }
 interface PageRow extends Counts { page: string }
 interface ReferrerRow { referrer: string; pv: number }
+interface AffiliateRow { slug: string; clicks: number }
 interface VisitRow {
     created_at: number
     page: string
@@ -28,6 +29,7 @@ interface StatsResponse {
     trend: TrendDay[]
     pages: PageRow[]
     referrers: ReferrerRow[]
+    affiliate?: AffiliateRow[]
     visits: { total: number; limit: number; offset: number; rows: VisitRow[] } | null
 }
 
@@ -119,6 +121,21 @@ const trendSeries = computed(() => {
 })
 
 const pageMax = computed(() => Math.max(1, data.value?.pages[0]?.pv ?? 1))
+
+const AFFILIATE_LABELS: Record<string, string> = {
+    'ahrefs-keyword': 'Ahrefs 关键词工具',
+    'ahrefs-pricing': 'Ahrefs 定价',
+    'bing-webmaster': 'Bing Webmaster Tools',
+    'paddle-pricing': 'Paddle 定价',
+    'stripe-pricing': 'Stripe 定价',
+}
+
+/** 跳转 slug 的展示名，未登记的 slug 直接显示原文，方便新增时先看数据。 */
+function affiliateLabel(slug: string): string {
+    return AFFILIATE_LABELS[slug] ?? slug
+}
+
+const affiliateRows = computed(() => [...(data.value?.affiliate ?? [])].sort((left, right) => right.clicks - left.clicks))
 
 const weekPv = computed(() => trendSeries.value.slice(-7).reduce((sum, day) => sum + day.pv, 0))
 
@@ -271,6 +288,20 @@ onMounted(() => {
                     </ol>
                 </section>
             </div>
+
+            <section v-if="data.affiliate" class="visit-stats__panel">
+                <header>
+                    <h2>外链点击</h2>
+                    <p>近 {{ data.days }} 天 · 不计入站点浏览量</p>
+                </header>
+                <ol class="visit-stats__affiliate">
+                    <li v-for="item in affiliateRows" :key="item.slug">
+                        <span>{{ affiliateLabel(item.slug) }}</span>
+                        <em>{{ item.clicks }}</em>
+                    </li>
+                    <li v-if="!affiliateRows.length" class="is-empty">这个时间段还没有外链点击。</li>
+                </ol>
+            </section>
 
             <section v-if="data.visits" class="visit-stats__panel">
                 <header>
@@ -435,6 +466,17 @@ onMounted(() => {
 .visit-stats__referrers li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--blog-border); font-size: 13px; }
 .visit-stats__referrers span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visit-stats__referrers em { font: 12px/1.5 var(--vp-font-family-mono); color: var(--vp-c-text-3); font-style: normal; }
+.visit-stats__affiliate { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.visit-stats__affiliate li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--blog-border);
+}
+.visit-stats__affiliate span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-stats__affiliate em { font: 11px/1.6 var(--vp-font-family-mono); color: var(--vp-c-text-3); font-style: normal; }
+.visit-stats__affiliate li.is-empty { display: block; border-bottom: 0; color: var(--vp-c-text-3); font-size: 13px; }
 .visit-stats__table-wrap { overflow-x: hidden; }
 .visit-stats__table-wrap table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .visit-stats__table-wrap th {
