@@ -447,9 +447,14 @@ export default defineConfig({
       return `<img alt="${alt}"${attrs}>`
     })
   },
+  /**
+   * 写出本站抓取规则和随构建域名变化的 Sitemap 地址，并生成订阅和索引验证文件。
+   * @param siteConfig 构建配置，使用其中的输出目录。
+   */
   buildEnd(siteConfig) {
     const sitemapUrl = new URL(`${canonicalBasePath}/sitemap.xml`, siteUrl).href
-    writeFileSync(join(siteConfig.outDir, 'robots.txt'), `User-agent: *\nDisallow: /api/\nAllow: /\n\nSitemap: ${sitemapUrl}\n`)
+    const robotsRules = readFileSync(new URL('./robots-rules.txt', import.meta.url), 'utf8').trimEnd()
+    writeFileSync(join(siteConfig.outDir, 'robots.txt'), `${robotsRules}\n\nSitemap: ${sitemapUrl}\n`)
     writeFileSync(join(siteConfig.outDir, 'feed.xml'), buildFeed())
     // IndexNow 要求 key 文件放在站点根目录，用于校验推送方拥有该域名。
     writeFileSync(join(siteConfig.outDir, `${indexNowKey}.txt`), indexNowKey)
