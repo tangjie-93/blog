@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { RAG_READING_PATH } from '../../../../src/ragReadingPath'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { data as allPosts } from '../../posts.data'
 import ArticleNebula from './ArticleNebula.vue'
@@ -9,7 +8,6 @@ import BlogList from './BlogList.vue'
 import { parseArticleFilters, serializeArticleFilters } from '../articleDiscovery'
 import type { PostYearFilter } from '../blog'
 import { uniqueArticles } from '../blog'
-import { createTagCatalog } from '../tags'
 import { useI18n } from '../i18n'
 
 const { tr } = useI18n()
@@ -27,8 +25,7 @@ const groupIcons: Record<string, string> = {
     source: 'M6 6v12m0-9h8a4 4 0 0 0 4-4M4 4h4v4H4zM4 16h4v4H4zM16 2h4v4h-4z',
     indie: 'M14 3h7v7m0-7L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
 }
-const { site, theme } = useData()
-const ragStartUrl = withBase(encodeURI(RAG_READING_PATH[0].path) + (site.value.cleanUrls ? '' : '.html'))
+const { theme } = useData()
 /** 复用真实导航入口；没有目录首页的旧专题回退到已配置的首篇文章。 */
 function categoryHome(category: string): string {
     const groups = theme.value.sidebar?.[`/articles/${category}/`]
@@ -42,8 +39,6 @@ const selectedTag = ref('')
 const selectedYear = ref<PostYearFilter>('all')
 /** 星图悬停的文章，用于在列表里高亮同一张卡片。 */
 const highlightedUrl = ref('')
-const tagOptions = createTagCatalog(posts).entries
-const hasFilters = computed(() => Boolean(query.value || selectedTag.value || selectedGroup.value || selectedCategory.value))
 const activeGroup = computed(() => articleGroups.find(group => group.id === selectedGroup.value))
 const title = computed(() => selectedCategory.value
     ? tr(categoryLabels[selectedCategory.value] || selectedCategory.value)
@@ -69,28 +64,22 @@ function restore(): void {
     query.value = filters.query
     selectedTag.value = filters.tag
 }
-/** 清除所有文章库筛选，年份等列表内部状态由重新挂载一并恢复。 */
+/** 返回全部文章，清除链接带入的搜索、标签和当前年份筛选。 */
 function resetFilters(): void {
     select('')
     query.value = ''
     selectedTag.value = ''
     selectedYear.value = 'all'
     highlightedUrl.value = ''
-    resetKey.value++
 }
 /** 点星团只切换专题，保留当前的搜索与标签条件。 */
 function selectGroup(group: string): void {
     select(group, '')
 }
-/** 年份条与工具栏下拉共用一份状态，任何一侧变更都会同步另一侧。 */
+/** 将星图选中的年份同步给文章列表，并清除旧的悬停高亮。 */
 function selectYear(value: PostYearFilter): void {
     selectedYear.value = value
     highlightedUrl.value = ''
-}
-const resetKey = ref(0)
-/** 复用 VitePress 现有的全文搜索入口，不重复下载一份正文索引。 */
-function openFullTextSearch(): void {
-    document.querySelector<HTMLButtonElement>('.VPNavBarSearch .DocSearch-Button')?.click()
 }
 watch([selectedGroup, selectedCategory, query, selectedTag], syncUrl)
 onMounted(() => { restore(); window.addEventListener('popstate', restore) })
@@ -102,25 +91,12 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
         <aside class="library-sidebar" :aria-label="tr('技术分类')">
             <div class="library-sidebar__heading"><span>LIBRARY</span><strong>{{ tr('按方向探索') }}</strong></div>
             <nav class="library-groups" :aria-label="tr('选择文章大类')">
-                <button type="button" class="blog-choice" :aria-pressed="!selectedGroup" @click="select('')"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg><span>{{ tr('全部文章') }}</span><small>{{ posts.length }}</small></button>
+                <button type="button" class="blog-choice" :aria-pressed="!selectedGroup && !query && !selectedTag && selectedYear === 'all'" @click="resetFilters"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg><span>{{ tr('全部文章') }}</span><small>{{ posts.length }}</small></button>
                 <button v-for="group in articleGroups" :key="group.id" type="button" class="blog-choice" :aria-pressed="selectedGroup === group.id" @click="select(group.id)"><svg class="library-group-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="groupIcons[group.id]" /></svg><span>{{ tr(group.text) }}</span><small>{{ count(group.categories) }}</small></button>
             </nav>
             <p class="library-sidebar__hint">{{ tr('分类找方向，搜索找问题。') }}</p>
         </aside>
         <main class="library-content" :aria-label="`${title} · ${tr('文章浏览')}`">
-            <div class="library-search" role="search" :aria-label="tr('筛选文章')">
-                <input v-model="query" class="library-search__input" type="search" :aria-label="tr('搜索文章标题、摘要或标签')" :placeholder="tr('搜索标题、摘要或标签，多个关键词用空格分隔…')" />
-                <select v-model="selectedTag" class="library-search__tag" :aria-label="tr('按知识标签筛选')">
-                    <option value="">{{ tr('全部标签') }}</option>
-                    <option v-if="selectedTag && !tagOptions.some(tag => tag.name === selectedTag)" :value="selectedTag">{{ selectedTag }}</option>
-                    <option v-for="tag in tagOptions" :key="tag.name" :value="tag.name">{{ tag.name }} · {{ tag.count }}</option>
-                </select>
-                <button v-if="hasFilters" type="button" @click="resetFilters">{{ tr('清除筛选') }}</button>
-                <button type="button" @click="openFullTextSearch">{{ tr('搜索正文') }} <span aria-hidden="true">↗</span></button>
-            </div>
-            <div v-if="(!selectedGroup || selectedGroup === 'ai') && (!selectedCategory || selectedCategory === 'rag') && !query && !selectedTag" class="library-reading-path">
-                <a :href="ragStartUrl">{{ tr('RAG 实战：从最小实现到排障') }} <span aria-hidden="true">↗</span></a>
-            </div>
             <ArticleNebula
                 :posts="posts"
                 :group="selectedGroup"
@@ -132,18 +108,13 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
                 @year="selectYear"
                 @preview="highlightedUrl = $event"
             />
-            <BlogList fit-screen :title="title" :group="selectedGroup" :category="selectedCategory" :key="resetKey" :query="query" :tag="selectedTag" :year="selectedYear" :highlight="highlightedUrl" @update:year="selectYear">
+            <BlogList fit-screen :group="selectedGroup" :category="selectedCategory" :query="query" :tag="selectedTag" :year="selectedYear" :highlight="highlightedUrl">
                 <template v-if="activeGroup" #toolbar>
-                    <div class="library-toolbar-content">
-                        <div class="library-topics" role="group" :aria-label="tr('选择具体专题')">
-                            <button type="button" class="blog-choice" :aria-pressed="!selectedCategory" @click="select(selectedGroup)">{{ tr('全部') }}</button>
-                            <div v-for="category in activeGroup.categories" :key="category" class="library-topic" :class="{ 'is-selected': selectedCategory === category }">
-                                <button type="button" class="blog-choice" :aria-pressed="selectedCategory === category" @click="select(selectedGroup, category)">{{ tr(categoryLabels[category] || category) }}</button>
-                                <a v-if="categoryHome(category)" class="library-topic__home" :href="withBase(categoryHome(category))" :aria-label="`${tr(categoryLabels[category] || category)} ${tr('专题首页')}`" :title="`${tr('打开')} ${tr(categoryLabels[category] || category)} ${tr('专题首页')}`"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                            </div>
-                        </div>
-                        <div v-if="activeGroup.resources?.length" class="library-resources">
-                            <a v-for="resource in activeGroup.resources" :key="resource.link" :href="withBase(resource.link)" :title="tr(resource.description)">{{ tr(resource.text) }} <span aria-hidden="true">↗</span></a>
+                    <div class="library-topics" role="group" :aria-label="tr('选择具体专题')">
+                        <button type="button" class="blog-choice" :aria-pressed="!selectedCategory" @click="select(selectedGroup)">{{ tr('全部') }}</button>
+                        <div v-for="category in activeGroup.categories" :key="category" class="library-topic" :class="{ 'is-selected': selectedCategory === category }">
+                            <button type="button" class="blog-choice" :aria-pressed="selectedCategory === category" @click="select(selectedGroup, category)">{{ tr(categoryLabels[category] || category) }}</button>
+                            <a v-if="categoryHome(category)" class="library-topic__home" :href="withBase(categoryHome(category))" :aria-label="`${tr(categoryLabels[category] || category)} ${tr('专题首页')}`" :title="`${tr('打开')} ${tr(categoryLabels[category] || category)} ${tr('专题首页')}`"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                         </div>
                     </div>
                 </template>
@@ -155,7 +126,7 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
 <style scoped>
 .article-library {
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: 256px minmax(0, 1fr);
     width: 100%;
     max-width: var(--blog-page-max-width);
     margin: 0 auto;
@@ -172,29 +143,15 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
         display: grid; gap: 6px;
         & button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 11px 12px; border-radius: 9px; text-align: left; font-size: 15px; line-height: 1.5; cursor: pointer; }
         & .library-group-icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-        & button > span { flex: 1; min-width: 0; white-space: normal; }
+        & button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         & small { min-width: 26px; text-align: right; color: var(--blog-muted); font: 12px/1.5 var(--vp-font-family-mono); font-variant-numeric: tabular-nums; }
         & button[aria-pressed='true'] small { color: inherit; }
     }
     & .library-sidebar__hint { font-size: 12px; color: var(--blog-muted); margin: 24px 12px 0; line-height: 1.8; }
     & .library-content { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-top: 20px; }
-    & .library-search {
-        display: flex; align-items: center; flex-shrink: 0; flex-wrap: wrap; gap: 8px; padding: 0 var(--blog-page-gutter) 14px;
-        & input, & select { min-width: 0; min-height: 42px; border: 1px solid var(--blog-border); border-radius: 8px; padding: 8px 12px; background: var(--blog-panel); color: var(--vp-c-text-1); font: inherit; font-size: 13px; }
-        & input { flex: 1 1 260px; }
-        & input::placeholder { color: var(--blog-muted); }
-        & select { width: 170px; }
-        & button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--blog-border); border-radius: 8px; color: var(--vp-c-text-2); font-size: 13px; cursor: pointer; }
-        & button:hover { color: var(--vp-c-brand-1); background: var(--blog-hover-bg); }
-    }
-    & .library-reading-path {
-        flex-shrink: 0; margin: 0 var(--blog-page-gutter) 10px; font-size: 13px;
-        & a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--vp-c-brand-1); }
-        & a:hover { text-decoration: underline; }
-    }
-    & .library-toolbar-content { display: flex; flex-shrink: 0; align-items: center; gap: 16px; }
     & .library-topics {
-        display: flex; gap: 6px; white-space: nowrap;
+        display: flex; flex-shrink: 0; gap: 6px; white-space: nowrap;
+        @media (max-width: 640px) { flex-wrap: wrap; max-width: 100%; }
         & button { min-height: 34px; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
     }
     & .library-topic {
@@ -205,11 +162,6 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
     & .library-topic__home {
         display: inline-flex; align-items: center; justify-content: center; align-self: stretch; min-width: 32px; border-left: 1px solid var(--blog-border); border-radius: 0 7px 7px 0; color: var(--vp-c-brand-1); transition: background-color 160ms ease;
         &:hover { background: var(--vp-c-brand-soft); }
-    }
-    & .library-resources {
-        display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto;
-        & a { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border-radius: 6px; color: var(--vp-c-brand-1); font-size: 12px; white-space: nowrap; transition: background-color 160ms ease; }
-        & a:hover { background: var(--vp-c-brand-soft); }
     }
     @media (min-width: 900px) and (min-height: 640px) {
         grid-template-rows: minmax(0, 1fr);

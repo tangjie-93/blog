@@ -26,7 +26,6 @@ export interface BlogSourcePost {
 }
 
 export interface BlogListProps {
-    title?: string
     tag?: string
     type?: string
     query?: string

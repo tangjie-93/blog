@@ -12,7 +12,7 @@
             </p>
         </div>
         <div v-if="years.length" class="article-nebula__years" role="group" :aria-label="tr('按创建年份筛选文章')">
-            <button v-for="item in years" :key="item.value" type="button" class="article-nebula__year" :class="{ 'is-empty': !item.count }" :disabled="!item.count" :aria-pressed="item.value === year" :aria-label="isEn ? `${item.label}: ${item.count} articles` : `${item.label} 年，${item.count} 篇文章`" :title="`${item.label} · ${item.count} ${isEn ? 'articles' : '篇'}`" @click="toggleYear(item.value)">
+            <button v-for="item in years" :key="item.value" type="button" class="article-nebula__year" :class="{ 'is-empty': !item.count }" :disabled="!item.count && item.value !== year" :aria-pressed="item.value === year" :aria-label="item.count ? (isEn ? `${item.label}: ${item.count} articles` : `${item.label} 年，${item.count} 篇文章`) : item.label" :title="item.count ? `${item.label} · ${item.count} ${isEn ? 'articles' : '篇'}` : undefined" @click="toggleYear(item.value)">
                 <span class="article-nebula__bar"><i :style="{ height: `${item.height}%` }" /></span><span>{{ item.label }}</span>
             </button>
         </div>
@@ -58,7 +58,6 @@ interface NebulaStar {
     homeY: number
     size: number
     phase: number
-    returning: boolean
 }
 
 interface NebulaCluster {
@@ -109,7 +108,6 @@ for (const post of props.posts) {
         x: 0, y: 0, homeX: 0, homeY: 0,
         size: 1.1 + Math.min(2.3, post.tags.length * .28),
         phase: random01(`phase:${post.url}`) * Math.PI * 2,
-        returning: false,
     })
 }
 const clusters = [...catalog, ...(fallback ? [fallback] : [])].filter(cluster => cluster.stars.length)
@@ -133,35 +131,39 @@ const visible = computed(() => scoped.value.filter(post => props.year === 'all' 
 const activeUrls = computed(() => new Set(visible.value.map(post => post.url)))
 const activeCount = computed(() => visible.value.length)
 
+/** 用全部文章确定年份刻度和柱高基准，切换分类只更新各年份的篇数。 */
+const yearAxis = computed(() => postYearCounts(props.posts).flatMap(({ value, count }) =>
+    typeof value === 'number' ? [{ year: value, count }] : []
+))
 const years = computed(() => {
-    const counts = new Map<number, number>()
-    for (const option of postYearCounts(scoped.value)) {
-        if (typeof option.value === 'number') counts.set(option.value, option.count)
-    }
-    if (!counts.size) return []
-    const from = Math.min(...counts.keys())
-    const to = Math.max(...counts.keys())
-    const peak = Math.max(1, ...counts.values())
-    const list: { value: number; count: number; label: string; height: number }[] = []
-    // 补齐没有文章的年份，时间轴才能按真实间隔读，而不是把 2021 和 2024 挤在一起。
-    for (let year = from; year <= to; year++) {
-        const count = counts.get(year) ?? 0
-        list.push({ value: year, count, label: `${year}`, height: count ? Math.max(10, Math.round(count / peak * 100)) : 0 })
-    }
-    return list
+    const axis = yearAxis.value
+    if (!axis.length) return []
+    const from = axis[axis.length - 1].year
+    const to = axis[0].year
+    const peak = Math.max(...axis.map(item => item.count))
+    const counts = new Map(postYearCounts(scoped.value).map(({ value, count }) => [value, count]))
+    return Array.from({ length: to - from + 1 }, (_, index) => {
+        const value = from + index
+        const count = counts.get(value) ?? 0
+        return { value, count, label: String(value), height: count ? Math.max(10, Math.round(count / peak * 100)) : 0 }
+    })
 })
 const yearSpan = computed(() => {
-    const numbers = years.value.map(item => item.value)
-    return numbers.length ? `${numbers[0]} — ${numbers[numbers.length - 1]}` : tr('暂无年份')
+    const axis = yearAxis.value
+    return axis.length ? `${axis[axis.length - 1].year} — ${axis[0].year}` : tr('暂无年份')
 })
 
 const hovered = ref<{ title: string; meta: string; x: number; y: number; flip: boolean; url: string } | null>(null)
 const hoveredCluster = ref('')
 let hoveredStar: NebulaStar | null = null
 let lastPreview = ''
+/** 悬停时提示可切换分类；当前筛选未命中时，不把零写成分类篇数。 */
 const focusHint = computed(() => {
     const cluster = clusters.find(item => item.id === hoveredCluster.value)
-    return cluster ? `${cluster.label} · ${activeCountIn(cluster)} ${isEn.value ? 'articles · click to filter' : '篇 · 点击筛选'}` : ''
+    if (!cluster) return ''
+    const count = activeCountIn(cluster)
+    const label = count ? `${cluster.label} · ${count} ${isEn.value ? 'articles' : '篇'}` : cluster.label
+    return `${label} · ${isEn.value ? 'click to filter' : '点击筛选'}`
 })
 
 let context: CanvasRenderingContext2D | null = null
@@ -188,20 +190,27 @@ function clamp(value: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, value))
 }
 
-/** 松手后星点沿弹簧回到它所属的光团，拖动只改变观感，不破坏结构。 */
-function updateStars(delta: number): void {
-    if (!delta) return
-    const ease = Math.min(1, delta * 12)
-    for (const star of stars) {
-        if (!star.returning || star === drag?.star) continue
-        star.x += (star.homeX - star.x) * ease
-        star.y += (star.homeY - star.y) * ease
-        if (Math.abs(star.x - star.homeX) < .4 && Math.abs(star.y - star.homeY) < .4) {
-            star.x = star.homeX
-            star.y = star.homeY
-            star.returning = false
+/**
+ * 星点绕固定簇心缓慢转动。悬停与拖动时留住当前星点，松手后平滑回到轨道。
+ * @param delta 距上次绘制的秒数。
+ * @param clock 动画时间（秒）；减少动效时为 0。
+ */
+function updateStars(delta: number, clock: number): void {
+    const ease = reduced ? 1 : 1 - Math.exp(-delta * 9)
+    clusters.forEach((cluster, index) => {
+        const angle = clock * (index % 2 ? -.23 : .23)
+        const sin = Math.sin(angle)
+        const cos = Math.cos(angle)
+        for (const star of cluster.stars) {
+            if (star === drag?.star || star === hoveredStar) continue
+            const x = star.homeX - cluster.cx
+            const y = star.homeY - cluster.cy
+            const targetX = clamp(cluster.cx + x * cos - y * sin * 1.65, 8, width - 8)
+            const targetY = clamp(cluster.cy + x * sin / 1.65 + y * cos, 14, height - 10)
+            star.x += (targetX - star.x) * ease
+            star.y += (targetY - star.y) * ease
         }
-    }
+    })
 }
 
 function updateSparks(delta: number): void {
@@ -250,7 +259,6 @@ function layout(): void {
             star.homeY = clamp(cluster.cy + Math.sin(angle) * spread * .7, 14, height - 10)
             star.x = star.homeX
             star.y = star.homeY
-            star.returning = false
         })
     })
 }
@@ -292,7 +300,7 @@ function paint(now: number): void {
     const clock = reduced ? 0 : now / 1000
     const delta = lastPaint ? Math.min(.05, Math.max(0, (now - lastPaint) / 1000)) : 0
     lastPaint = now
-    updateStars(delta)
+    updateStars(delta, clock)
     updateSparks(delta)
     const urls = activeUrls.value
     const focus = hoveredCluster.value || props.group
@@ -395,7 +403,9 @@ function paint(now: number): void {
         const active = !focus || focus === cluster.id
         // 簇间距放不下标签时只保留当前命中的那个，其余靠悬停/点击确认。
         if (width / clusters.length < 92 && !(focus && active)) continue
-        const text = `${clusterText(cluster)} · ${activeCountIn(cluster)}`
+        const count = activeCountIn(cluster)
+        const label = clusterText(cluster)
+        const text = count ? `${label} · ${count}` : label
         const bottom = Math.min(height - 10, cluster.cy + cluster.radius + 9)
         const textWidth = paint.measureText(text).width
         const centerX = clamp(cluster.cx, textWidth / 2 + 8, width - textWidth / 2 - 8)
@@ -508,7 +518,6 @@ function onPointerDown(event: PointerEvent): void {
         moved: false,
         id: event.pointerId,
     }
-    star.returning = false
     const element = canvas.value
     if (element) {
         // 合成事件或指针已释放时浏览器会抛 NotFoundError，捕获后仍按普通拖拽处理。
@@ -516,6 +525,7 @@ function onPointerDown(event: PointerEvent): void {
         element.style.cursor = 'grabbing'
     }
     hovered.value = null
+    hoveredStar = null
     hoveredCluster.value = ''
     preview('')
 }
@@ -558,7 +568,10 @@ function onPointerLeave(): void {
     preview('')
 }
 
-/** 松手：位移超过阈值算拖拽（弹回原位），否则算点击（炸开后再跳转）。 */
+/**
+ * 松手：拖动的星点回到轨道，未拖动的点击触发光效后打开文章。
+ * @param event 松手的指针事件。
+ */
 function onPointerUp(event: PointerEvent): void {
     const element = canvas.value
     if (!drag) {
@@ -574,14 +587,7 @@ function onPointerUp(event: PointerEvent): void {
         if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId)
         element.style.cursor = 'default'
     }
-    star.returning = true
     if (moved) {
-        if (reduced) {
-            star.x = star.homeX
-            star.y = star.homeY
-            star.returning = false
-            paint(performance.now())
-        }
         requestPaint()
         return
     }
@@ -594,7 +600,6 @@ function onPointerUp(event: PointerEvent): void {
 
 function onPointerCancel(): void {
     if (!drag) return
-    drag.star.returning = true
     drag = null
     const element = canvas.value
     if (element) element.style.cursor = 'default'

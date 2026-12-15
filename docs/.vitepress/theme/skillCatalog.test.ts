@@ -5,14 +5,21 @@ import { agents, filterSkills, rules, skillCategories, skillDistribution, skillI
 
 const librarySource = readFileSync(new URL('./components/SkillLibrary.vue', import.meta.url), 'utf8')
 
-test('every discovered skill has exactly one complete public explanation', () => {
+test('the inventory keeps system skills but the public catalog only shows personal and plugin skills', () => {
+    assert.equal(skillSnapshot.entries.filter(item => item.kind === 'system').length, 5)
+    assert.equal(skills.length, 141)
+    assert.equal(skills.filter(item => item.kind === 'personal').length, 50)
+    assert.equal(skills.filter(item => item.kind === 'plugin').length, 91)
+    assert.deepEqual(filterSkills(skills, '', '', 'system'), [])
+    assert.deepEqual(filterSkills(skills, 'openai-docs'), [])
+})
+
+test('every discovered skill has one description and every public skill is complete', () => {
     const content = ['personal', 'cloud', 'plugins'].flatMap(name => JSON.parse(readFileSync(new URL(`./data/skills/${name}.json`, import.meta.url), 'utf8')))
     assert.equal(content.length, skillSnapshot.entries.length)
     assert.equal(new Set(content.map(item => item.id)).size, content.length)
     assert.deepEqual(new Set(content.map(item => item.id)), new Set(skillSnapshot.entries.map(item => item.id)))
-    assert.equal(skills.length, 146)
-    assert.equal(skills.filter(item => item.kind === 'plugin').length, 91)
-    assert.equal(skills.filter(item => item.status === 'local-only').length, 2)
+    assert.equal(skills.filter(item => item.status === 'local-only').length, 1)
     for (const skill of skills) {
         for (const key of ['title', 'summary', 'inputs', 'output', 'prompt', 'requirements'] as const) {
             assert.ok(skill[key]?.trim().length > 5, `${skill.id}: missing ${key}`)

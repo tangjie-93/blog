@@ -97,7 +97,7 @@ test('AI overseas guide renders emphasis across paragraphs, lists and tables wit
   const markdown = await createMarkdownRenderer(resolve('docs'))
   const guide = readFileSync(resolve(goingGlobalRoot, '01-AI出海副业从0到1实战指南.md'), 'utf8')
   const html = markdown.render(guide.replace(/^---\n[\s\S]*?\n---/, ''))
-  assert.match(html, /<p><strong>适合谁<\/strong>：会编程/)
+  assert.match(html, /<p><strong>适合谁<\/strong>：[^<]+不需要编程基础/)
   assert.match(html, /<p><strong>先说结论<\/strong>：不要从/)
   assert.match(html, /<li><strong>需求证据<\/strong>：目标用户/)
   assert.match(html, /<td><strong>不再作为新用户的起步收款推荐<\/strong>。旧课程/)

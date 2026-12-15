@@ -17,7 +17,10 @@ export const skillCategories = [
 
 export const skillSnapshot = inventory
 const descriptions = new Map([...personal, ...cloud, ...plugins].map(item => [item.id, item]))
-export const skills: SkillEntry[] = inventory.entries.map(item => ({ ...item, ...descriptions.get(item.id)! }))
+// 系统技能留在盘点快照中，不进入公开目录、搜索或统计。
+export const skills: SkillEntry[] = inventory.entries
+    .filter(item => item.kind !== 'system')
+    .map(item => ({ ...item, ...descriptions.get(item.id)! }))
 
 /** 个人技能保留原名，插件技能使用命名空间区分同名能力。 */
 export function skillInvocation(skill: SkillEntry): string {

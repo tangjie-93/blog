@@ -1,24 +1,23 @@
 <template>
-    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list', 'blog-list--en': isEn }" :aria-label="tr('文章列表')">
+    <section ref="listElement" class="blog-list" :class="{ 'blog-list--fit': fitActive, 'blog-list--rows': viewMode === 'list' }" :aria-label="tr('文章列表')">
         <div class="blog-list__view-toolbar">
-            <div class="blog-list__heading">
-                <h1>{{ props.title || tr('全部文章') }}</h1><span>{{ filteredPosts.length }} {{ isEn ? 'posts' : '篇' }}</span>
-            </div>
             <slot name="toolbar" />
             <div class="blog-list__view-controls">
-                <div class="blog-list__date-controls" role="group" :aria-label="tr('按时间浏览文章')">
-                    <ElSelect v-model="selectedYear" class="blog-list__year-select" :aria-label="tr('筛选创建年份')">
-                        <template #header><span class="blog-list__year-hint">{{ tr('按创建日期统计') }}</span></template>
-                        <ElOption v-for="{ value, count } in yearCounts" :key="value" :value="value" :label="`${yearLabel(value)} · ${count} ${isEn ? 'articles' : '篇'}`" />
-                    </ElSelect>
-                    <ElSelect v-model="dateOrder" class="blog-list__sort-select" :aria-label="tr('按创建日期排序')">
-                        <ElOption value="newest" :label="tr('从新到旧')" />
-                        <ElOption value="oldest" :label="tr('从旧到新')" />
-                    </ElSelect>
+                <div class="blog-list__icon-switch" role="group" :aria-label="tr('按创建日期排序')">
+                    <ElTooltip :content="tr('从新到旧')" :trigger="['hover', 'focus']" placement="top" :show-after="200" :enterable="false">
+                        <button type="button" :aria-label="tr('从新到旧')" :aria-pressed="dateOrder === 'newest'" @click="dateOrder = 'newest'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11M4 11h8M4 17h5m8-5v8m-3-3 3 3 3-3" /></svg></button>
+                    </ElTooltip>
+                    <ElTooltip :content="tr('从旧到新')" :trigger="['hover', 'focus']" placement="top" :show-after="200" :enterable="false">
+                        <button type="button" :aria-label="tr('从旧到新')" :aria-pressed="dateOrder === 'oldest'" @click="dateOrder = 'oldest'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5M4 11h8M4 17h11m2-5V4m-3 3 3-3 3 3" /></svg></button>
+                    </ElTooltip>
                 </div>
-                <div class="blog-list__view-switch" role="group" :aria-label="tr('文章展示形式')">
-                    <button type="button" :aria-pressed="viewMode === 'cards'" @click="setViewMode('cards')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>{{ tr('卡片') }}</button>
-                    <button type="button" :aria-pressed="viewMode === 'list'" @click="setViewMode('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" /></svg>{{ tr('列表') }}</button>
+                <div class="blog-list__icon-switch blog-list__view-switch" role="group" :aria-label="tr('文章展示形式')">
+                    <ElTooltip :content="tr('卡片')" :trigger="['hover', 'focus']" placement="top" :show-after="200" :enterable="false">
+                        <button type="button" :aria-label="tr('卡片')" :aria-pressed="viewMode === 'cards'" @click="setViewMode('cards')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg></button>
+                    </ElTooltip>
+                    <ElTooltip :content="tr('列表')" :trigger="['hover', 'focus']" placement="top" :show-after="200" :enterable="false">
+                        <button type="button" :aria-label="tr('列表')" :aria-pressed="viewMode === 'list'" @click="setViewMode('list')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01" /></svg></button>
+                    </ElTooltip>
                 </div>
             </div>
         </div>
@@ -60,11 +59,11 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ElButton, ElSelect, ElOption } from 'element-plus'
+import { ElButton, ElSelect, ElOption, ElTooltip } from 'element-plus'
 import { withBase } from 'vitepress'
 import { data as allPosts } from '../../posts.data'
 import ArticleDates from './ArticleDates.vue'
-import { filterPosts, postYearCounts, renderInlineMarkdown, sortPostsByDate, uniqueArticles } from '../blog'
+import { filterPosts, renderInlineMarkdown, sortPostsByDate, uniqueArticles } from '../blog'
 import type { PostDateOrder, PostYearFilter } from '../blog'
 import type { BlogListProps, ArticleViewMode as ViewMode } from '../../../../src/types/blog'
 import { searchArticles } from '../articleDiscovery'
@@ -75,7 +74,6 @@ import { useI18n } from '../i18n'
 const { isEn, tr } = useI18n()
 
 const props = defineProps<BlogListProps & { year?: 'all' | number | 'unknown', highlight?: string }>()
-const emit = defineEmits<{ 'update:year': [value: 'all' | number | 'unknown'] }>()
 /** 列表只展示真实文章，目录首页由专题入口承担，统计口径与其他页面一致。 */
 const posts = uniqueArticles(allPosts)
 const viewMode = ref<ViewMode>('cards')
@@ -95,7 +93,7 @@ const page = ref(1)
 const listElement = ref<HTMLElement | null>(null)
 const gridViewport = ref<HTMLElement | null>(null)
 const pagination = ref<HTMLElement | null>(null)
-const selectedYear = ref<PostYearFilter>(props.year ?? 'all')
+const selectedYear = computed<PostYearFilter>(() => props.year ?? 'all')
 const dateOrder = ref<PostDateOrder>('newest')
 const scopedPosts = computed(() => searchArticles(filterPosts(posts, props), props.query).filter(post => {
     const category = postCategory(post.url)
@@ -103,17 +101,10 @@ const scopedPosts = computed(() => searchArticles(filterPosts(posts, props), pro
     if (!props.group) return true
     return articleGroups.find(group => group.id === props.group)?.categories.includes(category) ?? false
 }))
-const yearCounts = computed(() => postYearCounts(scopedPosts.value))
 const filteredPosts = computed(() => sortPostsByDate(
     selectedYear.value === 'all' ? scopedPosts.value : scopedPosts.value.filter(post => (post.createdYear ?? 'unknown') === selectedYear.value),
     dateOrder.value
 ))
-
-function yearLabel(year: PostYearFilter): string {
-    if (year === 'all') return tr('全部年份')
-    if (year === 'unknown') return tr('未注明年份')
-    return isEn.value ? String(year) : `${year} 年`
-}
 
 const { pageSize, gridStyle, active: fitActive } = useFitPageSize(gridViewport, {
     enabled: props.fitScreen === true,
@@ -175,16 +166,6 @@ async function changePage(nextPage: number): Promise<void> {
     if (!fitActive.value) listElement.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
 }
 
-watch(yearCounts, options => {
-    if (!options.some(option => option.value === selectedYear.value)) selectedYear.value = 'all'
-})
-// 与检索台的年份条双向同步：外部改动写入列表，列表内的下拉再回传给外部。
-watch(() => props.year, value => {
-    if (value !== undefined && value !== selectedYear.value) selectedYear.value = value
-})
-watch(selectedYear, value => {
-    if (value !== props.year) emit('update:year', value)
-})
 watch([() => props.query, () => props.tag, () => props.type, () => props.group, () => props.category, selectedYear, dateOrder], () => { page.value = 1 })
 watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
 </script>
@@ -386,30 +367,29 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
         & .blog-list__pagination-controls { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; }
         & .el-button { min-width: 0; padding-inline: 8px; }
         & .blog-list__page-select { width: 130px; }
-        /* 窄屏下英文标签更长，工具栏改为换行，避免下拉与视图切换被裁掉。 */
-        & .blog-list__view-toolbar { flex-wrap: wrap; overflow-x: visible; gap: 10px; }
         & .blog-list__view-controls { width: 100%; margin-left: 0; flex-wrap: wrap; justify-content: flex-start; }
         & .blog-list__view-switch { margin-left: auto; }
     }
-    & .blog-list__view-toolbar { display: flex; align-items: center; gap: 16px; flex-shrink: 0; min-width: 0; padding: 2px 0 12px; overflow-x: auto; }
-    & .blog-list__heading {
-        display: flex; flex-shrink: 0; align-items: baseline; gap: 10px; white-space: nowrap;
-        & h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.4; }
-        & span { color: var(--blog-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    & .blog-list__view-toolbar {
+        display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-width: 0; padding: 2px 0 10px; overflow-x: auto;
+        &::-webkit-scrollbar { height: 6px; }
+        &::-webkit-scrollbar-track { background: transparent; }
+        &::-webkit-scrollbar-thumb { background: var(--blog-border-hover); border-radius: 999px; }
+        &::-webkit-scrollbar-thumb:hover { background: var(--blog-muted); }
+        @supports not selector(::-webkit-scrollbar) {
+            scrollbar-width: thin;
+            scrollbar-color: var(--blog-border-hover) transparent;
+        }
+        @media (max-width: 640px) { flex-wrap: wrap; overflow-x: visible; gap: 10px; }
     }
-    & .blog-list__view-controls, & .blog-list__date-controls { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
-    & .blog-list__view-controls { margin-left: auto; }
-    & .blog-list__year-select { width: 160px; }
-    & .blog-list__sort-select { width: 136px; }
-    /* 英文年份标签更长，加宽下拉避免出现省略号。 */
-    &.blog-list--en .blog-list__year-select { width: 200px; }
-    &.blog-list--en .blog-list__sort-select { width: 150px; }
-    & .blog-list__view-switch {
+    & .blog-list__view-controls { display: flex; align-items: center; flex-shrink: 0; gap: 8px; margin-left: auto; }
+    & .blog-list__icon-switch {
         display: inline-flex; flex-shrink: 0; gap: 3px; height: 44px; box-sizing: border-box; padding: 3px; border: 1px solid var(--blog-border); border-radius: 8px; background: var(--blog-panel);
-        & button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 10px; border-radius: 5px; color: var(--vp-c-text-2); font-size: 12px; line-height: 1.5; cursor: pointer; }
+        & button { display: inline-grid; place-items: center; width: 36px; border-radius: 5px; color: var(--vp-c-text-2); cursor: pointer; }
         & button:hover { background: var(--blog-hover-bg); color: var(--vp-c-text-1); }
         & button[aria-pressed='true'] { background: var(--blog-selected-bg); color: var(--blog-selected-text); box-shadow: inset 0 0 0 1px var(--blog-selected-border); }
-        & svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        & button:focus-visible { outline: 2px solid var(--blog-focus-ring); outline-offset: -2px; }
+        & svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     }
     &.blog-list--rows {
         & .blog-list__grid { grid-template-columns: 1fr; gap: 6px; }

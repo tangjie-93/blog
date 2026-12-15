@@ -60,7 +60,8 @@ test('video lab provides direct video links, actionable exercises and verificati
   const file = articles.at(-1)
   const content = readFileSync(resolve(root, file), 'utf8')
   assert.match(file, /^10-/)
-  const videoIds = new Set([...content.matchAll(/https:\/\/(?:www\.bilibili\.com\/video\/(BV[\w]+)|www\.youtube\.com\/watch\?v=([\w-]+))/g)]
+  const operationVideos = content.slice(content.indexOf('## 1. 先选路线'), content.indexOf('## 参考资料'))
+  const videoIds = new Set([...operationVideos.matchAll(/https:\/\/(?:www\.bilibili\.com\/video\/(BV[\w]+)|www\.youtube\.com\/watch\?v=([\w-]+))/g)]
     .map(match => match[1] || match[2]))
   assert.equal(videoIds.size, 11)
   assert.match(content, /平台元数据已核对/)
@@ -71,10 +72,56 @@ test('video lab provides direct video links, actionable exercises and verificati
   assert.match(content, /34:30/)
   for (const chapter of articles.slice(1, -1)) {
     const text = readFileSync(resolve(root, chapter), 'utf8')
-    const videoEntry = text.indexOf('**视频跟练**')
-    assert.ok(videoEntry >= 0 && videoEntry < text.indexOf('## 1.'), `${chapter}: video lab should appear before the first section`)
     assert.ok(text.includes(`./${file}#`), `${chapter}: missing focused video exercise link`)
-    assert.match(text, /https:\/\/www\.(?:bilibili\.com\/video|youtube\.com\/watch)/)
+  }
+})
+
+test('the topic index and every chapter have direct document and video references near the top', () => {
+  const videoUrl = /https:\/\/www\.(?:bilibili\.com\/video\/BV\w+|youtube\.com\/watch\?v=[\w-]+|douyin\.com\/video\/\d+)/
+  for (const file of ['README.md', ...articles]) {
+    const text = readFileSync(resolve(root, file), 'utf8')
+    const intro = text.slice(0, text.indexOf('\n## '))
+    const documents = intro.match(/^- \*\*参考文档\*\*：(.+)$/m)?.[1] ?? ''
+    const videos = intro.match(/^- \*\*参考视频\*\*：(.+)$/m)?.[1] ?? ''
+    assert.match(documents, /\]\(https:\/\/[^)]+\)/, `${file}: missing direct document link`)
+    assert.doesNotMatch(documents, videoUrl, `${file}: document entry links to a video`)
+    assert.match(videos, videoUrl, `${file}: missing direct video link`)
+  }
+})
+
+test('the topic index links to substantial, separate reference lists for every article', () => {
+  const affiliate = '../monetization/联盟计划实测对比.md'
+  for (const file of [...articles, affiliate]) {
+    const source = readFileSync(resolve(root, file), 'utf8')
+    const references = source.split('## 参考资料 {#references}\n')[1]?.split('\n## ')[0] ?? ''
+    const [documents, videos] = references.split('### 参考视频\n')
+    assert.match(documents, /### 参考文档\n/, `${file}: missing document section`)
+    const links = text => new Set([...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(match => match[1]))
+    assert.ok(links(documents).size >= 3, `${file}: fewer than three document references`)
+    assert.ok(links(videos ?? '').size >= 2, `${file}: fewer than two video references`)
+    const relative = file === affiliate ? file : `./${file}`
+    assert.ok(index.includes(`](${relative}#references)`), `${file}: missing index shortcut`)
+  }
+})
+
+test('the first-sale route links six case studies and gives every chapter an immediate action', async () => {
+  const markdown = await createMarkdownRenderer(resolve('docs'))
+  const file = articles.at(-1)
+  const content = readFileSync(resolve(root, file), 'utf8')
+  const html = markdown.render(content.replace(/^---\r?\n[\s\S]*?\r?\n---/, ''))
+  for (const anchor of ['first-sale-cases', 'first-sale-sprint']) {
+    assert.ok(index.includes(`./${file}#${anchor}`), `missing homepage entry for ${anchor}`)
+    assert.ok(html.includes(`id="${anchor}"`), `missing rendered anchor ${anchor}`)
+  }
+  const cases = content.split('{#first-sale-cases}')[1].split('{#first-sale-sprint}')[0]
+  const rows = cases.split('\n').filter(line => line.startsWith('| **'))
+  assert.equal(rows.length, 6)
+  for (const row of rows) assert.match(row, /https:\/\/www\.(?:bilibili\.com\/video\/|youtube\.com\/watch\?v=)/)
+  assert.match(cases, /不是净利润、银行结算证明或收益承诺/)
+  for (const chapter of articles) {
+    const text = readFileSync(resolve(root, chapter), 'utf8')
+    const action = text.indexOf('**现在就做｜')
+    assert.ok(action >= 0 && action < text.indexOf('## 1.'), `${chapter}: no early hands-on action`)
   }
 })
 

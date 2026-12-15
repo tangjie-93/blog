@@ -17,7 +17,7 @@
                     <canvas :key="canvasKey" ref="canvas" aria-hidden="true" />
                     <p class="timeline-rail__signature" aria-hidden="true"><span />CONSTELLATION <b>SCROLL</b></p>
                     <div class="timeline-rail__years">
-                        <button v-for="anchor in anchors" :key="anchor.year" type="button" :ref="element => setAnchor(anchor.year, element)" :class="{ 'is-active': activeYear === anchor.year }" :aria-label="isEn ? `Jump to the ${anchor.year} archive` : `定位到 ${anchor.year} 年归档`" @click="scrollToYear(anchor.year)">{{ anchor.year }}</button>
+                        <button v-for="anchor in anchors" :key="anchor.year" type="button" :ref="element => setAnchor(anchor.year, element)" :class="{ 'is-active': activeYear === anchor.year }" :aria-current="activeYear === anchor.year ? 'true' : undefined" :aria-label="isEn ? `Jump to the ${anchor.year} archive` : `定位到 ${anchor.year} 年归档`" @click="scrollToYear(anchor.year)">{{ anchor.year }}</button>
                     </div>
                     <div class="timeline-rail__readout" aria-hidden="true">
                         <p class="timeline-rail__chapter">CH. {{ pad(activeIndex + 1) }}<span>/ {{ pad(chapters.length) }}</span></p>
@@ -61,7 +61,8 @@ import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
 import { createTimeline } from '../timeline'
 import { createGlowTexture, createSpaceStage, projectPoint, type SpaceStage } from '../three/spaceStage'
-import { SPACE_COLOR, SPACE_HUE, SPACE_MOTION } from '../three/tokens'
+import { SPACE_COLOR, SPACE_HUE } from '../three/tokens'
+import { createTimelineFlow } from '../three/timelineFlow'
 import { useI18n } from '../i18n'
 
 const { isEn, tr } = useI18n()
@@ -83,14 +84,7 @@ const lastYear = chapters[chapters.length - 1]?.year ?? firstYear
 const yearSpan = Math.max(1, lastYear - firstYear)
 const yForYear = (year: number) => (.5 - (year - firstYear) / yearSpan) * TRAIL_SPAN
 const trailX = (y: number) => Math.sin(y * .32) * 3.4 + Math.sin(y * .11 + .8) * 1.3
-const yForChapter = (index: number) => yForYear(chapters[index]?.year ?? firstYear)
-/** 章节序号可为小数，用于在两年之间插值机位。 */
-const yForFocus = (value: number) => {
-    const lower = Math.max(0, Math.min(chapters.length - 1, Math.floor(value)))
-    const upper = Math.min(chapters.length - 1, lower + 1)
-    const ratio = Math.max(0, Math.min(1, value - lower))
-    return yForChapter(lower) + (yForChapter(upper) - yForChapter(lower)) * ratio
-}
+const NODE_Z = 0
 
 const activeIndex = ref(0)
 const activeYear = computed<number | ''>(() => chapters[activeIndex.value]?.year ?? '')
@@ -108,20 +102,9 @@ const sectionElements = new Map<number, HTMLElement>()
 const pad = (value: number) => String(value).padStart(2, '0')
 
 let stage: SpaceStage | null = null
-let group: THREE.Group | null = null
-let litStars: THREE.Points | null = null
-let litTrail: THREE.Line | null = null
-let halo: THREE.Sprite | null = null
-let dust: THREE.Points | null = null
-let starCount = 0
-const nodePositions: { year: number; x: number; y: number; z: number }[] = []
-/** 每颗星按时间顺序排列的纵坐标，用于把“点亮进度”换算成曲线长度。 */
-const starYs: number[] = []
-const starEnds: number[] = []
-let smoothFocus = 0
-let focusWeight = 0
-let focusIndex = 0
-let engaged = false
+const nodePositions: THREE.Vector3[] = []
+let requestedIndex: number | null = null
+let releaseJump: ReturnType<typeof setTimeout> | undefined
 let disposed = false
 let scrollFrame = 0
 
@@ -140,18 +123,26 @@ function setSection(year: number, element: unknown): void {
     else sectionElements.delete(year)
 }
 
-/** 点击年份或星轨标签：滚动到对应章节，机位会随滚动自然推进过去。 */
+/**
+ * 直接选中点击的年份；正文平滑滚动经过的中间年份不会抢占高亮。
+ * @param year 目标归档年份。
+ */
 function scrollToYear(year: number): void {
     const element = sectionElements.get(year)
-    if (!element) return
+    const index = chapters.findIndex(chapter => chapter.year === year)
+    if (!element || index < 0) return
+    requestedIndex = index
+    activeIndex.value = index
+    stage?.requestRender()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    element.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    element.scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' })
+    scheduleJumpRelease()
 }
 
-/** 文章越多视距越远，避免密集年份的星点糊成一片。 */
-function chapterZoom(index: number): number {
-    const count = chapters[index]?.count ?? 1
-    return Math.max(1.18, Math.min(1.72, 1.78 - Math.sqrt(count) * .048))
+/** 滚动停下后解除点击锁定，让下一次手动滚动重新接管年份。 */
+function scheduleJumpRelease(): void {
+    clearTimeout(releaseJump)
+    releaseJump = setTimeout(() => { requestedIndex = null }, 160)
 }
 
 /** 桌面整屏模式下右侧列表独立滚动，阅读线跟随列表视口；窄屏仍跟随窗口。 */
@@ -164,10 +155,14 @@ function readingLine(): number {
     return window.innerHeight * .52
 }
 
-/** 阅读线落在哪一章，同时给出章内进度，用于推进机位与亮度。 */
+/** 根据阅读线确定年份和进度；相机及底线始终不参与滚动联动。 */
 function settle(): void {
     if (!chapters.length) return
-    const line = readingLine()
+    const viewport = list.value
+    const line = viewport && viewport.scrollHeight > viewport.clientHeight + 1
+        && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 2
+        ? viewport.getBoundingClientRect().bottom - 1
+        : readingLine()
     let index = 0
     let fraction = 0
     chapters.forEach((chapter, position) => {
@@ -178,16 +173,14 @@ function settle(): void {
         index = position
         fraction = Math.max(0, Math.min(1, (line - rect.top) / Math.max(1, rect.height)))
     })
-    activeIndex.value = index
-    // 章节后 28% 才开始把镜头交给下一年，读当前年份时画面保持稳定。
-    const handover = Math.max(0, (fraction - .72) / .28)
-    focusIndex = Math.min(chapters.length - 1, index + handover)
-    engaged = index > 0 || fraction > .06
+    activeIndex.value = requestedIndex ?? index
     progress.value = Math.min(1, (index + fraction) / chapters.length)
     stage?.requestRender()
 }
 
+/** 将连续滚动合并为每帧一次年份更新，并等待跳转滚动停止。 */
 function onScroll(): void {
+    if (requestedIndex !== null) scheduleJumpRelease()
     if (scrollFrame) return
     scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0
@@ -205,6 +198,7 @@ function onWheel(event: WheelEvent): void {
     event.preventDefault()
 }
 
+/** 建立固定星轨、年份节点及独立流光；无法创建 WebGL 时保留归档导航。 */
 function build(): void {
     if (disposed || !canvas.value || !chapters.length) return
     stage = createSpaceStage({ canvas: canvas.value, camera: { fov: 40, position: [0, 0, 13] }, maxPixelRatio: 1.6 })
@@ -212,13 +206,13 @@ function build(): void {
     // 留出上下边距，让首尾年份的标签不被画布裁切。
     stage.setFrame({ width: TRAIL_WIDTH, height: TRAIL_SPAN + 6 })
     const glow = createGlowTexture()
-    group = new THREE.Group()
+    const group = new THREE.Group()
+    group.rotation.x = -.05
     stage.scene.add(group)
 
     // 星点：每年一簇，沿竖直时间轴散布；数量决定疏密，年份间距保持真实。
     const spots: { x: number; y: number; z: number }[] = []
     nodePositions.length = 0
-    starEnds.length = 0
     chapters.forEach(chapter => {
         const cy = yForYear(chapter.year)
         const yearPosts = chapter.months.flatMap(month => month.posts)
@@ -230,15 +224,11 @@ function build(): void {
             const y = cy + (.5 - ratio) * spread + (drift - .5) * .3
             spots.push({ x: trailX(y) + (tilt - .5) * 1.15, y, z: (drift - .5) * 1.5 })
         })
-        starEnds.push(spots.length)
-        nodePositions.push({ year: chapter.year, x: trailX(cy), y: cy, z: .4 })
+        nodePositions.push(new THREE.Vector3(trailX(cy), cy, NODE_Z))
     })
-    starCount = spots.length
-    starYs.length = 0
-    starYs.push(...spots.map(spot => spot.y))
 
-    const positions = new Float32Array(starCount * 3)
-    const colors = new Float32Array(starCount * 3)
+    const positions = new Float32Array(spots.length * 3)
+    const colors = new Float32Array(spots.length * 3)
     const color = new THREE.Color()
     spots.forEach((spot, index) => {
         positions[index * 3] = spot.x
@@ -253,34 +243,23 @@ function build(): void {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-    const litGeometry = new THREE.BufferGeometry()
-    litGeometry.setAttribute('position', geometry.getAttribute('position'))
-    litGeometry.setAttribute('color', geometry.getAttribute('color'))
-
     group.add(new THREE.Points(geometry, new THREE.PointsMaterial({
         map: glow, size: .26, sizeAttenuation: true, transparent: true, opacity: .42,
         depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending,
     })))
-    litStars = new THREE.Points(litGeometry, new THREE.PointsMaterial({
-        map: glow, size: .34, sizeAttenuation: true, transparent: true, opacity: 1,
-        depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending,
-    }))
-    group.add(litStars)
 
-    // 时间曲线：从早期年份向下延伸到近期年份，随滚动逐段点亮。
+    // 底线始终完整可见；切换年份只在原线之上叠加过渡流光。
     const curve = new THREE.BufferGeometry().setFromPoints(Array.from({ length: CURVE_SEGMENTS + 1 }, (_, index) => {
         const y = (.5 - index / CURVE_SEGMENTS) * TRAIL_SPAN
-        return new THREE.Vector3(trailX(y), y, 0)
+        return new THREE.Vector3(trailX(y), y, NODE_Z)
     }))
     group.add(new THREE.Line(curve, new THREE.LineBasicMaterial({
-        color: SPACE_COLOR.blue, transparent: true, opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false,
+        color: SPACE_COLOR.blue, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false,
     })))
-    litTrail = new THREE.Line(curve.clone(), new THREE.LineBasicMaterial({
-        color: SPACE_COLOR.teal, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false,
-    }))
-    group.add(litTrail)
+    const flow = createTimelineFlow(curve, glow, (chapters[activeIndex.value].year - firstYear) / yearSpan)
+    group.add(flow.object)
 
-    // 年份节点：光晕 + 一个始终跟随当前年份的大光球。
+    // 未选节点保持可见；选中节点的光晕直接落在年份上，不跟随光束移动。
     const nodeGeometry = new THREE.BufferGeometry()
     const nodeColors = new Float32Array(nodePositions.length * 3)
     nodePositions.forEach((node, index) => {
@@ -293,71 +272,46 @@ function build(): void {
     nodeGeometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(nodePositions.flatMap(node => [node.x, node.y, node.z])), 3))
     nodeGeometry.setAttribute('color', new THREE.BufferAttribute(nodeColors, 3))
     group.add(new THREE.Points(nodeGeometry, new THREE.PointsMaterial({
-        map: glow, size: .62, sizeAttenuation: true, transparent: true, opacity: .95,
+        map: glow, size: .72, sizeAttenuation: true, transparent: true, opacity: .95,
         depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending,
     })))
-    halo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glow, color: SPACE_COLOR.teal, transparent: true, opacity: .5,
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glow, color: SPACE_COLOR.teal, transparent: true, opacity: 1,
         depthWrite: false, blending: THREE.AdditiveBlending,
     }))
+    halo.scale.set(2.45, 2.45, 1)
     group.add(halo)
 
-    dust = new THREE.Points(
+    stage.scene.add(new THREE.Points(
         new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(Float32Array.from({ length: 702 }, () => (Math.random() - .5) * 26), 3)),
         new THREE.PointsMaterial({ color: 0x8fd8ff, size: .05, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }),
-    )
-    stage.scene.add(dust)
+    ))
 
-    const world = new THREE.Vector3()
-    stage.onFrame(({ delta, elapsed, reducedMotion }) => {
-        if (!group) return
-        const ease = (rate: number) => 1 - Math.exp(-delta * rate)
-        const targetFocus = reducedMotion ? (chapters.length - 1) / 2 : focusIndex
-        const targetWeight = reducedMotion || !engaged ? 0 : 1
-        smoothFocus += (targetFocus - smoothFocus) * ease(5)
-        focusWeight += (targetWeight - focusWeight) * ease(4)
-        const focus = Math.max(0, Math.min(chapters.length - 1, smoothFocus))
-        const cy = yForFocus(focus)
-        const cx = trailX(cy)
-        const zoom = 1 + (chapterZoom(Math.round(focus)) - 1) * focusWeight
-        group.scale.setScalar(zoom)
-        // 未进入正文时停在全景，进入后把当前年份推到画面中心。
-        group.position.x = -cx * zoom * focusWeight
-        group.position.y = -cy * zoom * focusWeight
-        group.rotation.x = -.05 + Math.sin(focus * .7) * .03
-        group.rotation.y = Math.sin(focus * .55) * .1
-
-        const lower = Math.max(0, Math.min(chapters.length - 1, Math.floor(focus)))
-        const upper = Math.min(chapters.length - 1, lower + 1)
-        const reveal = reducedMotion
-            ? starCount
-            : starEnds[lower] + (starEnds[upper] - starEnds[lower]) * (focus - lower)
-        const litCount = Math.max(4, Math.min(starCount, Math.round(reveal)))
-        litStars?.geometry.setDrawRange(0, litCount)
-        const boundary = starYs[Math.min(starYs.length - 1, litCount - 1)] ?? 0
-        const reach = Math.max(0, Math.min(1, .5 - boundary / TRAIL_SPAN))
-        litTrail?.geometry.setDrawRange(0, Math.max(2, Math.round(reach * CURVE_SEGMENTS)))
-        if (halo) {
-            halo.position.set(cx, cy, .6)
-            const pulse = reducedMotion ? 1 : 1 + Math.sin(elapsed * 1.8) * .07
-            const size = (1.9 + Math.sqrt(chapters[Math.round(focus)]?.count ?? 1) * .11) * pulse
-            halo.scale.set(size, size, 1)
-        }
-        if (dust) dust.rotation.y = elapsed * SPACE_MOTION.dustDrift
-        group.updateMatrixWorld()
-        layoutAnchors(world)
+    group.updateMatrixWorld()
+    const activeStage = stage
+    stage.onFrame(({ elapsed, reducedMotion }) => {
+        const index = activeIndex.value
+        halo.position.copy(nodePositions[index])
+        flow.update((chapters[index].year - firstYear) / yearSpan, elapsed, reducedMotion)
     })
-
-    anchors.value = nodePositions.map((node, index) => ({ year: node.year, index }))
-    ready.value = true
-    stage.requestRender()
+    stage.onResize(() => layoutAnchors(activeStage, group))
+    anchors.value = chapters.map(({ year }, index) => ({ year, index }))
+    void nextTick(() => {
+        if (disposed) return
+        layoutAnchors(activeStage, group)
+        ready.value = true
+        activeStage.requestRender()
+    })
 }
 
-/** 年份标签跟随三维节点；重叠或越界时顺次下移或隐藏。 */
-function layoutAnchors(world: THREE.Vector3): void {
-    if (!stage || !group) return
-    const activeStage = stage
-    const activeGroup = group
+/**
+ * 在初始化或尺寸变化时投影年份标签；重叠时顺次下移，不按远近调暗文字。
+ * @param activeStage 当前星轨舞台。
+ * @param group 静止的星轨坐标系。
+ */
+function layoutAnchors(activeStage: SpaceStage, group: THREE.Group): void {
+    const world = new THREE.Vector3()
+    activeStage.camera.updateMatrixWorld()
     const width = activeStage.width
     const height = activeStage.height
     const placed: { x: number; y: number }[] = []
@@ -365,7 +319,7 @@ function layoutAnchors(world: THREE.Vector3): void {
         const element = anchorElements.get(anchor.year)
         const node = nodePositions[anchor.index]
         if (!element || !node) continue
-        world.set(node.x, node.y, node.z).applyMatrix4(activeGroup.matrixWorld)
+        world.copy(node).applyMatrix4(group.matrixWorld)
         const projected = projectPoint(world, activeStage.camera, width, height)
         // 标签贴在节点右侧；会撞上右上角读盘时改放左侧。
         let left = projected.x + 14
@@ -378,9 +332,7 @@ function layoutAnchors(world: THREE.Vector3): void {
             && top > 24 && top < height - 30
         placed.push({ x: left, y: top })
         element.style.transform = `translate3d(${left}px, ${top}px, 0)`
-        element.style.opacity = visible ? String(Math.max(.45, Math.min(1, 1.1 - Math.abs(projected.depth) * .45))) : '0'
-        element.style.pointerEvents = visible ? 'auto' : 'none'
-        element.style.zIndex = String(Math.round(500 - projected.depth * 200))
+        element.style.visibility = visible ? 'visible' : 'hidden'
     }
 }
 
@@ -397,17 +349,13 @@ onMounted(async () => {
 onBeforeUnmount(() => {
     disposed = true
     if (scrollFrame) cancelAnimationFrame(scrollFrame)
+    clearTimeout(releaseJump)
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onScroll)
     list.value?.removeEventListener('scroll', onScroll)
     page.value?.removeEventListener('wheel', onWheel)
     stage?.dispose()
     stage = null
-    group = null
-    litStars = null
-    litTrail = null
-    halo = null
-    dust = null
     anchorElements.clear()
     sectionElements.clear()
     ready.value = false
@@ -490,10 +438,12 @@ onBeforeUnmount(() => {
     user-select: none;
     -webkit-user-select: none;
 }
-.timeline-rail__stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 24px #01040a99; }
+/* 暗角只覆盖三维画面，不能盖在文字、节点标签和读数上。 */
+.timeline-rail__stage::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 90px 24px #01040a99; }
+.timeline-rail__signature, .timeline-rail__years, .timeline-rail__readout, .timeline-rail__hint, .timeline-rail__fallback { z-index: 2; }
 .timeline-rail__stage canvas { display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 .timeline-rail__stage.is-ready canvas { opacity: 1; }
-.timeline-rail__signature { position: absolute; top: 14px; left: 16px; display: flex; align-items: center; gap: 8px; margin: 0; color: #7fa4bb; font: 9px/1.5 var(--vp-font-family-mono); letter-spacing: 2px; pointer-events: none; }
+.timeline-rail__signature { position: absolute; top: 14px; left: 16px; display: flex; align-items: center; gap: 8px; margin: 0; color: #c1d7e9; font: 10px/1.5 var(--vp-font-family-mono); letter-spacing: 2px; pointer-events: none; }
 .timeline-rail__signature > span { width: 4px; height: 4px; border-radius: 50%; background: #7dcaff; box-shadow: 0 0 8px #6caeff; }
 .timeline-rail__signature b { padding: 1px 4px; border: 1px solid #7182d044; border-radius: 3px; color: #a5b4fc; font-weight: 400; letter-spacing: 1px; }
 .timeline-rail__years { position: absolute; inset: 0; pointer-events: none; }
@@ -502,20 +452,20 @@ onBeforeUnmount(() => {
     top: 0;
     left: 0;
     padding: 3px 7px;
-    border: 1px solid #b2caed26;
+    border: 1px solid #b2caed52;
     border-radius: 4px;
-    background: #050c16cc;
-    color: #cfe4f5;
-    font: 11px/1.4 var(--vp-font-family-mono);
+    background: #0b1623;
+    color: #f0f7ff;
+    font: 600 12px/1.4 var(--vp-font-family-mono);
     letter-spacing: 1px;
     pointer-events: auto;
     cursor: pointer;
     backdrop-filter: blur(4px);
-    opacity: 0;
 }
-/* 首帧投影前隐藏年份锚点，避免服务端渲染的标签重叠在左上角。 */
-.timeline-rail__stage.is-ready .timeline-rail__years button { opacity: 1; }
-.timeline-rail__years button:hover, .timeline-rail__years button.is-active { border-color: #58e5cb88; color: #58e5cb; background: #0c2230e6; }
+/* 首帧投影前隐藏年份锚点，避免标签重叠或者成为不可见的 Tab 停靠点。 */
+.timeline-rail__stage:not(.is-ready) .timeline-rail__years { display: none; }
+.timeline-rail__years button:hover { border-color: #8cdccc; }
+.timeline-rail__years button.is-active { border-color: #70f0d4; color: #b5fff1; background: #0d2c35; }
 .timeline-rail__years button:focus-visible { outline: 1px solid #b5d7ff; outline-offset: 2px; }
 .timeline-rail__readout {
     position: absolute;
@@ -530,13 +480,13 @@ onBeforeUnmount(() => {
     text-align: right;
     pointer-events: none;
 }
-.timeline-rail__chapter { margin: 0; color: #7f9db5; font: 9px/1.5 var(--vp-font-family-mono); letter-spacing: 1.4px; }
-.timeline-rail__chapter span { margin-left: 3px; color: #4f6d84; }
-.timeline-rail__year { margin: 2px 0 0; color: #d7f6ff; font: 25px/1.1 var(--vp-font-family-mono); letter-spacing: 1px; text-shadow: 0 0 18px #58e5cb66; font-variant-numeric: tabular-nums; }
-.timeline-rail__count { margin: 2px 0 7px; color: #8aa7bd; font: 10px/1.5 var(--vp-font-family-mono); }
+.timeline-rail__chapter { margin: 0; color: #c1d7e9; font: 10px/1.5 var(--vp-font-family-mono); letter-spacing: 1.4px; }
+.timeline-rail__chapter span { margin-left: 3px; color: #a5bed4; }
+.timeline-rail__year { margin: 2px 0 0; color: #f2fbff; font: 600 25px/1.1 var(--vp-font-family-mono); letter-spacing: 1px; text-shadow: 0 0 18px #58e5cb66; font-variant-numeric: tabular-nums; }
+.timeline-rail__count { margin: 2px 0 7px; color: #c1d7e9; font: 11px/1.5 var(--vp-font-family-mono); }
 .timeline-rail__bar { display: block; height: 2px; overflow: hidden; border-radius: 2px; background: #16303f; }
 .timeline-rail__bar i { display: block; height: 100%; background: linear-gradient(90deg, #6ea8ff, #58e5cb); transform-origin: left center; transition: transform .18s linear; }
-.timeline-rail__hint { position: absolute; left: 16px; bottom: 12px; margin: 0; color: #7f97ac; font-size: 10px; pointer-events: none; }
+.timeline-rail__hint { position: absolute; left: 16px; bottom: 12px; margin: 0; color: #c1d7e9; font-size: 11px; pointer-events: none; }
 .timeline-rail__fallback { position: absolute; inset: 44% 10% auto; margin: 0; text-align: center; color: #cfe0f5; font-size: 13px; }
 
 .timeline-list { margin: 0; padding: 0; list-style: none; }

@@ -2,7 +2,7 @@
 export const articleGroups = [
   { id: 'languages', directory: '语言与标准', text: '语言与标准', categories: ['javascript', 'es6', 'typescript', 'css', 'http'] },
   { id: 'engineering', directory: '框架与工程', text: '框架与工程', categories: ['vue', 'vue3', 'react', 'node', 'webpack', 'git'] },
-  { id: 'ai', directory: '人工智能', text: 'AI', categories: ['ai', 'agent', 'agent-projects', 'rag', 'jev'], resources: [{ text: 'AI 工具箱', link: '/skills/', description: '查找 Skills、插件与工具' }] },
+  { id: 'ai', directory: '人工智能', text: 'AI', categories: ['ai', 'agent', 'agent-projects', 'rag', 'jev'] },
   { id: 'backend', directory: '后端', text: '后端', categories: ['python', 'java', 'linux', 'database', 'langchain'] },
   { id: 'graphics', directory: '图形与交互', text: '图形与交互', categories: ['webgl', 'threejs'] },
   { id: 'source', directory: '源码与算法', text: '源码与算法', categories: ['jquery-source-analysis', '算法'] },

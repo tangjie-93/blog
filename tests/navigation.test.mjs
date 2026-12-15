@@ -14,10 +14,9 @@ test('article filters classify logical routes without confusing nested examples 
   assert.equal(postCategory('/skills/'), '')
 })
 
-test('AI toolbox belongs to AI and the global header stays compact', () => {
+test('AI topics stay grouped and secondary pages stay out of the global header', () => {
   const ai = articleGroups.find(group => group.id === 'ai')
   assert.deepEqual(ai.categories, ['ai', 'agent', 'agent-projects', 'rag', 'jev'])
-  assert.deepEqual(ai.resources.map(resource => resource.link), ['/skills/'])
   assert.equal(articleGroups.length, 7)
   assert.equal(articleSourcePath('rag'), '人工智能/rag')
   const config = readFileSync(new URL('../docs/.vitepress/config.mts', import.meta.url), 'utf8')
@@ -28,8 +27,8 @@ test('AI toolbox belongs to AI and the global header stays compact', () => {
   assert.ok(!nav.includes('充电站'))
   assert.ok(!nav.includes('/summarize/'))
   for (const label of ['语言与标准', '框架与工程']) assert.ok(!nav.includes(`text: '${label}'`))
-  // 工具箱是全局资源入口，而非文章分组，允许进入头部导航；其余文章分组仍只留在文章库侧栏。
-  assert.match(nav, /text: 'AI 工具箱', link: '\/skills\/'/)
+  assert.ok(!nav.includes('/skills/'))
+  assert.ok(!nav.includes('/stats/'))
 })
 
 test('grouped article sources keep legacy routes, nested paths and README indexes', () => {

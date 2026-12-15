@@ -48,14 +48,21 @@ test('list rows omit navigation arrows and reclaim the title spacing', () => {
   assert.match(rows, /\.blog-list__title-text \{ display: block; padding-right: 0;/)
 })
 
-test('article toolbar pairs the active title and result count with time and view controls', () => {
+test('article toolbar omits the duplicate title and count but keeps time and view controls', () => {
   const template = parse(source).descriptor.template.content
   const toolbar = template.slice(template.indexOf('class="blog-list__view-toolbar"'), template.indexOf('ref="gridViewport"'))
-  assert.match(toolbar, /<h1>\{\{ props.title \|\| tr\('全部文章'\) \}\}<\/h1><span>\{\{ filteredPosts.length \}\} \{\{ isEn \? 'posts' : '篇' \}\}<\/span>/)
-  assert.match(toolbar, /class="blog-list__view-controls"[\s\S]*v-model="selectedYear"[^>]+:aria-label="tr\('筛选创建年份'\)"/)
-  assert.match(toolbar, /<template #header><span class="blog-list__year-hint">\{\{ tr\('按创建日期统计'\) \}\}<\/span><\/template>/)
-  assert.match(toolbar, /v-model="dateOrder"[^>]+:aria-label="tr\('按创建日期排序'\)"/)
-  assert.match(toolbar, /class="blog-list__view-switch"/)
+  assert.doesNotMatch(toolbar, /<h1\b|blog-list__heading|filteredPosts\.length/)
+  assert.match(template, /class="blog-list__count"[^>]*role="status"[^>]*>[\s\S]*?<strong>[^<]*filteredPosts\.length/)
+  assert.doesNotMatch(toolbar, /<ElSelect\b|blog-list__year-select/)
+  assert.match(source, /selectedYear = computed<PostYearFilter>\(\(\) => props\.year \?\? 'all'\)/)
+  assert.match(toolbar, /role="group" :aria-label="tr\('按创建日期排序'\)"/)
+  assert.match(toolbar, /role="group" :aria-label="tr\('文章展示形式'\)"/)
+  for (const label of ['从新到旧', '从旧到新', '卡片', '列表']) {
+    const tooltip = toolbar.split(`<ElTooltip :content="tr('${label}')"`)[1]?.split('</ElTooltip>')[0] ?? ''
+    assert.ok(tooltip.includes(`:trigger="['hover', 'focus']"`))
+    assert.ok(tooltip.includes(`:aria-label="tr('${label}')"`))
+    assert.match(tooltip, /<button[^>]+:aria-pressed="[^"]+"[^>]*><svg[\s\S]*<\/svg><\/button>/)
+  }
 })
 
 test('pagination follows the natural-height grid inside the measured viewport', () => {
@@ -95,20 +102,15 @@ test('article view switches between cards and rows with safe persisted preferenc
   assert.match(source, /&\.blog-list--rows[\s\S]*grid-template-columns: 1fr/)
 })
 
-test('article topics, resources and time controls share one scrollable toolbar row', () => {
-  assert.deepEqual(parse(library).errors, [])
-  const toolbar = library.indexOf('<template v-if="activeGroup" #toolbar>')
+test('archive toolbar keeps topic and time controls without the toolbox shortcut', () => {
+  const libraryComponent = parse(library)
+  assert.deepEqual(libraryComponent.errors, [])
+  const toolbar = libraryComponent.descriptor.template.content.match(/<template v-if="activeGroup" #toolbar>([\s\S]*?)<\/template>/)?.[1] ?? ''
   const template = parse(source).descriptor.template.content
   assert.match(template, /class="blog-list__view-toolbar"[\s\S]*<slot name="toolbar" \/>\s*<div class="blog-list__view-controls">/)
-  const baseToolbar = source.match(/\.blog-list__view-toolbar \{[^}]*overflow-x: auto;[^}]*\}/)
-  assert.ok(baseToolbar)
-  assert.doesNotMatch(baseToolbar[0], /flex-wrap: wrap/)
-  assert.ok(library.indexOf('<BlogList') < toolbar)
-  const topics = library.indexOf('class="library-topics"', toolbar)
-  const resources = library.indexOf('class="library-resources"', topics)
-  const toolbarEnd = library.indexOf('</template>', resources)
-  assert.ok(toolbar > -1 && topics > toolbar && resources > topics && toolbarEnd > resources)
-  assert.match(library, /:title="tr\(resource.description\)"/)
-  assert.match(library, /margin-left: auto/)
-  assert.ok(!library.includes('<strong>{{ resource.text }}</strong>'))
+  assert.match(toolbar, /class="library-topics"/)
+  assert.doesNotMatch(toolbar, /library-resources|\/skills\//)
+  assert.match(source, /\.blog-list__view-toolbar \{[^}]*overflow-x: auto;/)
+  assert.match(source, /&::-webkit-scrollbar \{ height: 6px; \}/)
+  assert.match(source, /@media \(max-width: 640px\) \{ flex-wrap: wrap; overflow-x: visible;/)
 })

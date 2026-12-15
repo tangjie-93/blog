@@ -11,7 +11,10 @@ note: 以客户反馈整理器为教学案例，从搜索意图和单页内容�
 
 **先让一个页面回答一个真实任务，再考虑更多语言和页面。** 本文以客户反馈整理器为教学案例，不讨论模型实现，也不假定已有客户。示例域名、搜索词和数字均为设计假设，没有搜索量、排名或收益承诺。
 
-> **视频跟练**：中文可看 [`Search Console` 操作讲解](https://www.bilibili.com/video/BV1H5abzEEBk/)，英语可看 [`Google` 官方网址检查演示](https://www.youtube.com/watch?v=Pe_-TkdbXN0)。抖音也可参考[独立站如何提交给谷歌收录](https://www.douyin.com/video/7501171626013117696)，公开页作者、日期与时长已核对，未完整观看。在自己管理的测试站完成所有权验证、站点地图提交及单页检查；只练这些基础动作，不照搬拒绝外链等扩展操作。[验收记录与旧界面提示](./10-视频跟练与项目实操路线.md#_6-搜索控制台-跟着检查一个真实页面)见跟练页。
+- **参考文档**：[`Google` 搜索入门](https://developers.google.cn/search/docs/fundamentals/seo-starter-guide?hl=en) · [`Google` 多语言版本配置](https://developers.google.cn/search/docs/specialty/international/localized-versions?hl=en)——查页面基础优化和 `hreflang` 配置。
+- **参考视频**：[`Search Console` 操作（中文）](https://www.bilibili.com/video/BV1H5abzEEBk/) · [`Google` 网址检查演示（英语）](https://www.youtube.com/watch?v=Pe_-TkdbXN0) · [站点验证、地图提交和索引检查](./10-视频跟练与项目实操路线.md#_6-搜索控制台-跟着检查一个真实页面)。
+
+**现在就做｜先发一页目标用户看了就能用的内容。** 把访谈中的一个原话改成任务型页面，例如 `How to turn support tickets into a weekly feedback report`。页面直接给一份可复制的表头、两行合成输入和对应周报成品；让第一次读的人不用注册就能照做。上线后用站长工具检查该页的网址、可抓取性与索引状态；后续把展示、点击和采用分别记录。提交成功不等于收录，收录也不等于获客。对照 [`Plausible` 的内容获客复盘](./10-视频跟练与项目实操路线.md#first-sale-cases)时，观察文章解决了什么问题，而不是照搬流量数字。
 
 ## 1. 从搜索任务选页，不从关键词数量选页
 
@@ -119,6 +122,21 @@ Boundary: Theme frequency does not decide product priority.
 - [ ] 实际译文、报错、日期、币种和支持承诺均经过审读。
 - [ ] 索引状态、实时测试、展示点击和产品采用分别记录。
 - [ ] 没有批量垃圾页面、虚构评价或排名及收益承诺。
+
+## 参考资料 {#references}
+
+### 参考文档
+
+- [`Google` 搜索入门](https://developers.google.cn/search/docs/fundamentals/seo-starter-guide?hl=zh-cn)：检查标题、链接和页面能不能独立解决搜索者的问题。
+- [`Google` 站点地图](https://developers.google.cn/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=zh-cn)与 [网址检查](https://support.google.com/webmasters/answer/9012289?hl=zh-Hans)：分开记录提交、实时测试和已索引状态。
+- [`Google` 多语言版本配置](https://developers.google.cn/search/docs/specialty/international/localized-versions?hl=zh-cn)：核对双向 `hreflang`、自引用和 `x-default`。
+- [`Plausible` 内容获客复盘](https://plausible.io/blog/bootstrapping-saas)：对照实际发布节奏，不把个别爆款文章当排名预测。
+
+### 参考视频
+
+- [`Search Console` 添加站点和检查收录（中文）](https://www.bilibili.com/video/BV1H5abzEEBk/)与 [独立站提交收录（抖音，中文）](https://www.douyin.com/video/7501171626013117696)：选一个跟做站点验证和单页检查。
+- [`Google Search Central` 站点地图教程（英语）](https://www.youtube.com/watch?v=JlamLfyFjTA)：检查地图提交结果和错误。
+- [`Google Search Central` 网址检查（英语）](https://www.youtube.com/watch?v=Pe_-TkdbXN0)：比较实时测试和上次已索引版本。
 
 ## 7. 来源与核验边界
 

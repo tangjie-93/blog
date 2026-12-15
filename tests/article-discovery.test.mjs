@@ -56,14 +56,14 @@ test('topic indexes list their own articles in reading order and skip the index 
   assert.deepEqual(topicArticles(posts, ''), [])
 })
 
-test('article library wires search, tag filters, reset and the existing full-text search', () => {
+test('article archive opens with the nebula and still honors shared search and tag links', () => {
   const library = readFileSync(new URL('../docs/.vitepress/theme/components/ArticleLibrary.vue', import.meta.url), 'utf8')
   assert.deepEqual(parse(library).errors, [])
-  assert.match(library, /v-model="query"[^>]+type="search"/)
-  assert.match(library, /v-model="selectedTag"[^>]+:aria-label="tr\('按知识标签筛选'\)"/)
+  assert.match(library, /<main[^>]*>\s*<ArticleNebula\b/)
+  assert.doesNotMatch(library, /library-search|library-reading-path/)
+  assert.match(library, /query\.value = filters\.query\s+selectedTag\.value = filters\.tag/)
   assert.match(library, /:query="query" :tag="selectedTag"/)
-  assert.match(library, /@click="resetFilters"/)
-  assert.match(library, /@click="openFullTextSearch"/)
+  assert.match(library, /@click="resetFilters"[^>]*>[\s\S]*?tr\('全部文章'\)/)
   const listSource = readFileSync(new URL('../docs/.vitepress/theme/components/BlogList.vue', import.meta.url), 'utf8')
   const list = parse(listSource, { filename: fileURLToPath(new URL('../docs/.vitepress/theme/components/BlogList.vue', import.meta.url)) }).descriptor
   const script = compileScript(list, {

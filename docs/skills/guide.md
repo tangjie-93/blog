@@ -32,7 +32,6 @@ next: false
 | 处理表格文件 | `spreadsheets:Spreadsheets` | 表格文件、数据含义、希望得到的分析 |
 | 制作演示文稿 | `presentations:Presentations` | 面向谁、主题、素材、页数 |
 | 看懂财报 | `earnings-review` | 公司、报告期间、官方报告 |
-| 查当前官方用法 | `openai-docs` | 产品名、具体问题、使用环境 |
 
 ### 确认技能可用，再提供材料
 
@@ -81,7 +80,6 @@ next: false
 | `playwright` 与 `vue-testing-e2e` | 前者偏浏览器操作与取证，后者偏结合项目风险验收完整业务流程 |
 | `spreadsheets:Spreadsheets` 与 `spreadsheets:excel-live-control` | 前者处理表格文件；后者需要已连接的实时 `Excel` 会话 |
 | 本地 `pdf` 与插件 `pdf:pdf` | 都处理文档，但来源、工具和流程不同；阅读卡片前提并注明要用哪一个 |
-| `skill-creator` 与 `template-creator:template-creator` | 前者把工作流程做成技能；后者根据参考产物创建可复用的个人模板技能 |
 | `ponytail-review` 与 `ponytail-audit` | 前者审查一组改动，后者检查整个仓库 |
 | `earnings-review` 与 `earnings-team` | 前者精读一份财报，后者组织多个分析视角，所需材料和时间通常更多 |
 
@@ -97,7 +95,7 @@ next: false
 
 ## 目录范围与维护
 
-本次整理日期为 `2026-11-14`，收录 `146` 项：个人技能 `50` 项、系统技能 `5` 项、已启用插件技能 `91` 项。其中 `codebase-summary` 和 `review-agent` 虽存在于本地，但未出现在盘点会话的技能目录中，卡片已标明状态。其他技能的“可用”仅表示盘点会话可见，不代表所有外部依赖已经配置。
+本次盘点日期为 `2026-11-14`。公开目录展示 `141` 项：个人技能 `50` 项、已启用插件技能 `91` 项，不展示 `Codex` 内置的系统技能。其中 `codebase-summary` 虽存在于本地，但未出现在盘点会话的技能目录中，卡片已标明状态。其他技能的“可用”仅表示盘点会话可见，不代表所有外部依赖已经配置。
 
 磁盘上另外发现了缓存：旧版 `Superpowers` 的 `14` 份文件、`Figma` 的 `11` 份重复版本、`Ponytail` 为另一宿主提供的 `6` 份副本均未重复计数。`Figma` 的 `11` 项和 `Caveman` 的 `1` 项仅见缓存、当前未启用，也未列入可用目录。
 
