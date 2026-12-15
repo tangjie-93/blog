@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { createNavigation } from './navigation.mjs'
 import { rewriteArticlePath } from './articleCategories.mjs'
+import { writeLegacyArticleRedirects } from './legacyRedirects.mjs'
 import { articleGroups, categoryLabels } from './articleTaxonomy.mjs'
 
 const { sidebar: articleSidebar } = createNavigation(fileURLToPath(new URL('../articles', import.meta.url)))
@@ -456,6 +457,10 @@ export default defineConfig({
     const robotsRules = readFileSync(new URL('./robots-rules.txt', import.meta.url), 'utf8').trimEnd()
     writeFileSync(join(siteConfig.outDir, 'robots.txt'), `${robotsRules}\n\nSitemap: ${sitemapUrl}\n`)
     writeFileSync(join(siteConfig.outDir, 'feed.xml'), buildFeed())
+    if (basePath === '/blog' && canonicalBasePath !== basePath) {
+      const redirects = readFileSync(join(docsDir, 'public', '_redirects'), 'utf8')
+      writeLegacyArticleRedirects(siteConfig.outDir, redirects, new URL(`${canonicalBasePath}/`, siteUrl))
+    }
     // IndexNow 要求 key 文件放在站点根目录，用于校验推送方拥有该域名。
     writeFileSync(join(siteConfig.outDir, `${indexNowKey}.txt`), indexNowKey)
   },

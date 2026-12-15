@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DEFAULT_ANALYTICS_ORIGIN, isTrackablePath, normalizeTrackPath, resolveAnalyticsOrigin } from './analytics.ts'
+import { DEFAULT_ANALYTICS_ORIGIN, isTrackablePath, normalizeTrackPath, resolveAnalyticsOrigin, resolveEntryReferrer } from './analytics.ts'
 import { normalizePagePath } from '../../../functions/api/_utils.ts'
 
 test('analytics reports to Cloudflare from every deployment platform', () => {
@@ -38,4 +38,11 @@ test('tracked paths keep one key per page', () => {
     assert.equal(normalizePagePath('/go/stripe-pricing'), '/go/stripe-pricing')
     assert.equal(normalizePagePath('articles/x'), '')
     assert.equal(normalizePagePath(''), '')
+})
+
+test('entry referrer retains local article attribution without confusing lookalike hosts', () => {
+    const origin = 'https://example.com'
+    assert.equal(resolveEntryReferrer('', origin, '/'), '')
+    assert.equal(resolveEntryReferrer(`${origin}/blog/articles/rag/03-%E6%9C%80.html?foo=1`, origin, '/blog/'), '/articles/rag/03-%E6%9C%80')
+    assert.equal(resolveEntryReferrer('https://example.com.other.test/', origin, '/'), 'https://example.com.other.test/')
 })

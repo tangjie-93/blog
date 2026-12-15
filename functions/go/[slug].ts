@@ -14,6 +14,8 @@ const TARGETS: Record<string, string> = {
     neon: 'https://neon.com/pricing',
     railway: 'https://railway.com?referralCode=DXJMp6',
     digitalocean: 'https://www.digitalocean.com/pricing',
+    'deploy-cost-railway': 'https://railway.com?referralCode=DXJMp6',
+    'deploy-cost-digitalocean': 'https://www.digitalocean.com/pricing/droplets',
     runpod: 'https://www.runpod.io/pricing',
     langfuse: 'https://langfuse.com/pricing',
     'qdrant-cloud': 'https://qdrant.tech/pricing/',

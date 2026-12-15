@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { RAG_READING_PATH } from '../../../../src/ragReadingPath'
 import { articleGroups, categoryLabels, postCategory } from '../../articleTaxonomy.mjs'
 import { data as allPosts } from '../../posts.data'
 import ArticleNebula from './ArticleNebula.vue'
@@ -26,7 +27,8 @@ const groupIcons: Record<string, string> = {
     source: 'M6 6v12m0-9h8a4 4 0 0 0 4-4M4 4h4v4H4zM4 16h4v4H4zM16 2h4v4h-4z',
     indie: 'M14 3h7v7m0-7L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
 }
-const { theme } = useData()
+const { site, theme } = useData()
+const ragStartUrl = withBase(encodeURI(RAG_READING_PATH[0].path) + (site.value.cleanUrls ? '' : '.html'))
 /** 复用真实导航入口；没有目录首页的旧专题回退到已配置的首篇文章。 */
 function categoryHome(category: string): string {
     const groups = theme.value.sidebar?.[`/articles/${category}/`]
@@ -116,6 +118,9 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
                 <button v-if="hasFilters" type="button" @click="resetFilters">{{ tr('清除筛选') }}</button>
                 <button type="button" @click="openFullTextSearch">{{ tr('搜索正文') }} <span aria-hidden="true">↗</span></button>
             </div>
+            <div v-if="(!selectedGroup || selectedGroup === 'ai') && (!selectedCategory || selectedCategory === 'rag') && !query && !selectedTag" class="library-reading-path">
+                <a :href="ragStartUrl">{{ tr('RAG 实战：从最小实现到排障') }} <span aria-hidden="true">↗</span></a>
+            </div>
             <ArticleNebula
                 :posts="posts"
                 :group="selectedGroup"
@@ -181,6 +186,11 @@ onUnmounted(() => { window.removeEventListener('popstate', restore) })
         & select { width: 170px; }
         & button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--blog-border); border-radius: 8px; color: var(--vp-c-text-2); font-size: 13px; cursor: pointer; }
         & button:hover { color: var(--vp-c-brand-1); background: var(--blog-hover-bg); }
+    }
+    & .library-reading-path {
+        flex-shrink: 0; margin: 0 var(--blog-page-gutter) 10px; font-size: 13px;
+        & a { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; color: var(--vp-c-brand-1); }
+        & a:hover { text-decoration: underline; }
     }
     & .library-toolbar-content { display: flex; flex-shrink: 0; align-items: center; gap: 16px; }
     & .library-topics {

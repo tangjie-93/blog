@@ -118,8 +118,8 @@ export default {
                 writable: false,
             })
         }
-        router.onAfterRouteChanged = (to) => {
-            trackPageView(to)
+        router.onAfterRouteChanged = () => {
+            trackPageView()
             if (typeof window !== 'undefined') window.setTimeout(() => {
                 numberDocumentHeadings()
                 numberDocumentOutline()

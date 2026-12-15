@@ -46,11 +46,13 @@ test('home offers compact categories, six recent notes and expanded reading rout
   assert.match(source, /posts\.slice\(0, 6\)/)
   assert.match(source, /<HomeReadingPaths\s+id="home-paths"/)
   const readingPaths = readFileSync(new URL('../docs/.vitepress/theme/components/components/HomeReadingPaths.vue', import.meta.url), 'utf8')
-  for (const url of ['/articles/?group=languages&topic=javascript', '/articles/rag/', '/articles/?group=graphics&topic=webgl', '/articles/going-global/']) {
+  for (const url of ['/articles/?group=languages&topic=javascript', '/articles/?group=graphics&topic=webgl', '/articles/going-global/']) {
     assert.ok(readingPaths.includes(url), `${url} should be reachable from reading paths`)
   }
   assert.match(readingPaths, /:href="withBase\(path.url\)"/)
-  assert.equal((readingPaths.match(/stages: \[/g) || []).length, 4)
+  assert.equal((readingPaths.match(/stages: \[/g) || []).length, 3)
+  assert.match(readingPaths, /stages: RAG_READING_PATH\.map/)
+  assert.match(readingPaths, /url: encodeURI\(RAG_READING_PATH\[0\]\.path\)/)
   assert.match(readingPaths, /v-for="\(step, index\) in path.stages"/)
   assert.ok(!/home-reading-paths__(?:description|action) \{ display: none/.test(readingPaths))
   assert.match(readingPaths, /grid-template-columns: minmax\(0, 1fr\)/)

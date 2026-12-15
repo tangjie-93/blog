@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 784" width="414" height="784" role="img" aria-labelledby="title desc">
+  <title id="title">独立开发出海全链路</title>
+  <desc id="desc">从找灵感到持续经营。需求、上线和经营各有明确的回退条件。</desc>
+  <style>
+    svg { font: 15px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --bg: #f6f8fb; --box: #fff; --ink: #18212e; --line: #525f70; }
+    @media (prefers-color-scheme: dark) { svg { --bg: #1c2330; --box: #262f3e; --ink: #f0f3f7; --line: #bbc6d4; } }
+    .panel { fill: var(--bg); }
+    .node, .branch { fill: var(--box); stroke: var(--line); }
+    .branch { stroke-dasharray: 4 3; }
+    .arrow { fill: none; stroke: var(--line); stroke-width: 1.5; }
+    .tip { fill: var(--line); }
+    text { fill: var(--ink); text-anchor: middle; }
+    .heading { font-weight: 700; }
+    .note { font-size: 13px; }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path class="tip" d="M0 0L8 4L0 8Z"/></marker></defs>
+  <rect class="panel" width="414" height="784" rx="12"/>
+  <text class="heading" x="207" y="27">独立开发出海全链路</text>
+  <rect class="node" x="12" y="40" width="230" height="38" rx="8"/>
+  <text x="127" y="65">找灵感，记录用户原话</text>
+  <path class="arrow" d="M127 78v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="102" width="230" height="38" rx="8"/>
+  <text x="127" y="127">查竞品，也查人工替代</text>
+  <path class="arrow" d="M127 140v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="164" width="230" height="38" rx="8"/>
+  <text x="127" y="189">访谈并人工交付</text>
+  <path class="arrow" d="M127 202v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="226" width="230" height="38" rx="8"/>
+  <text x="127" y="251">有近期任务和行动承诺？</text>
+  <path class="arrow" d="M127 264v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 245h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="226" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="250">无：换人群或停止</text>
+  <rect class="node" x="12" y="288" width="230" height="38" rx="8"/>
+  <text x="127" y="313">做最小产品并核算单价</text>
+  <path class="arrow" d="M127 326v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="350" width="230" height="38" rx="8"/>
+  <text x="127" y="375">商户获批且沙箱通过？</text>
+  <path class="arrow" d="M127 388v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 369h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="350" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="374">否：不开放收费</text>
+  <rect class="node" x="12" y="412" width="230" height="38" rx="8"/>
+  <text x="127" y="437">首客付款并交付权益</text>
+  <path class="arrow" d="M127 450v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="474" width="230" height="38" rx="8"/>
+  <text x="127" y="499">核对平台结算与银行到账</text>
+  <path class="arrow" d="M127 512v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="536" width="230" height="38" rx="8"/>
+  <text x="127" y="561">做发版、获客与搜索实验</text>
+  <path class="arrow" d="M127 574v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="598" width="230" height="38" rx="8"/>
+  <text x="127" y="623">观察复用、利润和支持工时</text>
+  <path class="arrow" d="M127 636v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="660" width="230" height="38" rx="8"/>
+  <text x="127" y="685">值得继续投入？</text>
+  <path class="arrow" d="M127 698v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 679h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="660" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="684">否：调整或有序退出</text>
+  <rect class="node" x="12" y="722" width="230" height="38" rx="8"/>
+  <text x="127" y="747">继续迭代并恢复演练</text>
+</svg>

@@ -23,6 +23,7 @@ note: 记录个人博客接入联盟计划时真正需要核对的东西：计�
 
 | 文章 | 解决的问题 |
 | --- | --- |
+| [小型 `SaaS` 部署成本计算器](/tools/deploy-cost/) | 按自己的用量对比 `Railway` 和 `DigitalOcean` 的每月账单 |
 | [联盟计划实测对比](./联盟计划实测对比.md) | `Neon`、`Railway`、`DigitalOcean`、`RunPod` 四家的计划类型、佣金、准入与结算门槛 |
 
 ## 3. 读的时候注意

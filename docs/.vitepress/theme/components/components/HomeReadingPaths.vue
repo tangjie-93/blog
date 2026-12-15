@@ -17,10 +17,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { withBase } from 'vitepress'
+import { useData, withBase } from 'vitepress'
+import { RAG_READING_PATH } from '../../../../../src/ragReadingPath'
 import { useI18n } from '../../i18n'
 
 const { isEn, tr } = useI18n()
+const { site } = useData()
 
 /** 目录筛选进入英文归档；具体专题文章仍指向中文原文。 */
 const paths = computed(() => [
@@ -32,9 +34,9 @@ const paths = computed(() => [
     },
     {
         label: '02 / RAG', title: '从零搭建知识库问答',
-        description: '从原理到最小实现',
-        stages: ['理解链路', '跑通实现', '验证质量'],
-        url: '/articles/rag/',
+        description: '从最小实现到排障',
+        stages: RAG_READING_PATH.map(step => step.title),
+        url: encodeURI(RAG_READING_PATH[0].path) + (site.value.cleanUrls ? '' : '.html'),
     },
     {
         label: '03 / WEBGL', title: '走进浏览器里的图形世界',

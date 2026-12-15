@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 414 598" width="414" height="598" role="img" aria-labelledby="title desc">
+  <title id="title">卖家怎样开通海外收款</title>
+  <desc id="desc">先确认主体和商品资格，再准备网站并申请；正式获批与沙箱验收都通过才可切换。</desc>
+  <style>
+    svg { font: 15px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --bg: #f6f8fb; --box: #fff; --ink: #18212e; --line: #525f70; }
+    @media (prefers-color-scheme: dark) { svg { --bg: #1c2330; --box: #262f3e; --ink: #f0f3f7; --line: #bbc6d4; } }
+    .panel { fill: var(--bg); }
+    .node, .branch { fill: var(--box); stroke: var(--line); }
+    .branch { stroke-dasharray: 4 3; }
+    .arrow { fill: none; stroke: var(--line); stroke-width: 1.5; }
+    .tip { fill: var(--line); }
+    text { fill: var(--ink); text-anchor: middle; }
+    .heading { font-weight: 700; }
+    .note { font-size: 13px; }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path class="tip" d="M0 0L8 4L0 8Z"/></marker></defs>
+  <rect class="panel" width="414" height="598" rx="12"/>
+  <text class="heading" x="207" y="27">卖家怎样开通海外收款</text>
+  <rect class="node" x="12" y="40" width="230" height="38" rx="8"/>
+  <text x="127" y="65">写清主体、商品和买家市场</text>
+  <path class="arrow" d="M127 78v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="102" width="230" height="38" rx="8"/>
+  <text x="127" y="127">主体与结算资格明确？</text>
+  <path class="arrow" d="M127 140v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 121h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="102" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="126">否：咨询或换方案</text>
+  <rect class="node" x="12" y="164" width="230" height="38" rx="8"/>
+  <text x="127" y="189">准备网站、政策和审核材料</text>
+  <path class="arrow" d="M127 202v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="226" width="230" height="38" rx="8"/>
+  <text x="127" y="251">提交审核，并行搭建沙箱</text>
+  <path class="arrow" d="M127 264v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="288" width="230" height="38" rx="8"/>
+  <text x="127" y="313">正式获批且沙箱验收？</text>
+  <path class="arrow" d="M127 326v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 307h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="288" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="312">否：补件或修复</text>
+  <rect class="node" x="12" y="350" width="230" height="38" rx="8"/>
+  <text x="127" y="375">配置正式商品、密钥和通知</text>
+  <path class="arrow" d="M127 388v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="412" width="230" height="38" rx="8"/>
+  <text x="127" y="437">邀请真实客户试点</text>
+  <path class="arrow" d="M127 450v21" marker-end="url(#arrow)"/>
+  <rect class="node" x="12" y="474" width="230" height="38" rx="8"/>
+  <text x="127" y="499">首笔结算到账？</text>
+  <path class="arrow" d="M127 512v21" marker-end="url(#arrow)"/>
+  <path class="arrow" d="M242 493h19" marker-end="url(#arrow)"/>
+  <rect class="branch" x="263" y="474" width="139" height="38" rx="8"/>
+  <text class="note" x="332.5" y="498">未到：按周期核对</text>
+  <rect class="node" x="12" y="536" width="230" height="38" rx="8"/>
+  <text x="127" y="561">核对银行流水，再扩大收费</text>
+</svg>

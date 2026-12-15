@@ -1,3 +1,5 @@
+import { DEPLOY_COST_COMPLETED_PATH } from '../../../src/deployCostTracking.ts'
+
 export const DEFAULT_ANALYTICS_ORIGIN = 'https://jamestang.cn'
 
 /** 直接托管 Pages 项目的主机，接口与页面同源，直接上报到自身。 */
@@ -52,36 +54,43 @@ function visitorId(): string {
     }
 }
 
+/**
+ * 解析首屏来源，保留新标签页的站内跳转，外站只作为首屏来源。
+ * @param referrer 浏览器提供的来源。
+ * @param origin 当前站点源。
+ * @param base 当前部署的基础路径。
+ * @returns 归一化的站内路径、原外站来源或空字符串。
+ */
+export function resolveEntryReferrer(referrer: string, origin: string, base: string): string {
+    if (!referrer) return ''
+    const source = new URL(referrer)
+    return source.origin === origin ? normalizeTrackPath(source.pathname, base) : referrer
+}
+
 let lastPath = ''
 let lastSentAt = 0
 let previousPath = ''
 
 /**
- * 上报一次浏览。VitePress 是 SPA，路由切换时由 index.ts 调用；
- * 首次进入也会调用一次，用同路径 1.5s 去重避免重复计数。
+ * 上报一次浏览，使用浏览器已编码的 URL 让首屏与站内跳转使用同一个统计路径。
+ * 首屏与路由回调可能同时触发；同路径 1.5 秒内去重，站内来源优先用上一页而非最初的外部来源。
  */
-export function trackPageView(routePath?: string): void {
+export function trackPageView(): void {
     if (typeof window === 'undefined' || navigator.webdriver) return
 
     const origin = resolveAnalyticsOrigin(window.location, import.meta.env.VITE_ANALYTICS_ORIGIN)
     if (origin === null) return
 
-    const path = routePath
-        ? normalizeTrackPath(routePath, '')
-        : normalizeTrackPath(window.location.pathname, import.meta.env.BASE_URL)
+    const path = normalizeTrackPath(window.location.pathname, import.meta.env.BASE_URL)
     if (!isTrackablePath(path)) return
 
     const now = Date.now()
     if (path === lastPath && now - lastSentAt < TRACK_DEDUPE_MS) return
 
-    const externalReferrer = document.referrer && !document.referrer.startsWith(window.location.origin)
-        ? document.referrer
-        : previousPath
-
     const payload = JSON.stringify({
         path,
         url: window.location.href.split('#')[0],
-        referrer: externalReferrer,
+        referrer: previousPath || resolveEntryReferrer(document.referrer, window.location.origin, import.meta.env.BASE_URL),
         visitor: visitorId(),
     })
 
@@ -96,4 +105,19 @@ export function trackPageView(routePath?: string): void {
     lastPath = path
     lastSentAt = now
     previousPath = path
+}
+
+/** 上报一次完成计算事件，不上传表单值，也不改变普通页面浏览的去重状态。 */
+export function trackDeployCostCompleted(): void {
+    if (typeof window === 'undefined' || navigator.webdriver) return
+    const origin = resolveAnalyticsOrigin(window.location, import.meta.env.VITE_ANALYTICS_ORIGIN)
+    if (origin === null) return
+
+    void fetch(`${origin}/api/track`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ path: DEPLOY_COST_COMPLETED_PATH, visitor: visitorId() }),
+        keepalive: true,
+        mode: 'cors',
+    }).catch(() => undefined)
 }

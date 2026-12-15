@@ -188,7 +188,8 @@ useToolboxHistory(props.entryHash, () => ({ kind: kind.value, query: query.value
     & .skill-library__filters :deep(.el-select) { width: 150px; }
     & .skill-library__count { flex: none; margin-left: auto; color: var(--blog-muted); font-size: 13px; }
     & .skill-library__viewport { flex: 1; min-height: 0; }
-    & .skill-library__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    /* 卡片可能刚好铺满结果视口；悬停保留描边和阴影，不下沉撑出滚动条。 */
+    & .skill-library__grid { --blog-hover-sink: 0px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
     & .skill-library__card { padding: 16px; border: 1px solid var(--blog-border); border-radius: var(--blog-radius); background: var(--blog-panel); overflow-wrap: anywhere; }
     & .skill-library__card pre { white-space: pre-wrap; }
     & .skill-library__pagination { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 32px; margin-top: 12px; }

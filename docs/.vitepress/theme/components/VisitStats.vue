@@ -1,37 +1,10 @@
 <script setup lang="ts">
+import type { StatsResponse, TrendDay, VisitRow } from '../../../../src/types/visitStats'
 import { computed, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
 import { resolveAnalyticsOrigin, DEFAULT_ANALYTICS_ORIGIN } from '../analytics'
-
-interface Counts { pv: number; uv: number }
-interface TrendDay extends Counts { day: string }
-interface PageRow extends Counts { page: string }
-interface ReferrerRow { referrer: string; pv: number }
-interface AffiliateRow { slug: string; clicks: number }
-interface VisitRow {
-    created_at: number
-    page: string
-    url: string
-    referrer: string
-    ip: string
-    country: string
-    region: string
-    city: string
-    ua: string
-}
-interface StatsResponse {
-    generatedAt: number
-    days: number
-    authorized: boolean
-    today: Counts & { day: string }
-    total: Counts
-    trend: TrendDay[]
-    pages: PageRow[]
-    referrers: ReferrerRow[]
-    affiliate?: AffiliateRow[]
-    visits: { total: number; limit: number; offset: number; rows: VisitRow[] } | null
-}
+import VisitTrend from './VisitTrend.vue'
 
 const TOKEN_KEY = 'tj-analytics-token'
 const PAGE_SIZE = 50
@@ -76,14 +49,9 @@ const timeFormat = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
     month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
 })
-const shortDay = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric' })
 
 function formatTime(timestamp: number): string {
     return timeFormat.format(new Date(timestamp))
-}
-
-function formatDay(day: string): string {
-    return shortDay.format(new Date(`${day}T00:00:00+08:00`))
 }
 
 function referrerLabel(referrer: string): string {
@@ -103,8 +71,6 @@ function referrerLabel(referrer: string): string {
 function place(row: VisitRow): string {
     return [row.country, row.region, row.city].filter(Boolean).join(' · ') || '—'
 }
-
-const trendMax = computed(() => Math.max(1, ...(data.value?.trend.map(day => day.pv) ?? [1])))
 
 const trendSeries = computed(() => {
     const stats = data.value
@@ -128,6 +94,8 @@ const AFFILIATE_LABELS: Record<string, string> = {
     'bing-webmaster': 'Bing Webmaster Tools',
     'paddle-pricing': 'Paddle 定价',
     'stripe-pricing': 'Stripe 定价',
+    'deploy-cost-railway': '部署成本计算器 → Railway',
+    'deploy-cost-digitalocean': '部署成本计算器 → DigitalOcean',
 }
 
 /** 跳转 slug 的展示名，未登记的 slug 直接显示原文，方便新增时先看数据。 */
@@ -254,12 +222,7 @@ onMounted(() => {
                     <h2>最近 {{ data.days }} 天</h2>
                     <p>柱高为每日浏览量</p>
                 </header>
-                <div class="visit-stats__trend" role="img" aria-label="每日浏览量趋势">
-                    <div v-for="(day, index) in trendSeries" :key="day.day" class="visit-stats__trend-item" :title="`${day.day} · PV ${day.pv} · UV ${day.uv}`">
-                        <span class="visit-stats__trend-bar" :style="{ height: `${Math.max(3, Math.round(day.pv / trendMax * 100))}%` }" :class="{ 'is-empty': day.pv === 0 }" />
-                        <em v-if="index % Math.ceil(trendSeries.length / 6) === 0">{{ formatDay(day.day) }}</em>
-                    </div>
-                </div>
+                <VisitTrend :key="data.days" :series="trendSeries" />
             </section>
 
             <div class="visit-stats__grid">
@@ -289,11 +252,27 @@ onMounted(() => {
                 </section>
             </div>
 
+            <section v-if="data.ragReading" class="visit-stats__panel">
+                <header>
+                    <h2>RAG 实战路线</h2>
+                    <p>{{ data.ragReading.since }} 起 · 完整 {{ data.days }} 天（不含今天）</p>
+                </header>
+                <ol class="visit-stats__affiliate">
+                    <li v-for="step in data.ragReading.steps" :key="step.from">
+                        <span>{{ step.from }} → {{ step.to }}</span>
+                        <em>{{ step.nextPv }} 次续读 / {{ step.sourcePv }} 次起点浏览</em>
+                    </li>
+                </ol>
+            </section>
+
             <section v-if="data.affiliate" class="visit-stats__panel">
                 <header>
                     <h2>外链点击</h2>
                     <p>近 {{ data.days }} 天 · 不计入站点浏览量</p>
                 </header>
+                <p v-if="data.deployCost">
+                    部署成本计算器：{{ data.deployCost.visits.pv }} PV · {{ data.deployCost.visits.uv }} UV · 已提交计算 {{ data.deployCost.calculations }} 次。
+                </p>
                 <ol class="visit-stats__affiliate">
                     <li v-for="item in affiliateRows" :key="item.slug">
                         <span>{{ affiliateLabel(item.slug) }}</span>
@@ -433,19 +412,6 @@ onMounted(() => {
 .visit-stats__panel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .visit-stats__panel h2 { margin: 0; font-size: 15px; }
 .visit-stats__panel header p { margin: 0; font-size: 11px; color: var(--vp-c-text-3); }
-.visit-stats__trend { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 8px; }
-.visit-stats__trend-item { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.visit-stats__trend-bar { width: 100%; border-radius: 3px 3px 1px 1px; background: linear-gradient(var(--vp-c-brand-1), color-mix(in srgb, var(--vp-c-brand-1) 35%, transparent)); }
-.visit-stats__trend-bar.is-empty { background: var(--blog-border); }
-.visit-stats__trend-item em {
-    position: absolute;
-    bottom: -18px;
-    left: 0;
-    font: 10px/1 var(--vp-font-family-mono);
-    color: var(--vp-c-text-3);
-    white-space: nowrap;
-}
-.visit-stats__trend { margin-bottom: 22px; }
 .visit-stats__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
 .visit-stats__pages, .visit-stats__referrers { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .visit-stats__pages a {
