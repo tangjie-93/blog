@@ -20,7 +20,8 @@ test('home fits the viewport and keeps overflow reachable in the content region'
 
 test('home cards fill the remaining height within a centered width limit', () => {
   assert.match(source, /\.home-page\s*\{[^}]*width: 100%;[^}]*max-width: var\(--blog-page-max-width\);[^}]*margin-inline: auto;/)
-  assert.match(source, /grid-template-rows: minmax\(min-content, 3fr\) minmax\(min-content, 2fr\)/)
+  assert.match(source, /grid-template-rows: minmax\(min-content, 1fr\) min-content/)
+  assert.match(source, /\.home-page__pulse\s*\{[^}]*margin-block: var\(--home-gap\);/)
   const readingPaths = readFileSync(new URL('../docs/.vitepress/theme/components/components/HomeReadingPaths.vue', import.meta.url), 'utf8')
   assert.match(readingPaths, /\.home-reading-paths__grid\s*\{[^}]*flex: 1/)
 })

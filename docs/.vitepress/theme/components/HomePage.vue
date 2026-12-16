@@ -217,8 +217,8 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     flex: none;
     align-items: center;
     gap: 10px;
-    margin-top: var(--home-gap);
-    padding: 5px 10px;
+    margin-block: var(--home-gap);
+    padding: 7px 10px;
     border: 1px solid var(--blog-border);
     border-radius: 10px;
     background: var(--blog-panel);
@@ -228,7 +228,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 .home-page__pulse:hover { border-color: var(--blog-border-hover); background: var(--blog-hover-bg); }
 .home-page__pulse-label { flex: none; color: var(--blog-muted); letter-spacing: .6px; white-space: nowrap; }
 .home-page__pulse-chart { display: grid; flex: 1; gap: 3px; min-width: 0; }
-.home-page__pulse-bars { display: grid; grid-template-columns: repeat(var(--cols, 24), minmax(0, 1fr)); gap: 1px; height: 26px; }
+.home-page__pulse-bars { display: grid; grid-template-columns: repeat(var(--cols, 24), minmax(0, 1fr)); gap: 1px; height: 48px; }
 /* 每根柱子自带底槽，没有更新的月份也保留位置，整条读起来是连续的节奏。 */
 .home-page__pulse-bars i { border-radius: 1px; background: linear-gradient(to top, var(--vp-c-brand-1) 0 var(--fill, 0%), transparent var(--fill, 0%)), color-mix(in srgb, var(--blog-border) 62%, transparent); }
 .home-page__pulse-bars i.is-empty { background: color-mix(in srgb, var(--blog-border) 42%, transparent); }
@@ -239,8 +239,8 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     display: grid;
     flex: 1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* 用剩余高度分配两排空间，同时保留文字换行后的自然高度。 */
-    grid-template-rows: minmax(min-content, 3fr) minmax(min-content, 2fr);
+    /* 主题与动态面板填满剩余空间，阅读路线按内容高度排布。 */
+    grid-template-rows: minmax(min-content, 1fr) min-content;
     gap: var(--home-gap);
     min-height: 0;
     overflow: auto;
@@ -346,9 +346,9 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
 }
 @media (width < 1280px), (height < 800px) {
     .home-page__description, .home-page__stats { display: none; }
-    .home-page__pulse { margin-top: 0; padding-block: 3px; }
-    .home-page__pulse-bars { height: 18px; }
-    .home-page__switcher { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-block: var(--home-gap); }
+    .home-page__pulse { padding-block: 5px; }
+    .home-page__pulse-bars { height: clamp(18px, 3.5dvh, 26px); }
+    .home-page__switcher { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: var(--home-gap); }
     .home-page__switcher button { min-height: 36px; padding: 4px; border-radius: 6px; font-size: 13px; line-height: 1.4; }
     .home-page__workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr); }
     .home-page__panel:not(.is-active) { display: none; }
