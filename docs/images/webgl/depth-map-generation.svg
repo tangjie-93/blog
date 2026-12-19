@@ -30,10 +30,10 @@
             </g>
         </g>
         <g transform="matrix(1,0,0,1,3.127,10.336)">
-            <text x="51.059px" y="109.664px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:rgb(128,128,128);">1.0</text>
+            <text x="51.059px" y="109.664px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:#475569;">1.0</text>
         </g>
         <g transform="matrix(1,0,0,1,407.126,-83.7762)">
-            <text x="51.059px" y="109.664px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:rgb(128,128,128);">0.0</text>
+            <text x="51.059px" y="109.664px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:#475569;">0.0</text>
         </g>
     </g>
     <g id="under-arrows" transform="matrix(1,0,0,1,0,-700)">
@@ -295,6 +295,6 @@
         </g>
     </g>
     <g transform="matrix(0.654696,0.755893,-0.755893,0.654696,298.719,42.3189)">
-        <text x="54.742px" y="269.58px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:rgb(127,127,127);">rendered depth texture</text>
+        <text x="54.742px" y="269.58px" style="font-family:'ArialMT', 'Arial', sans-serif;font-size:16.667px;fill:#475569;">rendered depth texture</text>
     </g>
 </svg>

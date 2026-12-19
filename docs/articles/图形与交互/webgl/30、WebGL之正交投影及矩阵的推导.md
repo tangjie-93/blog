@@ -104,7 +104,7 @@ z' = ix + jy + kz + l = 2z/(zFar-zNear) - (zFar+zNear)/(zFar-zNear)
 ```
 根据上面得到的计算结果，即可求出**正交投影矩阵**。
 
-<img alt="正交投影" src="../../../images/webgl/正交投影.svg" width="56" height="20" loading="lazy" decoding="async">
+<img class="article-formula" alt="正交投影" src="../../../images/webgl/正交投影.svg" width="56" height="20" loading="lazy" decoding="async">
 
 用 `JavaScript` 实现正交投影矩阵的代码则如下所示
 ```js

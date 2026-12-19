@@ -227,6 +227,9 @@ html::-webkit-scrollbar-track:vertical {
     & .vp-doc p, & .vp-doc li { line-height: 1.8; }
     /* 宽高属性只用来预留占位、避免 CLS，实际高度按原始比例自适应。 */
     & .vp-doc img[width][height] { max-width: 100%; height: auto; }
+    /* 透明的多色插图使用浅色画布；只有单色公式跟随主题反色。 */
+    & .vp-doc .article-illustration-paper { background-color: #fff; border-radius: 6px; }
+    .dark & .vp-doc .article-formula { filter: invert(1); }
     & .vp-doc img[src*='/image/jev/'][src$='.svg'] {
         width: auto;
         height: auto;
@@ -238,6 +241,32 @@ html::-webkit-scrollbar-track:vertical {
     & .vp-doc :not(pre) > code { color: var(--vp-c-brand-1); }
     & .vp-doc blockquote { border-left-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); padding: 8px 18px; border-radius: 0 8px 8px 0; }
 }
+/* 文章 SVG 保持按布局绘制时的字号，窄屏可触摸或键盘横向滚动。 */
+.vp-doc .article-diagram {
+    width: 100%;
+    max-width: 960px;
+    margin: 22px 0;
+    overflow-x: auto;
+
+    &:focus-visible { outline: 2px solid var(--blog-focus-ring); outline-offset: 3px; }
+    &::-webkit-scrollbar { height: 8px; }
+    &::-webkit-scrollbar-thumb { background: var(--blog-border-hover); border-radius: 4px; }
+    & > svg { display: block; width: 100%; min-width: 760px; }
+    & text { font-family: var(--vp-font-family-base); }
+    & .article-diagram__mono { font-family: var(--vp-font-family-mono); }
+
+    & .article-diagram__flow { stroke-dasharray: 6 6; }
+    @media (prefers-reduced-motion: no-preference) {
+        & .article-diagram__flow { animation: article-diagram-flow 3.2s linear infinite; }
+        & .article-diagram__pulse { animation: article-diagram-pulse 2.4s ease-in-out infinite; }
+        & .article-diagram__scan { animation: article-diagram-scan 4.6s linear infinite; }
+        & .article-diagram__cursor { animation: article-diagram-cursor 1.1s steps(1) infinite; }
+    }
+}
+@keyframes article-diagram-flow { to { stroke-dashoffset: -24; } }
+@keyframes article-diagram-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes article-diagram-scan { to { transform: translateX(660px); } }
+@keyframes article-diagram-cursor { 0%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
 /* 正文按阅读行宽限宽，代码块、表格保留整栏宽度。 */
 .Layout .VPContent .VPDoc {
     max-width: var(--blog-page-max-width);

@@ -258,11 +258,11 @@ precision mediump float;
 
 **测试方法**：如果入射角和反射角恰好与眼睛和和光源的夹角相同，那么光线就会反射到眼前。
 
-<img alt="镜面高光" src="../../../images/webgl/镜面高光.png" width="300" height="240" loading="lazy" decoding="async">
+<img class="article-illustration-paper" alt="镜面高光" src="../../../images/webgl/镜面高光.png" width="300" height="240" loading="lazy" decoding="async">
 
 **计算方法**：根据物体表面到光源的方向，加上物体表面到视点/眼睛/相机的方向，再除以 `2` 得到 `halfVector` 向量， 将这个向量和法向量比较，如果方向一致，那么光线就会被反射到眼前。
 
-<img alt="光线到眼睛" src="../../../images/webgl/光线到眼睛.png" width="300" height="240" loading="lazy" decoding="async">
+<img class="article-illustration-paper" alt="光线到眼睛" src="../../../images/webgl/光线到眼睛.png" width="300" height="240" loading="lazy" decoding="async">
 
 在着色器中中的代码表示如下所示：
 + 顶点着色器

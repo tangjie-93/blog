@@ -29,7 +29,7 @@
 
   <!-- Legend -->
   <rect x="40" y="56" width="12" height="10" rx="2" fill="#f0f4ff" stroke="#2563eb" stroke-width="1"/>
-  <text x="58" y="66" fill="#2563eb" font-size="10" font-weight="600">s15 保留</text>
+  <text x="58" y="66" fill="#1e40af" font-size="10" font-weight="600">s15 保留</text>
   <rect x="140" y="56" width="12" height="10" rx="2" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1"/>
   <text x="158" y="66" fill="#7c3aed" font-size="10" font-weight="600">s16 新增</text>
 
@@ -56,7 +56,7 @@
 
   <rect x="378" y="80" width="356" height="60" rx="8" fill="#f0f4ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="556" y="98" fill="#1e3a5f" font-size="10" font-weight="600" text-anchor="middle">TOOL DISPATCH（核心工具集）</text>
-  <text x="394" y="114" fill="#2563eb" font-size="8">bash · read · write · task(4) · spawn · send · inbox</text>
+  <text x="394" y="114" fill="#1e40af" font-size="8">bash · read · write · task(4) · spawn · send · inbox</text>
   <text x="394" y="128" fill="#7c3aed" font-size="8" font-weight="700">★ request_shutdown · request_plan · review_plan</text>
 
   <!-- Loop back -->
@@ -69,32 +69,32 @@
   <!-- Step 1: Send request -->
   <rect x="50" y="208" width="130" height="52" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
   <text x="115" y="226" fill="#7c3aed" font-size="9" font-weight="600" text-anchor="middle">① Lead 发请求</text>
-  <text x="115" y="240" fill="#6b7280" font-size="7" text-anchor="middle">BUS.send("shutdown_request"</text>
-  <text x="115" y="252" fill="#6b7280" font-size="7" text-anchor="middle">metadata={request_id})</text>
+  <text x="115" y="240" fill="#4b5563" font-size="7" text-anchor="middle">BUS.send("shutdown_request"</text>
+  <text x="115" y="252" fill="#4b5563" font-size="7" text-anchor="middle">metadata={request_id})</text>
 
   <line x1="180" y1="234" x2="206" y2="234" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
 
   <!-- Step 2: Teammate receives & dispatches -->
   <rect x="209" y="208" width="130" height="52" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
   <text x="274" y="226" fill="#7c3aed" font-size="9" font-weight="600" text-anchor="middle">② 队友收到</text>
-  <text x="274" y="240" fill="#6b7280" font-size="7" text-anchor="middle">dispatch_by_type(inbox)</text>
-  <text x="274" y="252" fill="#6b7280" font-size="7" text-anchor="middle">→ handler(type, metadata)</text>
+  <text x="274" y="240" fill="#4b5563" font-size="7" text-anchor="middle">dispatch_by_type(inbox)</text>
+  <text x="274" y="252" fill="#4b5563" font-size="7" text-anchor="middle">→ handler(type, metadata)</text>
 
   <line x1="339" y1="234" x2="365" y2="234" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
 
   <!-- Step 3: Teammate processes & responds -->
   <rect x="368" y="208" width="130" height="52" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
   <text x="433" y="226" fill="#7c3aed" font-size="9" font-weight="600" text-anchor="middle">③ 队友回复</text>
-  <text x="433" y="240" fill="#6b7280" font-size="7" text-anchor="middle">BUS.send("shutdown_response"</text>
-  <text x="433" y="252" fill="#6b7280" font-size="7" text-anchor="middle">同 request_id + approve)</text>
+  <text x="433" y="240" fill="#4b5563" font-size="7" text-anchor="middle">BUS.send("shutdown_response"</text>
+  <text x="433" y="252" fill="#4b5563" font-size="7" text-anchor="middle">同 request_id + approve)</text>
 
   <line x1="498" y1="234" x2="524" y2="234" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
 
   <!-- Step 4: Lead receives response -->
   <rect x="527" y="208" width="130" height="52" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
   <text x="592" y="226" fill="#7c3aed" font-size="9" font-weight="600" text-anchor="middle">④ Lead 收响应</text>
-  <text x="592" y="240" fill="#6b7280" font-size="7" text-anchor="middle">match_response(request_id)</text>
-  <text x="592" y="252" fill="#6b7280" font-size="7" text-anchor="middle">→ resolve/reject callback</text>
+  <text x="592" y="240" fill="#4b5563" font-size="7" text-anchor="middle">match_response(request_id)</text>
+  <text x="592" y="252" fill="#4b5563" font-size="7" text-anchor="middle">→ resolve/reject callback</text>
 
   <!-- ===== Row 3: State Machine + Storage ===== -->
   <!-- State Machine -->
@@ -107,7 +107,7 @@
 
   <!-- approve: line from pending right (113,340) to approved left (192,340) -->
   <line x1="113" y1="340" x2="192" y2="340" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrow-green)"/>
-  <text x="152" y="335" fill="#16a34a" font-size="8" font-weight="600" text-anchor="middle">approve</text>
+  <text x="152" y="335" fill="#166534" font-size="8" font-weight="600" text-anchor="middle">approve</text>
 
   <!-- approved box: left edge x=192 -->
   <rect x="192" y="330" width="62" height="20" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
@@ -115,7 +115,7 @@
 
   <!-- reject: path from pending bottom (84,350) down to (84,368) then right to rejected left (128,368) -->
   <path d="M 84 350 L 84 368 L 128 368" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrow-red)"/>
-  <text x="76" y="362" fill="#dc2626" font-size="8" font-weight="600" text-anchor="end">reject</text>
+  <text x="76" y="362" fill="#991b1b" font-size="8" font-weight="600" text-anchor="end">reject</text>
 
   <!-- rejected box: left edge x=128, top y=358 -->
   <rect x="128" y="358" width="60" height="20" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
@@ -125,8 +125,8 @@
   <rect x="400" y="296" width="330" height="85" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
   <text x="565" y="316" fill="#4c1d95" font-size="10" font-weight="700" text-anchor="middle">pending_requests 存储</text>
   <text x="420" y="336" fill="#7c3aed" font-size="9">pending_requests: dict[str, ProtocolState]</text>
-  <text x="420" y="352" fill="#6b7280" font-size="8">request_id → {type, sender, status, created_at}</text>
-  <text x="420" y="368" fill="#6b7280" font-size="8">match_response: 按 request_id 找回对应请求</text>
+  <text x="420" y="352" fill="#4b5563" font-size="8">request_id → {type, sender, status, created_at}</text>
+  <text x="420" y="368" fill="#4b5563" font-size="8">match_response: 按 request_id 找回对应请求</text>
 
   <!-- ===== Row 4: Two protocols use same machine ===== -->
   <rect x="30" y="396" width="700" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
@@ -137,7 +137,7 @@
   <rect x="390" y="406" width="140" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
   <text x="460" y="419" fill="#1e40af" font-size="9" text-anchor="middle">plan_approval_request</text>
   <text x="540" y="419" fill="#475569" font-size="10">共用 pending→approved/rejected 状态机</text>
-  <text x="55" y="436" fill="#6b7280" font-size="8">新增协议类型 = 新的 msg_type，不需要新状态机。request_id 关联请求和响应。</text>
+  <text x="55" y="436" fill="#4b5563" font-size="8">新增协议类型 = 新的 msg_type，不需要新状态机。request_id 关联请求和响应。</text>
 
   <!-- ===== Bottom notes ===== -->
   <rect x="30" y="460" width="700" height="28" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>

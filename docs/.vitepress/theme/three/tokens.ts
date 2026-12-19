@@ -31,7 +31,6 @@ export const SPACE_MOTION = {
     dustDrift: .008,
     orbitSpin: .05,
     autoRotate: .000018,
-    orbSpin: .16,
     timelineSpin: .12,
 }
 

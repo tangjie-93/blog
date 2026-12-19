@@ -40,7 +40,7 @@ note: 从视锥体和透视除法出发推导透视投影矩阵，解释近大�
 假设模型中有一个点`p(x,y,z)`表示像素坐标,投影到近平面后的坐标为`p'(x',y',z')`，表示投影坐标。
 首先我们需要找出 `p`和 `p'`之间的关系。`p`和`p'`之间的关系可以用如下矩阵来表示。
 
-<img alt="透视投影推导过程" src="../../../images/webgl/透视投影推导过程.png" width="579" height="272" loading="lazy" decoding="async">
+<img class="article-illustration-paper" alt="透视投影推导过程" src="../../../images/webgl/透视投影推导过程.png" width="579" height="272" loading="lazy" decoding="async">
 
 上面的矩阵运算后可以得到下面的计算结果。
 

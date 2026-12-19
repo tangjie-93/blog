@@ -63,7 +63,7 @@
   <rect x="200" y="342" width="145" height="20" rx="4" fill="#fff7ed" stroke="#fbbf24" stroke-width="0.7"/>
   <text x="215" y="356" fill="#92400e" font-size="8" font-weight="600">5. read C.py</text>
 
-  <text x="195" y="378" fill="#dc2626" font-size="8" font-weight="600" text-anchor="middle">教学重点：先理解 tool_use 分发，暂不引入并发执行</text>
+  <text x="195" y="378" fill="#991b1b" font-size="8" font-weight="600" text-anchor="middle">教学重点：先理解 tool_use 分发，暂不引入并发执行</text>
 
   <!-- RIGHT: Claude Code -->
   <rect x="390" y="156" width="350" height="230" rx="8" fill="url(#cc)" stroke="#16a34a" stroke-width="1.5"/>
@@ -94,10 +94,10 @@
   <text x="697" y="289" fill="#166534" font-size="8" text-anchor="middle">并发</text>
   <text x="697" y="302" fill="#166534" font-size="7" text-anchor="middle">read C</text>
 
-  <text x="565" y="332" fill="#16a34a" font-size="8" font-weight="600" text-anchor="middle">bash "ls" 是并发安全调用，且和 read/glob 连续，所以留在 Batch 1</text>
+  <text x="565" y="332" fill="#166534" font-size="8" font-weight="600" text-anchor="middle">bash "ls" 是并发安全调用，且和 read/glob 连续，所以留在 Batch 1</text>
 
-  <text x="565" y="366" fill="#16a34a" font-size="9" font-weight="600" text-anchor="middle">✓ 按输入判断并发安全，不按工具名硬编码</text>
-  <text x="565" y="380" fill="#16a34a" font-size="9" font-weight="600" text-anchor="middle">✓ 保留原始顺序，只在连续安全块内部并发</text>
+  <text x="565" y="366" fill="#166534" font-size="9" font-weight="600" text-anchor="middle">✓ 按输入判断并发安全，不按工具名硬编码</text>
+  <text x="565" y="380" fill="#166534" font-size="9" font-weight="600" text-anchor="middle">✓ 保留原始顺序，只在连续安全块内部并发</text>
 
   <!-- Bottom Summary -->
   <rect x="20" y="402" width="720" height="82" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>

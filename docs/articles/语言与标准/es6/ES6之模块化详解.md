@@ -407,18 +407,8 @@ $ node main.js
 ```
 执行结果如下：
 
-<figure style="margin:22px 0">
+<figure class="article-diagram" tabindex="0">
 <svg viewBox="0 0 760 300" width="100%" role="img" aria-label="模块循环加载示意图：main.js 依赖 a.js，a.js 与 b.js 相互 require，右侧为终端输出结果" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    .ev2-flow { stroke-dasharray: 6 6; animation: ev2-flow 3.2s linear infinite; }
-    @keyframes ev2-flow { to { stroke-dashoffset: -24; } }
-    .ev2-pulse { animation: ev2-pulse 2.4s ease-in-out infinite; }
-    @keyframes ev2-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
-    @media (prefers-reduced-motion: reduce) { .ev2-flow, .ev2-pulse { animation: none; } }
-    .ev2-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
-    .ev2-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
-    .ev2-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
-  </style>
   <defs>
     <marker id="ev2-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#7fdcff"/>
@@ -428,35 +418,35 @@ $ node main.js
     </marker>
   </defs>
   <rect x=".5" y=".5" width="759" height="299" rx="14" fill="#0a111d" stroke="#1d2c42"/>
-  <text x="32" y="34" class="ev2-cn">模块循环加载：main.js → a.js ⇄ b.js</text>
+  <text x="32" y="34" font-size="12" fill="#e0eaf7">模块循环加载：main.js → a.js ⇄ b.js</text>
   <rect x="36" y="64" width="110" height="58" rx="10" fill="#0f1626" stroke="#1d2c42"/>
-  <text x="91" y="90" class="ev2-t" text-anchor="middle">main.js</text>
-  <text x="91" y="108" class="ev2-s" text-anchor="middle">入口</text>
+  <text x="91" y="90" text-anchor="middle" class="article-diagram__mono" font-size="13" fill="#e0eaf7">main.js</text>
+  <text x="91" y="108" text-anchor="middle" class="article-diagram__mono" font-size="11" fill="#afc1d8">入口</text>
   <rect x="206" y="64" width="104" height="58" rx="10" fill="#0f1626" stroke="#1d2c42"/>
-  <text x="258" y="90" class="ev2-t" text-anchor="middle">a.js</text>
-  <text x="258" y="108" class="ev2-s" text-anchor="middle">exports.done</text>
+  <text x="258" y="90" text-anchor="middle" class="article-diagram__mono" font-size="13" fill="#e0eaf7">a.js</text>
+  <text x="258" y="108" text-anchor="middle" class="article-diagram__mono" font-size="11" fill="#afc1d8">exports.done</text>
   <rect x="376" y="64" width="104" height="58" rx="10" fill="#0f1626" stroke="#fbbf24"/>
-  <text x="428" y="90" class="ev2-t" text-anchor="middle">b.js</text>
-  <text x="428" y="108" class="ev2-s" text-anchor="middle">exports.done</text>
-  <text x="175" y="52" class="ev2-s" text-anchor="middle">require('./a.js')</text>
-  <text x="342" y="52" class="ev2-s" text-anchor="middle">require('./b.js')</text>
-  <path d="M148 93 H200" class="ev2-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev2-arrow)"/>
-  <path d="M312 93 H370" class="ev2-flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev2-arrow)"/>
-  <path d="M428 122 C428 172 258 172 258 122" class="ev2-flow" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ev2-arrow-amber)"/>
-  <text x="343" y="192" class="ev2-cn" text-anchor="middle" fill="#fbbf24">循环加载：只取回已执行的部分</text>
+  <text x="428" y="90" text-anchor="middle" class="article-diagram__mono" font-size="13" fill="#e0eaf7">b.js</text>
+  <text x="428" y="108" text-anchor="middle" class="article-diagram__mono" font-size="11" fill="#afc1d8">exports.done</text>
+  <text x="175" y="52" text-anchor="middle" class="article-diagram__mono" font-size="11" fill="#afc1d8">require('./a.js')</text>
+  <text x="342" y="52" text-anchor="middle" class="article-diagram__mono" font-size="11" fill="#afc1d8">require('./b.js')</text>
+  <path d="M148 93 H200" class="article-diagram__flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev2-arrow)"/>
+  <path d="M312 93 H370" class="article-diagram__flow" fill="none" stroke="#7fdcff" stroke-width="1.6" marker-end="url(#ev2-arrow)"/>
+  <path d="M428 122 C428 172 258 172 258 122" class="article-diagram__flow" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#ev2-arrow-amber)"/>
+  <text x="343" y="192" text-anchor="middle" font-size="12" fill="#fbbf24">循环加载：只取回已执行的部分</text>
   <rect x="496" y="32" width="240" height="240" rx="12" fill="#0f1626" stroke="#1d2c42"/>
   <circle cx="514" cy="48" r="3.5" fill="#f87171"/>
   <circle cx="526" cy="48" r="3.5" fill="#fbbf24"/>
   <circle cx="538" cy="48" r="3.5" fill="#5eead4"/>
-  <text x="554" y="52" class="ev2-s">node main.js</text>
+  <text x="554" y="52" class="article-diagram__mono" font-size="11" fill="#afc1d8">node main.js</text>
   <line x1="512" y1="62" x2="720" y2="62" stroke="#1d2c42"/>
-  <text x="512" y="92" class="ev2-s" fill="#5eead4">$ node main.js</text>
-  <text x="512" y="116" class="ev2-s">在 b.js 之中，a.done = false</text>
-  <text x="512" y="140" class="ev2-s">b.js 执行完毕</text>
-  <text x="512" y="164" class="ev2-s">在 a.js 之中，b.done = true</text>
-  <text x="512" y="188" class="ev2-s">a.js 执行完毕</text>
-  <text x="512" y="212" class="ev2-s">在 main.js 之中,</text>
-  <text x="512" y="236" class="ev2-s" fill="#7fdcff">a.done=true, b.done=true</text>
+  <text x="512" y="92" class="article-diagram__mono" font-size="11" fill="#5eead4">$ node main.js</text>
+  <text x="512" y="116" class="article-diagram__mono" font-size="11" fill="#afc1d8">在 b.js 之中，a.done = false</text>
+  <text x="512" y="140" class="article-diagram__mono" font-size="11" fill="#afc1d8">b.js 执行完毕</text>
+  <text x="512" y="164" class="article-diagram__mono" font-size="11" fill="#afc1d8">在 a.js 之中，b.done = true</text>
+  <text x="512" y="188" class="article-diagram__mono" font-size="11" fill="#afc1d8">a.js 执行完毕</text>
+  <text x="512" y="212" class="article-diagram__mono" font-size="11" fill="#afc1d8">在 main.js 之中,</text>
+  <text x="512" y="236" class="article-diagram__mono" font-size="11" fill="#7fdcff">a.done=true, b.done=true</text>
 </svg>
 </figure>
 

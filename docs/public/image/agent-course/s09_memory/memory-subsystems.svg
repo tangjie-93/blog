@@ -28,7 +28,7 @@
   <line x1="237" y1="90" x2="407" y2="90" stroke="#c4b5fd" stroke-width="0.5"/>
   <text x="237" y="108" fill="#5b21b6" font-size="10">索引常驻 SYSTEM</text>
   <text x="237" y="124" fill="#5b21b6" font-size="10">LLM side-query 选文件</text>
-  <text x="237" y="134" fill="#a78bfa" font-size="9">≤ 5 条，失败降级到关键词</text>
+  <text x="237" y="134" fill="#6d28d9" font-size="9">≤ 5 条，失败降级到关键词</text>
 
   <line x1="425" y1="98" x2="453" y2="98" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
 
@@ -38,7 +38,7 @@
   <line x1="472" y1="90" x2="572" y2="90" stroke="#c4b5fd" stroke-width="0.5"/>
   <text x="472" y="108" fill="#5b21b6" font-size="10">每轮结束后触发</text>
   <text x="472" y="124" fill="#5b21b6" font-size="10">LLM 提取偏好/约束</text>
-  <text x="472" y="134" fill="#a78bfa" font-size="9">检查已有，避免重复</text>
+  <text x="472" y="134" fill="#6d28d9" font-size="9">检查已有，避免重复</text>
 
   <!-- 整理 -->
   <rect x="600" y="58" width="100" height="80" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
@@ -46,7 +46,7 @@
   <line x1="615" y1="90" x2="685" y2="90" stroke="#c4b5fd" stroke-width="0.5"/>
   <text x="615" y="108" fill="#5b21b6" font-size="10">文件 ≥ 10 触发</text>
   <text x="615" y="124" fill="#5b21b6" font-size="10">去重·合并·剪枝</text>
-  <text x="615" y="134" fill="#a78bfa" font-size="9">CC: 三层门控</text>
+  <text x="615" y="134" fill="#6d28d9" font-size="9">CC: 三层门控</text>
 
   <!-- Memory Files -->
   <rect x="40" y="180" width="660" height="36" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,2"/>

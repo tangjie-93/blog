@@ -28,6 +28,7 @@ for (const base of ['/', '/blog/']) {
     assert.ok(html.includes(`href="${base}articles/?tag=Vue"`))
     assert.ok(html.includes(`href="${base}articles/vue/%E7%9B%B8%E5%85%B3%3F%20100%25.html"`))
     assert.match(html, /共同标签：Vue/)
+    assert.doesNotMatch(html, /<canvas\b/)
     assert.match(html, /&lt;script&gt;unsafe&lt;\/script&gt;/)
     assert.doesNotMatch(html, /<script>|<img/)
   })

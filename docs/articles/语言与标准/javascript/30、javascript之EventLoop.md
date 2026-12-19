@@ -107,56 +107,42 @@ console.log("我是主线程");
 ```
 执行结果如下所示：
 
-<figure style="margin:22px 0">
+<figure class="article-diagram" tabindex="0">
 <svg viewBox="0 0 760 320" width="100%" role="img" aria-label="Event Loop 一轮循环示意：调用栈执行同步代码，随后清空微任务队列，再逐个取出宏任务，最后进入渲染" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    .ev1-flow { stroke-dasharray: 6 6; animation: ev1-flow 3.2s linear infinite; }
-    @keyframes ev1-flow { to { stroke-dashoffset: -24; } }
-    .ev1-pulse { animation: ev1-pulse 2.4s ease-in-out infinite; }
-    @keyframes ev1-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
-    @media (prefers-reduced-motion: reduce) { .ev1-flow, .ev1-pulse { animation: none; } }
-    .ev1-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
-    .ev1-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
-    .ev1-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
-    .ev1-k { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#7fdcff }
-    .ev1-cy { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#7fdcff }
-    .ev1-tl { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#5eead4 }
-    .ev1-am { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#fbbf24 }
-  </style>
   <rect x=".5" y=".5" width="759" height="319" rx="14" fill="#0a111d" stroke="#1d2c42"/>
   <defs>
     <marker id="ev1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 z" fill="#7fdcff"/>
     </marker>
   </defs>
-  <text class="ev1-cn" x="24" y="32">一轮 Event Loop：同步代码 → 清空微任务 → 取一个宏任务 → 渲染</text>
+  <text x="24" y="32" font-size="12" fill="#e0eaf7">一轮 Event Loop：同步代码 → 清空微任务 → 取一个宏任务 → 渲染</text>
   <rect x="24" y="64" width="151" height="124" rx="10" fill="#0f1a2b" stroke="#7fdcff"/>
-  <text class="ev1-cy" x="38" y="90">① 调用栈</text>
-  <text class="ev1-s" x="38" y="116">script</text>
-  <text class="ev1-s" x="38" y="134">promise1</text>
-  <text class="ev1-s" x="38" y="152">promise2</text>
-  <text class="ev1-cn" x="38" y="172">我是主线程</text>
+  <text x="38" y="90" class="article-diagram__mono" font-size="13" fill="#7fdcff">① 调用栈</text>
+  <text x="38" y="116" class="article-diagram__mono" font-size="11" fill="#afc1d8">script</text>
+  <text x="38" y="134" class="article-diagram__mono" font-size="11" fill="#afc1d8">promise1</text>
+  <text x="38" y="152" class="article-diagram__mono" font-size="11" fill="#afc1d8">promise2</text>
+  <text x="38" y="172" font-size="12" fill="#e0eaf7">我是主线程</text>
   <rect x="211" y="64" width="151" height="124" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
-  <rect class="ev1-pulse" x="211" y="64" width="151" height="124" rx="10" fill="none" stroke="#5eead4"/>
-  <text class="ev1-tl" x="225" y="90">② 微任务队列</text>
-  <text class="ev1-s" x="225" y="116">then1</text>
-  <text class="ev1-s" x="225" y="134">then2</text>
-  <text class="ev1-cn" x="225" y="158">全部清空</text>
+  <rect class="article-diagram__pulse" x="211" y="64" width="151" height="124" rx="10" fill="none" stroke="#5eead4"/>
+  <text x="225" y="90" class="article-diagram__mono" font-size="13" fill="#5eead4">② 微任务队列</text>
+  <text x="225" y="116" class="article-diagram__mono" font-size="11" fill="#afc1d8">then1</text>
+  <text x="225" y="134" class="article-diagram__mono" font-size="11" fill="#afc1d8">then2</text>
+  <text x="225" y="158" font-size="12" fill="#e0eaf7">全部清空</text>
   <rect x="398" y="64" width="151" height="124" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
-  <text class="ev1-am" x="412" y="90">③ 宏任务队列</text>
-  <text class="ev1-s" x="412" y="116">setTimeout1</text>
-  <text class="ev1-s" x="412" y="134">setTimeout2</text>
-  <text class="ev1-cn" x="412" y="158">每轮取一个</text>
+  <text x="412" y="90" class="article-diagram__mono" font-size="13" fill="#fbbf24">③ 宏任务队列</text>
+  <text x="412" y="116" class="article-diagram__mono" font-size="11" fill="#afc1d8">setTimeout1</text>
+  <text x="412" y="134" class="article-diagram__mono" font-size="11" fill="#afc1d8">setTimeout2</text>
+  <text x="412" y="158" font-size="12" fill="#e0eaf7">每轮取一个</text>
   <rect x="585" y="64" width="151" height="124" rx="10" fill="#0f1a2b" stroke="#1d2c42"/>
-  <text class="ev1-t" x="599" y="90">④ 渲染</text>
-  <text class="ev1-cn" x="599" y="116">更新 DOM</text>
-  <text class="ev1-cn" x="599" y="138">样式 / 布局</text>
-  <text class="ev1-s" x="599" y="164">rAF 回调</text>
+  <text x="599" y="90" class="article-diagram__mono" font-size="13" fill="#e0eaf7">④ 渲染</text>
+  <text x="599" y="116" font-size="12" fill="#e0eaf7">更新 DOM</text>
+  <text x="599" y="138" font-size="12" fill="#e0eaf7">样式 / 布局</text>
+  <text x="599" y="164" class="article-diagram__mono" font-size="11" fill="#afc1d8">rAF 回调</text>
   <path d="M175 126 H203" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev1-arrow)"/>
   <path d="M362 126 H390" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev1-arrow)"/>
   <path d="M549 126 H577" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev1-arrow)"/>
-  <path class="ev1-flow" d="M660 188 V238 Q660 250 648 250 H112 Q100 250 100 238 V194" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev1-arrow)"/>
-  <text class="ev1-k" x="380" y="278" text-anchor="middle">宏任务出队执行，进入下一轮循环</text>
+  <path class="article-diagram__flow" d="M660 188 V238 Q660 250 648 250 H112 Q100 250 100 238 V194" stroke="#7fdcff" stroke-width="1.5" fill="none" marker-end="url(#ev1-arrow)"/>
+  <text x="380" y="278" text-anchor="middle" font-size="12" fill="#7fdcff">宏任务出队执行，进入下一轮循环</text>
 </svg>
 </figure>
 
@@ -267,35 +253,25 @@ setTimeout(function() {
 
 &#8195;&#8195;上面代码在浏览器环境中的输出结果如下所示：
 
-<figure style="margin:22px 0">
+<figure class="article-diagram" tabindex="0">
 <svg viewBox="0 0 760 260" width="100%" role="img" aria-label="浏览器控制台输出示意：先输出同步的 Promise1，再输出微任务 then1，然后依次输出两个宏任务里的日志" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    .ev2-pulse { animation: ev2-pulse 2.4s ease-in-out infinite; }
-    @keyframes ev2-pulse { 0%,100% { opacity:.45 } 50% { opacity:1 } }
-    @media (prefers-reduced-motion: reduce) { .ev2-pulse { animation: none; } }
-    .ev2-t { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#d7e3f4 }
-    .ev2-s { font: 11px ui-monospace, "SF Mono", Menlo, monospace; fill:#8fa3bf }
-    .ev2-cn { font: 12px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill:#a9b8cd }
-    .ev2-tl { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#5eead4 }
-    .ev2-am { font: 13px ui-monospace, "SF Mono", Menlo, monospace; fill:#fbbf24 }
-  </style>
   <rect x=".5" y=".5" width="759" height="259" rx="14" fill="#0a111d" stroke="#1d2c42"/>
   <rect x="24" y="18" width="712" height="226" rx="10" fill="#0d1726" stroke="#1d2c42"/>
   <path d="M24 46 H736" stroke="#1d2c42" fill="none"/>
   <circle cx="46" cy="32" r="4.5" fill="#ff5f57" opacity=".85"/>
   <circle cx="62" cy="32" r="4.5" fill="#febc2e" opacity=".85"/>
   <circle cx="78" cy="32" r="4.5" fill="#28c840" opacity=".85"/>
-  <text class="ev2-s" x="96" y="36">console — 浏览器环境</text>
-  <text class="ev2-s" x="712" y="76" text-anchor="end">同步</text>
-  <text class="ev2-s" x="712" y="100" text-anchor="end">微任务</text>
-  <text class="ev2-s" x="712" y="124" text-anchor="end">宏任务</text>
-  <text class="ev2-tl" x="48" y="76">Promise1</text>
-  <text class="ev2-tl" x="48" y="100">then1</text>
-  <text class="ev2-am" x="48" y="124">setTimeout1</text>
-  <text class="ev2-am" x="48" y="148">setTimeout1-Promise</text>
-  <text class="ev2-am" x="48" y="172">setTimeout1-then</text>
-  <text class="ev2-am" x="48" y="196">setTimeout2</text>
-  <rect class="ev2-pulse" x="140" y="184" width="9" height="14" fill="#7fdcff"/>
+  <text x="96" y="36" class="article-diagram__mono" font-size="11" fill="#afc1d8">console — 浏览器环境</text>
+  <text x="712" y="76" text-anchor="end" class="article-diagram__mono" font-size="11" fill="#afc1d8">同步</text>
+  <text x="712" y="100" text-anchor="end" class="article-diagram__mono" font-size="11" fill="#afc1d8">微任务</text>
+  <text x="712" y="124" text-anchor="end" class="article-diagram__mono" font-size="11" fill="#afc1d8">宏任务</text>
+  <text x="48" y="76" class="article-diagram__mono" font-size="13" fill="#5eead4">Promise1</text>
+  <text x="48" y="100" class="article-diagram__mono" font-size="13" fill="#5eead4">then1</text>
+  <text x="48" y="124" class="article-diagram__mono" font-size="13" fill="#fbbf24">setTimeout1</text>
+  <text x="48" y="148" class="article-diagram__mono" font-size="13" fill="#fbbf24">setTimeout1-Promise</text>
+  <text x="48" y="172" class="article-diagram__mono" font-size="13" fill="#fbbf24">setTimeout1-then</text>
+  <text x="48" y="196" class="article-diagram__mono" font-size="13" fill="#fbbf24">setTimeout2</text>
+  <rect class="article-diagram__pulse" x="140" y="184" width="9" height="14" fill="#7fdcff"/>
 </svg>
 </figure>
 

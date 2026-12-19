@@ -304,7 +304,7 @@ gl.uniformMatrix4fv(u_MvpMatrix, false, mvpMatrix.elements);
 ```
 根据正射矩阵的公式，如下图所示。<br>
 
-<img alt="正交投影" src="../../../images/webgl/正交投影.svg" width="500" height="179" loading="lazy" decoding="async"><br>
+<img class="article-formula" alt="正交投影" src="../../../images/webgl/正交投影.svg" width="500" height="179" loading="lazy" decoding="async"><br>
 
 下面我们又看下通过设置远、近平面的大小关系来观察看到的实际效果。
 

@@ -152,7 +152,7 @@ function generateFace(ctx, faceColor, textColor, text) {
 在 `WebGL` 中，天空盒子`（skybox）`是一种常见的技术，用于模拟远处的环境，使场景看起来像被包围在一个巨大的立方体或球体内。天空盒子通常使用立方体贴图`（cube map）`来创建。
 
 如果绘制一个立方体，当相机朝不同的方向看时，盒子的角会比侧面更远，如下图所示：<br>
-<img alt="skybox issues" src="../../../images/webgl/skybox-issues.svg" width="300" height="300" loading="lazy" decoding="async"><br>
+<img class="article-illustration-paper" alt="skybox issues" src="../../../images/webgl/skybox-issues.svg" width="300" height="300" loading="lazy" decoding="async"><br>
 你可以看到上图，我们需要确保立方体最远点在视锥体内，但是由于这个原因，立方体的某些边缘可能最终覆盖了我们不想掩盖的物体。
 
 典型的解决方案是关闭深度检测并首先绘制天空盒，但是我们也不能利用深度检测不会绘制场景中会被覆盖的物体的特性了。

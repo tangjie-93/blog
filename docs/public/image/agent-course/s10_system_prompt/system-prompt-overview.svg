@@ -20,9 +20,9 @@
 
   <!-- Legend -->
   <rect x="40" y="56" width="12" height="10" rx="2" fill="#f0f4ff" stroke="#2563eb" stroke-width="1"/>
-  <text x="58" y="66" fill="#2563eb" font-size="10" font-weight="600">s09 保留</text>
+  <text x="58" y="66" fill="#1e40af" font-size="10" font-weight="600">s09 保留</text>
   <rect x="140" y="56" width="12" height="10" rx="2" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
-  <text x="158" y="66" fill="#059669" font-size="10" font-weight="600">s10 新增</text>
+  <text x="158" y="66" fill="#047857" font-size="10" font-weight="600">s10 新增</text>
 
   <!-- ===== Prompt Assembly (green, s10) ===== -->
 
@@ -32,7 +32,7 @@
   <text x="55" y="116" fill="#065f46" font-size="9">✓ identity (始终)</text>
   <text x="55" y="130" fill="#065f46" font-size="9">✓ tools (始终)</text>
   <text x="55" y="144" fill="#065f46" font-size="9">✓ workspace (始终)</text>
-  <text x="55" y="158" fill="#6b7280" font-size="9">○ memory</text>
+  <text x="55" y="158" fill="#4b5563" font-size="9">○ memory</text>
 
   <!-- arrow → assemble -->
   <line x1="210" y1="126" x2="235" y2="126" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)"/>
@@ -43,7 +43,7 @@
   <text x="253" y="118" fill="#065f46" font-size="9">输入: context dict</text>
   <text x="253" y="132" fill="#065f46" font-size="9">始终: identity + tools + workspace</text>
   <text x="253" y="146" fill="#065f46" font-size="9">按需: memory</text>
-  <text x="253" y="160" fill="#6b7280" font-size="9">输出: "\n\n".join(selected)</text>
+  <text x="253" y="160" fill="#4b5563" font-size="9">输出: "\n\n".join(selected)</text>
 
   <!-- arrow → cache -->
   <line x1="408" y1="126" x2="433" y2="126" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)"/>
@@ -54,11 +54,11 @@
   <text x="451" y="118" fill="#065f46" font-size="9">json.dumps(context)</text>
   <text x="451" y="132" fill="#065f46" font-size="9">命中 → 返回缓存</text>
   <text x="451" y="146" fill="#065f46" font-size="9">未命中 → assemble + 存</text>
-  <text x="451" y="160" fill="#6b7280" font-size="9">(s10 新增)</text>
+  <text x="451" y="160" fill="#4b5563" font-size="9">(s10 新增)</text>
 
   <!-- Arrow: cache → LLM -->
   <path d="M 521 170 L 521 195 L 410 195 L 410 212" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)"/>
-  <text x="462" y="189" fill="#059669" font-size="9">system=get_system_prompt(context)</text>
+  <text x="462" y="189" fill="#047857" font-size="9">system=get_system_prompt(context)</text>
 
   <!-- ===== s09 Agent Loop (blue) ===== -->
 
@@ -72,8 +72,8 @@
   <!-- compression + loading -->
   <rect x="158" y="206" width="170" height="62" rx="8" fill="#f0f4ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="243" y="228" fill="#1e3a5f" font-size="10" font-weight="600" text-anchor="middle">压缩 + Loading</text>
-  <text x="243" y="242" fill="#64748b" font-size="9" text-anchor="middle">snip → micro → budget → auto</text>
-  <text x="243" y="256" fill="#94a3b8" font-size="8" text-anchor="middle">→ 加载记忆 (s09)</text>
+  <text x="243" y="242" fill="#475569" font-size="9" text-anchor="middle">snip → micro → budget → auto</text>
+  <text x="243" y="256" fill="#475569" font-size="8" text-anchor="middle">→ 加载记忆 (s09)</text>
 
   <!-- arrow → LLM -->
   <line x1="328" y1="237" x2="358" y2="237" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -81,22 +81,22 @@
   <!-- LLM -->
   <rect x="360" y="214" width="100" height="46" rx="8" fill="#f0f4ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="410" y="231" fill="#1e3a5f" font-size="12" font-weight="700" text-anchor="middle">LLM</text>
-  <text x="410" y="246" fill="#64748b" font-size="8" text-anchor="middle">stop_reason=tool_use?</text>
-  <text x="410" y="258" fill="#059669" font-size="8" text-anchor="middle">system assembled</text>
+  <text x="410" y="246" fill="#475569" font-size="8" text-anchor="middle">stop_reason=tool_use?</text>
+  <text x="410" y="258" fill="#047857" font-size="8" text-anchor="middle">system assembled</text>
 
   <!-- arrow → TOOLS -->
   <line x1="460" y1="237" x2="490" y2="237" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="466" y="229" fill="#64748b" font-size="8">是</text>
+  <text x="466" y="229" fill="#475569" font-size="8">是</text>
 
   <!-- TOOL_HANDLERS -->
   <rect x="493" y="206" width="130" height="62" rx="8" fill="#f0f4ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="558" y="228" fill="#1e3a5f" font-size="10" font-weight="600" text-anchor="middle">TOOL_HANDLERS</text>
-  <text x="558" y="242" fill="#64748b" font-size="9" text-anchor="middle">bash · read · write</text>
-  <text x="558" y="256" fill="#94a3b8" font-size="8" text-anchor="middle">(s09 保留)</text>
+  <text x="558" y="242" fill="#475569" font-size="9" text-anchor="middle">bash · read · write</text>
+  <text x="558" y="256" fill="#475569" font-size="8" text-anchor="middle">(s09 保留)</text>
 
   <!-- ===== Loop back ===== -->
   <path d="M 623 237 L 660 237 L 660 312 L 80 312 L 80 260" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6,3"/>
-  <text x="370" y="328" fill="#64748b" font-size="10" text-anchor="middle">工具结果 → messages[] → 压缩 → 加载记忆 → 组装 prompt → LLM</text>
+  <text x="370" y="328" fill="#475569" font-size="10" text-anchor="middle">工具结果 → messages[] → 压缩 → 加载记忆 → 组装 prompt → LLM</text>
 
   <!-- ===== Bottom notes ===== -->
   <rect x="40" y="350" width="680" height="56" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
