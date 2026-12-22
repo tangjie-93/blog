@@ -7,29 +7,51 @@ import test from 'node:test'
 import { selectConnection } from '../scripts/deploy-vercel.mjs'
 
 const preload = readFileSync(new URL('../scripts/vercel-network.cjs', import.meta.url), 'utf8')
-const resolve = async () => [{ address: '192.0.2.1' }, { address: '192.0.2.2' }]
+const apiUrl = 'https://api.vercel.com'
+const resolve = async host => host === 'api.vercel.com'
+  ? [{ address: '192.0.2.1' }]
+  : [{ address: '192.0.2.1' }, { address: '192.0.2.2' }]
 
-test('Vercel uses the direct API when reachable without resolving alternate addresses', async () => {
+test('Vercel pins the verified direct address instead of letting the CLI resolve again', async () => {
+  const hosts = []
   const calls = []
-  assert.equal(await selectConnection('https://api.vercel.com', async (...args) => {
+  assert.equal(await selectConnection(apiUrl, async (...args) => {
     calls.push(args)
     return true
-  }, () => { throw new Error('Unexpected lookup') }), undefined)
-  assert.deepEqual(calls, [['https://api.vercel.com']])
+  }, async host => {
+    hosts.push(host)
+    return resolve(host)
+  }, ''), '192.0.2.1')
+  assert.deepEqual(hosts, ['api.vercel.com'])
+  assert.deepEqual(calls, [[apiUrl, '192.0.2.1']])
 })
 
-test('Vercel fallback selects a verified address without changing the API URL', async () => {
+test('Vercel skips failed addresses and pins a verified fallback without changing the API URL', async () => {
   const calls = []
-  assert.equal(await selectConnection('https://api.vercel.com', async (...args) => {
+  assert.equal(await selectConnection(apiUrl, async (...args) => {
     calls.push(args)
     return args[1] === '192.0.2.2'
   }, resolve, ''), '192.0.2.2')
-  assert.deepEqual(calls, [['https://api.vercel.com'], ['https://api.vercel.com', '192.0.2.1'], ['https://api.vercel.com', '192.0.2.2']])
+  assert.deepEqual(calls, [[apiUrl, '192.0.2.1'], [apiUrl, '192.0.2.2']])
 })
 
-test('Vercel verifies an explicit address and rejects non-IP overrides', async () => {
-  assert.equal(await selectConnection('https://api.vercel.com', async (_url, address) => address === '192.0.2.3', resolve, '192.0.2.3'), '192.0.2.3')
-  await assert.rejects(selectConnection('https://api.vercel.com', async () => false, resolve, 'not-an-ip'), /must be an IP/)
+test('Vercel tries the alternate host if the API host does not resolve', async () => {
+  assert.equal(await selectConnection(apiUrl, async (_url, address) => address === '192.0.2.2', async host => {
+    if (host === 'api.vercel.com') throw new Error('DNS failure')
+    return resolve(host)
+  }, ''), '192.0.2.2')
+})
+
+test('Vercel verifies an explicit address before DNS and falls back if it is unavailable', async () => {
+  const calls = []
+  const probe = async (_url, address) => {
+    calls.push(address)
+    return address === '192.0.2.3'
+  }
+  assert.equal(await selectConnection(apiUrl, probe, resolve, '192.0.2.3'), '192.0.2.3')
+  assert.deepEqual(calls, ['192.0.2.3'])
+  assert.equal(await selectConnection(apiUrl, async (_url, address) => address === '192.0.2.1', resolve, '192.0.2.3'), '192.0.2.1')
+  await assert.rejects(selectConnection(apiUrl, probe, resolve, 'not-an-ip'), /must be an IP/)
 })
 
 test('Vercel refuses deployment when neither route is reachable or a custom endpoint fails', async () => {

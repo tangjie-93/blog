@@ -24,9 +24,11 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 
 大多数初学者的问题不是“不会所有音标”，而是没有找到自己最常混淆的音。因此，先定位问题，再安排练习，比从头学一遍更高效。
 
-## 2、免费学习网站推荐
+## 2、网页与手机 App 资源
 
-### 2.1 `BBC Learning English`：适合系统学习英音
+下面明确区分使用方式：标注“网页”的资源可以直接用浏览器打开；标注“手机 App”的资源适合在 `iOS` 或 `Android` 手机上练习。手机学习优先推荐“口型示范 + 录音评分”的组合。
+
+### 2.1 【网页】`BBC Learning English`：适合系统学习英音
 
 [BBC Learning English：Pronunciation](https://www.bbclearningenglish.org/section/pronunciation) 提供两个很实用的系列：
 
@@ -35,13 +37,13 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 
 适合想以英音为主要模仿对象的人。建议先看单音课程，能够稳定读清楚单词后，再进入连读和语流练习。
 
-### 2.2 `Rachel’s English`：适合系统学习美音
+### 2.2 【网页】`Rachel’s English`：适合系统学习美音
 
 [Rachel’s English](https://rachelsenglish.com/explore/) 适合观察嘴形、舌位和口腔动作，也覆盖美音中的重音、节奏和连读。
 
 它的视频数量较多，不建议从第一集开始全部刷完。更好的方式是根据自己的问题搜索，例如某个元音、`R` 音、句子重音或连读规则，每次只解决一个具体问题。
 
-### 2.3 `Cambridge Dictionary`：用来确认单词发音
+### 2.3 【网页】`Cambridge Dictionary`：用来确认单词发音
 
 [Cambridge Dictionary Pronunciation](https://dictionary.cambridge.org/pronunciation/) 可以听同一个单词的英音和美音，并查看音标、重音和例句。
 
@@ -55,7 +57,7 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 
 如果正在建立稳定的口音体系，建议先固定模仿英音或美音中的一种，不要在同一个练习里频繁切换。
 
-### 2.4 `EnglishClub Minimal Pairs`：练习听辨相近音
+### 2.4 【网页】`EnglishClub Minimal Pairs`：练习听辨相近音
 
 [EnglishClub：Minimal Pairs](https://www.englishclub.com/pronunciation/minimal-pairs.php) 使用“最小对立词”练习两个相近音的区别，例如：
 
@@ -65,7 +67,7 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 
 练习时不要只盯着拼写。先听音频，判断两个词是否不同；听不出区别后，再观察嘴形、舌位和元音长度的差异。
 
-### 2.5 `YouGlish`：把单词放进真实语境
+### 2.5 【网页】`YouGlish`：把单词放进真实语境
 
 [YouGlish](https://youglish.com/) 可以搜索单词或短语，听不同说话者在真实视频中的发音，适合练习整句跟读和观察单词在自然语流中的变化。
 
@@ -77,15 +79,48 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 4. 先听整体节奏，再逐句跟读。
 5. 录下自己的版本，与原句对比重音和停顿。
 
-### 2.6 `Microsoft Reading Coach`：获得朗读反馈
+### 2.6 【网页】`Microsoft Reading Coach`：获得朗读反馈
 
 [Microsoft Reading Coach](https://coach.microsoft.com/) 可以通过麦克风听用户朗读，并分析朗读流利度、准确度和部分发音问题，还可以针对困难单词进行复练。使用时需要微软账号和麦克风。
 
 它更适合做“筛查工具”，帮助你发现哪些词值得重点练习；不要把自动识别结果当成精确的语音学诊断。
 
+### 2.7 【手机 App】`Sounds of Speech`：学习口型和舌位
+
+[`Sounds of Speech` 官网介绍页](https://soundsofspeech.uiowa.edu/english) 不是在线练习页面。英语的完整元音、辅音动画、口腔示意图和音频内容主要在手机 App 中提供：
+
+- [iOS 版 `Sounds of Speech`](https://apps.apple.com/us/app/sounds-of-speech/id780656219)
+- [Android 版 `Sounds of Speech`](https://play.google.com/store/apps/details?id=edu.uiowa.uirf.soundsofspeech)
+
+它适合用来理解舌头、嘴唇、下颌、气流和声带振动，但不负责给你的录音自动评分。
+
+### 2.8 【网页 + 手机 App】`ELSA Speak`：录音并获得发音反馈
+
+[`ELSA Speak` 网页版](https://elsaspeak.com/) 可以了解产品并使用部分在线功能；如果主要用手机学习，建议安装官方 App：
+
+- [iOS 版 `ELSA Speak`](https://apps.apple.com/app/elsa-speak/id1083804886)
+- [Android 版 `ELSA Speak`](https://play.google.com/store/apps/details?id=us.elsanow)
+
+它可以使用麦克风录下你的发音，并根据语音识别结果给出反馈，适合练习音标、单词和短句。练习后可以回放自己的录音，再和示范音对比。它更偏向美式英语，部分课程或评分功能可能需要注册或付费；自动评分只能作为练习参考，不能完全替代老师或语音学诊断。
+
+> 如果主要用手机学习，推荐安装 `Sounds of Speech` 看元音、辅音的口型和舌位，再安装 `ELSA Speak` 录音、回放并查看发音反馈，最后用 `Cambridge Dictionary` 对照英音与美音。如果不想安装 App，则使用 `Rachel’s English` 网页视频，并用电脑或手机录音练习。
+
 ## 3、推荐学习顺序
 
-### 第 1 步：先找到问题
+### 第 1 步：先系统学习元音和辅音
+
+如果使用手机 App，直接安装 [`Sounds of Speech` iOS 版](https://apps.apple.com/us/app/sounds-of-speech/id780656219) 或 [`Android 版`](https://play.google.com/store/apps/details?id=edu.uiowa.uirf.soundsofspeech)，再按元音、辅音逐个学习。每个音先看口型、舌位和声带振动，再听示范音，最后用手机麦克风录下自己的发音。若不安装 App，则改用 [`Rachel’s English`](https://rachelsenglish.com/explore/) 的口型视频。
+
+建议先练容易混淆、也最适合对比的音组：
+
+- 元音：`/iː/` 与 `/ɪ/`、`/e/` 与 `/æ/`、`/uː/` 与 `/ʊ/`、`/ʌ/` 与 `/ɑː/`。
+- 辅音：`/θ/` 与 `/s/`、`/ð/` 与 `/z/`、`/r/` 与 `/l/`、`/ʃ/` 与 `/tʃ/`。
+
+### 第 2 步：录音并检查发音
+
+在 `ELSA Speak` 手机 App 中选择刚练过的音、单词或短句，允许 App 使用麦克风后开始录音。练习结束后先听自己的录音，再看评分和错误提示；如果评分较低，回到 `Sounds of Speech` App 重新确认口型和舌位。也可以先打开 [`ELSA Speak` 网页版](https://elsaspeak.com/) 了解产品。
+
+### 第 3 步：用词典确认目标音
 
 用 `Cambridge Dictionary` 查词，用手机录音或 `Reading Coach` 朗读，找出自己最常读不清楚的 `1–2` 组音。
 
@@ -96,7 +131,7 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 - `light / right`：`L` 音和 `R` 音的区别。
 - `think / sink`：`th` 音和 `s` 音的区别。
 
-### 第 2 步：练习口腔动作
+### 第 4 步：练习口腔动作
 
 用 `BBC Learning English` 或 `Rachel’s English` 观察嘴形、舌位和气流。练习顺序保持简单：
 
@@ -107,7 +142,7 @@ note: 用“主课网站 + 发音词典 + 录音复盘”建立英语发音自�
 
 一次只改一个问题。例如，今天只纠正舌位，下一次再关注元音长度，不要同时要求自己改变所有细节。
 
-### 第 3 步：放入真实语流
+### 第 5 步：放入真实语流
 
 单词都能读清楚，但句子听起来仍然一字一顿，说明下一步应该练重音、节奏、连读和弱读。
 

@@ -1,10 +1,10 @@
 ---
 title: Vue.component(name,Comp)是怎么注册全局组件的？
 date: '2020-06-10'
-updated: '2026-10-18'
+updated: '2026-12-22'
 type: 技术
 tags: vue
-note: Vue.component(name,Comp)是怎么注册全局组件的？
+note: 结合 Vue 2 源码说明全局组件如何被规范化为构造函数、保存到组件注册表，并在模板解析时参与组件查找。
 ---
 
 ## 1、全局组件注册原理
@@ -43,3 +43,26 @@ function initAssetRegisters (Vue: GlobalAPI) {
   })
 }
 ```
+
+## 2、注册与解析分成两步
+
+`initAssetRegisters` 给 `Vue` 构造函数安装 `component`、`directive` 和 `filter` 等静态方法。调用 `Vue.component(id, definition)` 时，方法会先校验组件名；传入普通对象时，再通过 `this.options._base.extend(definition)` 创建组件构造函数，最后把构造函数存入 `this.options.components[id]`。因此，全局注册不是把组件立即渲染到页面，而是先把组件定义登记到当前 `Vue` 构造函数的选项表中。
+
+如果只传入组件名而不传 `definition`，同一个方法会从 `this.options.components[id]` 读取已注册的定义。这个 getter 分支常用于检查注册结果，也说明 `Vue.component` 同时承担“注册”和“查询”两种用途。
+
+## 3、为什么注册时要调用 `extend`？
+
+模板渲染最终需要一个可实例化的组件构造函数。普通对象只是组件选项，`extend` 会以当前 `Vue` 构造函数为基础生成子类，并继承基础构造函数的能力；接下来模板中的组件标签经过解析和选项合并后，才能由渲染器创建对应的组件实例。
+
+大致链路是：
+
+```text
+Vue.component(name, options)
+  → 校验名称
+  → Vue.extend(options)
+  → Vue.options.components[name] = constructor
+  → 模板解析时查找组件定义
+  → 创建组件 VNode 和实例
+```
+
+这也解释了全局注册的边界：在某个 `Vue` 构造函数上注册，会影响使用该构造函数及其派生子类的组件查找；它不是浏览器级别的全局变量。大型应用如果所有组件都全局注册，会让依赖关系不明显，也不利于按需加载；局部使用的组件通常更适合在组件选项中显式声明。
