@@ -8,7 +8,7 @@ next: false
 
 # 技能、插件和 MCP，应该怎么选
 
-[返回 AI 工具箱](/skills/) · [技能入门指南](/skills/guide.html)
+[返回 AI 工具箱](/skills/) · [技能入门指南](./guide.md)
 
 ## 三者分别解决什么问题
 

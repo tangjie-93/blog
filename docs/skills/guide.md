@@ -8,7 +8,7 @@ next: false
 
 # 第一次使用技能，从一个具体任务开始
 
-[返回 AI 工具箱](/skills/) · [了解插件安装与 MCP 连接](/skills/connections.html)
+[返回 AI 工具箱](/skills/) · [了解插件安装与 `MCP` 连接](./connections.md)
 
 ## 技能到底是什么
 
