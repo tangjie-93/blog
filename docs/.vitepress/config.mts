@@ -180,6 +180,17 @@ function categoryLabel(category: string): string {
   return (categoryLabels as Record<string, string>)[category] || category
 }
 
+/** 判断页面是否只用于跳转、演示或运营，不进入搜索索引。 */
+function isNoindexPage(page: string, frontmatter: Record<string, unknown>): boolean {
+  return page === '404.md'
+    || /^(?:en\/)?stats\/(?:README|index)\.md$/i.test(page)
+    || page === 'stats.md'
+    || /\/examples\//.test(page)
+    || frontmatter.draft === true
+}
+
+const noindexUrls = new Set<string>()
+
 const categoryUrls = new Map<string, string>()
 
 /** 专题没有 README 索引页时不进面包屑，避免指向 404。 */
@@ -323,6 +334,16 @@ function sitemapPath(page: string): string {
   return `/${page.replace(/(^|\/)index\.md$/i, '$1').replace(/\.md$/i, '')}`
 }
 
+/** 将 VitePress sitemap 条目归一为与源码页面相同的路径格式。 */
+function normalizeSitemapPath(value: string): string {
+  const path = value.startsWith('/') ? value : `/${value}`
+  try {
+    return decodeURI(path).replace(/\.html$/i, '')
+  } catch {
+    return path.replace(/\.html$/i, '')
+  }
+}
+
 export default defineConfig({
   lang: 'zh-CN',
   title: siteTitle,
@@ -331,7 +352,7 @@ export default defineConfig({
   sitemap: {
     hostname: siteUrl,
     transformItems: items => items
-      .filter(item => !/(?:^|\/)(?:en\/)?stats(?:\/|$)/.test(item.url) && !/\/examples\//.test(item.url))
+      .filter(item => !/(?:^|\/)(?:en\/)?stats(?:\/|$)/.test(item.url) && !/\/examples\//.test(item.url) && !noindexUrls.has(normalizeSitemapPath(item.url)))
       .map(item => {
         let path = item.url.startsWith('/') ? item.url : `/${item.url || ''}`
         if (canonicalClean) path = path.replace(/\.html$/, '')
@@ -376,17 +397,14 @@ export default defineConfig({
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }],
       ['meta', { name: 'twitter:image', content: cover.url }],
-      ['meta', { name: 'twitter:image:alt', content: cover.alt }]
+      ['meta', { name: 'twitter:image:alt', content: cover.alt }],
+      ['meta', { name: 'robots', content: isNoindexPage(page, frontmatter) ? 'noindex,follow' : 'index,follow' }]
     ]
+    if (isNoindexPage(page, frontmatter)) noindexUrls.add(sitemapPath(page))
     head.push(...verificationHead)
     if (article && published) head.push(['meta', { property: 'article:published_time', content: published }])
     if (article && updated) head.push(['meta', { property: 'article:modified_time', content: updated }])
     for (const tag of tags.slice(0, 4)) head.push(['meta', { property: 'article:tag', content: String(tag) }])
-    if (page === '404.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
-    // 访问统计属于运营面板，不参与搜索收录。
-    if (/^(?:en\/)?stats\/(?:README|index)\.md$/i.test(page) || page === 'stats.md') head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
-    // RAG 示例数据只服务于演示，内容极薄，不参与收录。
-    if (/\/examples\//.test(page)) head.push(['meta', { name: 'robots', content: 'noindex,follow' }])
     const alternates = localeAlternates(page)
     if (alternates) {
       head.push(
@@ -417,7 +435,9 @@ export default defineConfig({
     }
     if (article) {
       const category = articleCategory(page)
-      feedEntries.push({ title, description, link: canonical, published, updated, tags: tags.map(String) })
+      if (!isNoindexPage(page, frontmatter)) {
+        feedEntries.push({ title, description, link: canonical, published, updated, tags: tags.map(String) })
+      }
       head.push(jsonLd({
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
@@ -520,6 +540,11 @@ export default defineConfig({
     search: {
       provider: 'local',
       options: {
+        _render: async (source: string, env: { relativePath?: string }, md: { render: (value: string, environment: unknown) => string }) => {
+          const frontmatter = source.match(/^---\n([\s\S]*?)\n---/m)?.[1] || ''
+          if (/^draft:\s*true\s*$/m.test(frontmatter)) return ''
+          return md.render(source, env)
+        },
         locales: {
           root: { translations: {
             button: { buttonText: '搜索文章', buttonAriaLabel: '搜索文章' },

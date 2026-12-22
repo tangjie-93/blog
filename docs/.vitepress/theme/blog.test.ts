@@ -45,7 +45,7 @@ test('posts sort newest first and support pipe/array tags and combined filters',
     assert.equal(filterPosts(posts, { tag: 'missing' }).length, 0)
 })
 
-test('example documents stay out of article feeds while nested articles remain', () => {
+test('example documents and drafts stay out of article feeds while nested articles remain', () => {
     const posts = mapPosts([
         { url: '/articles/rag/examples/data/hr-policy.html', frontmatter: {} },
         { url: '/articles/rag/examples/data/security-policy.html', frontmatter: {} },
@@ -53,6 +53,7 @@ test('example documents stay out of article feeds while nested articles remain',
         { url: '/articles/rag/01-introduction.html', frontmatter: {} },
         { url: '/articles/vue/nested/component.html', frontmatter: {} },
         { url: '/articles/ai/06-examples.html', frontmatter: {} },
+        { url: '/articles/threejs/draft.html', frontmatter: { draft: true } },
     ])
     assert.deepEqual(posts.map(post => post.url), [
         '/articles/rag/01-introduction.html',

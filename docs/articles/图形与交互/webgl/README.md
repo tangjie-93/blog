@@ -6,6 +6,9 @@ type: 技术
 tags: WebGL
 note: 从 `GLSL`、着色器内置变量、`attribute`、`uniform` 和 `varying` 等概念建立 `WebGL` 基础知识框架。
 ---
+
+第一次接触渲染管线，或正在排查黑屏、贴图方向、遮挡问题？先看 [`WebGL` 知识图谱与排查路线](./17、WebGL知识图谱.md)，按问题选择对应章节。需要回查着色器语法和内置变量时，再从下文开始。
+
 ## 1、什么是`GLSL`？
 
 `GLSL` 的中文意思是 `OpenGL` 着色语言，英文全称是 `OpenGL Shading Language`，它是用来在 `OpenGL` 编写 **着色器程序** 的语言。

@@ -562,12 +562,7 @@ onBeforeUnmount(() => {
         overflow-y: auto;
         overscroll-behavior: contain;
         padding-right: 10px;
-        scrollbar-width: thin;
-        scrollbar-color: var(--blog-border) transparent;
     }
-    .timeline-list::-webkit-scrollbar { width: 8px; }
-    .timeline-list::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--blog-border); }
-    .timeline-list::-webkit-scrollbar-track { background: transparent; }
     .timeline-list__year { scroll-margin-top: 8px; }
 }
 /* 960px 以下导航随页面滚走，顶部只剩 48px 的本地导航条。 */

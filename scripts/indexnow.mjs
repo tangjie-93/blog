@@ -53,4 +53,9 @@ for (let index = 0; index < urls.length; index += BATCH_SIZE) {
   }
 }
 
-console.log(failed ? `IndexNow 推送完成，${failed} 条未被受理` : `IndexNow 推送完成，共 ${urls.length} 条`)
+if (failed) {
+  console.error(`IndexNow 推送完成，${failed} 条未被受理`)
+  process.exitCode = 1
+} else {
+  console.log(`IndexNow 推送完成，共 ${urls.length} 条`)
+}

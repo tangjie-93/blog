@@ -111,6 +111,5 @@ test('archive toolbar keeps topic and time controls without the toolbox shortcut
   assert.match(toolbar, /class="library-topics"/)
   assert.doesNotMatch(toolbar, /library-resources|\/skills\//)
   assert.match(source, /\.blog-list__view-toolbar \{[^}]*overflow-x: auto;/)
-  assert.match(source, /&::-webkit-scrollbar \{ height: 6px; \}/)
   assert.match(source, /@media \(max-width: 640px\) \{ flex-wrap: wrap; overflow-x: visible;/)
 })

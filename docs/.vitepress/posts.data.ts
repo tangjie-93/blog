@@ -15,7 +15,7 @@ export default createContentLoader('articles/*/**/*.md', {
   includeSrc: true,
   transform: pages => {
     const timestamps = loadArticleTimestamps(root)
-    const posts = mapPosts(pages.map(page => {
+    const posts = mapPosts(pages.filter(page => page.frontmatter.draft !== true).map(page => {
       const url = `/${articleRoute(page.url.replace(/^\//, ''))}`
       return { ...page, url, gitDates: timestamps.get(url) }
     }), cleanUrls)

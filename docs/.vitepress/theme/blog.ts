@@ -125,10 +125,10 @@ function resolvePostDates(frontmatter: BlogSourcePost['frontmatter'], gitDates: 
  * 规范化正式文章元数据并按日期倒序排列，排除教程示例资料。
  * @param pages 使用逻辑页面路径的原始文章数据。
  * @param cleanUrls 主站启用无后缀地址时为 true，文章链接与 canonical 一致，避免站内 308。
- * @returns 保留无日期文章、排除 examples 目录后的文章列表。
+ * @returns 保留无日期文章、排除 examples 目录和草稿后的文章列表。
  */
 export function mapPosts(pages: BlogSourcePost[], cleanUrls = false): BlogPost[] {
-    const posts = pages.filter(page => !/^\/articles\/[^/]+\/examples(?:\/|$)/u.test(page.url)).map(({ url, src, frontmatter, gitDates }) => {
+    const posts = pages.filter(page => !/^\/articles\/[^/]+\/examples(?:\/|$)/u.test(page.url) && page.frontmatter.draft !== true).map(({ url, src, frontmatter, gitDates }) => {
         const isCategoryIndex = /(?:\/README(?:\.html)?|\/)$/u.test(url)
         const pageUrl = url.replace(/\/README(?:\.html)?$/, '/')
         const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags : String(frontmatter.tags ?? '').split('|')

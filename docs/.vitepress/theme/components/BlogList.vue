@@ -372,14 +372,6 @@ watch(pageSize, () => { page.value = Math.min(page.value, pageCount.value) })
     }
     & .blog-list__view-toolbar {
         display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-width: 0; padding: 2px 0 10px; overflow-x: auto;
-        &::-webkit-scrollbar { height: 6px; }
-        &::-webkit-scrollbar-track { background: transparent; }
-        &::-webkit-scrollbar-thumb { background: var(--blog-border-hover); border-radius: 999px; }
-        &::-webkit-scrollbar-thumb:hover { background: var(--blog-muted); }
-        @supports not selector(::-webkit-scrollbar) {
-            scrollbar-width: thin;
-            scrollbar-color: var(--blog-border-hover) transparent;
-        }
         @media (max-width: 640px) { flex-wrap: wrap; overflow-x: visible; gap: 10px; }
     }
     & .blog-list__view-controls { display: flex; align-items: center; flex-shrink: 0; gap: 8px; margin-left: auto; }

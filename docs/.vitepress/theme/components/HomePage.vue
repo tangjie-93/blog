@@ -245,9 +245,7 @@ function selectPanel(id: (typeof panels)[number]['id']): void {
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
 }
-.home-page__workspace::-webkit-scrollbar { display: none; }
 .home-page__workspace:focus-visible { outline: 2px solid var(--blog-focus-ring); outline-offset: 2px; }
 .home-page__paths { grid-column: 1 / -1; }
 .home-page__section {

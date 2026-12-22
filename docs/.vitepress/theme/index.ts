@@ -24,6 +24,7 @@ import BlogList from './components/BlogList.vue'
 import ArticleDates from './components/ArticleDates.vue'
 import ArticleConnections from './components/ArticleConnections.vue'
 import ArticleReadingCabin from './components/ArticleReadingCabin.vue'
+import ArticleOutlineFollow from './components/ArticleOutlineFollow.vue'
 import ArticleBreadcrumb from './components/ArticleBreadcrumb.vue'
 import TopicArticles from './components/TopicArticles.vue'
 import { data as posts } from '../posts.data'
@@ -83,6 +84,7 @@ export default {
             // 阅读舱：顶部进度光带常驻，右侧目录上方挂章节环；面包屑与 JSON-LD 同层。
             'doc-before': () => isArticle() ? [h(ArticleBreadcrumb), h(ArticleReadingCabin, { variant: 'band' })] : null,
             'aside-outline-before': () => isArticle() ? h(ArticleReadingCabin, { variant: 'ring' }) : null,
+            'aside-outline-after': () => h(ArticleOutlineFollow),
             'doc-after': () => {
                 if (!isArticle()) return null
                 // cleanUrls 下文章链接没有 .html，而 getPostPageUrl 仍带后缀，需要归一后比较。

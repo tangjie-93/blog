@@ -201,23 +201,26 @@ html.neural-ready .Layout::after { animation: none; opacity: .05; }
         & .VPMenuGroup .VPMenuLink .text { white-space: nowrap; }
     }
 }
-html, .blog-scrollbar {
-    &::-webkit-scrollbar { width: 10px; height: 10px; background: var(--vp-c-bg); }
-    &::-webkit-scrollbar-thumb {
-        border: 2px solid var(--vp-c-bg);
-        border-radius: 5px;
-        background: var(--blog-border);
+/* 只切换滚动条颜色，避免悬停时改变内容宽度；触屏和强制颜色模式沿用系统样式。 */
+@media (hover: hover) and (forced-colors: none) {
+    * {
+        --blog-scrollbar-thumb: transparent;
+
+        &::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+        &::-webkit-scrollbar-track, &::-webkit-scrollbar-corner { background: transparent; }
+        &::-webkit-scrollbar-thumb { background: var(--blog-scrollbar-thumb); border-radius: 999px; }
+        &::-webkit-scrollbar-thumb:hover { background: var(--blog-muted); }
+        @supports not selector(::-webkit-scrollbar) {
+            scrollbar-width: thin;
+            scrollbar-color: var(--blog-scrollbar-thumb) transparent;
+        }
     }
-    &::-webkit-scrollbar-thumb:hover { background: var(--blog-muted); }
-    @supports not selector(::-webkit-scrollbar) {
-        scrollbar-width: thin;
-        scrollbar-color: var(--blog-border) var(--vp-c-bg);
+    :hover { --blog-scrollbar-thumb: var(--blog-border-hover); }
+
+    /* 保留 window 滚动供锚点和目录使用；视口滚动条也可能由 body 绘制。 */
+    :is(html, body)::-webkit-scrollbar-track:vertical {
+        margin-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
     }
-}
-/* 保留整页滚动：VitePress 的锚点跳转和目录高亮依赖 window 滚动。 */
-/* shortcut: 轨道偏移仅支持 Chromium / Safari，需兼容 Firefox 时再适配滚动容器。 */
-html::-webkit-scrollbar-track:vertical {
-    margin-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
 }
 .VPDoc {
     & .vp-doc { line-height: 1.8; overflow-wrap: break-word; }
@@ -249,8 +252,6 @@ html::-webkit-scrollbar-track:vertical {
     overflow-x: auto;
 
     &:focus-visible { outline: 2px solid var(--blog-focus-ring); outline-offset: 3px; }
-    &::-webkit-scrollbar { height: 8px; }
-    &::-webkit-scrollbar-thumb { background: var(--blog-border-hover); border-radius: 4px; }
     & > svg { display: block; width: 100%; min-width: 760px; }
     & text { font-family: var(--vp-font-family-base); }
     & .article-diagram__mono { font-family: var(--vp-font-family-mono); }
@@ -322,8 +323,6 @@ html::-webkit-scrollbar-track:vertical {
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
-        scrollbar-width: thin;
-        scrollbar-color: var(--blog-border) transparent;
         padding: 4px 4px 8px 0;
         & > .group { width: 100%; padding-top: 4px; }
     }
@@ -368,10 +367,14 @@ html::-webkit-scrollbar-track:vertical {
     & .aside { flex: 0 0 252px; max-width: 252px; padding-left: 24px; }
     & .aside-container {
         width: 228px;
+        height: 100dvh;
         padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-doc-top-height, 0px) + 24px);
+        overflow: clip;
     }
-    & .aside-curtain { width: 228px; }
-    & .aside-content { min-height: calc(100vh - var(--vp-nav-height) - var(--vp-layout-top-height, 0px) - var(--vp-doc-top-height, 0px) - 24px); }
+    & .aside-curtain { display: none; }
+    & .aside-content { height: 100%; min-height: 0; }
+    & .VPDocAside { min-height: 0; }
+    & .reading-ring { flex-shrink: 0; max-width: clamp(72px, 24dvh, 168px); }
     & .vp-doc > div > h2 { margin-top: 28px; }
     & .vp-doc > div > :is(h1, h2, h3):first-child { margin-top: 0; padding-top: 0; border-top: 0; }
     & .vp-doc div[class*='language-'] { margin-inline: 0; }
@@ -397,13 +400,27 @@ html::-webkit-scrollbar-track:vertical {
     }
 }
 .VPDocAsideOutline {
+    min-height: 0;
     border: 1px solid var(--blog-border);
     border-radius: var(--blog-radius);
     background: var(--blog-panel);
     padding: 16px 10px;
-    & > .content { border-left: 0; padding: 0; }
-    & .outline-title { padding: 0 8px 10px; margin-bottom: 8px; border-bottom: 1px solid var(--blog-border); line-height: 24px; }
+    .VPDocAside > &.has-outline { display: flex; flex-direction: column; }
+    & > .content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-left: 0;
+        padding: 0;
+    }
+    & .outline-title { flex-shrink: 0; padding: 0 8px 10px; margin-bottom: 8px; border-bottom: 1px solid var(--blog-border); line-height: 24px; }
     & .outline-marker { display: none; }
+    & .VPDocOutlineItem.root {
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
+        padding-inline-end: 4px;
+    }
     & .outline-link {
         margin: 2px 0;
         padding: 6px 8px;

@@ -151,8 +151,7 @@ watch(query, () => { selectedTag.value = '' })
     .tag-index__galaxy { position: relative; min-height: 0; }
     /* 星图铺满所在列，用绝对定位而不是百分比高度，避免整页锁死视口高。 */
     .tag-index__galaxy :deep(.tag-galaxy__stage) { position: absolute; inset: 0; height: auto; }
-    .tag-index__groups, .tag-index__results { overflow-y: auto; overscroll-behavior: contain; border-top: 0; border-left: 1px solid var(--tag-line); align-content: flex-start; scrollbar-width: none; }
-    .tag-index__groups::-webkit-scrollbar, .tag-index__results::-webkit-scrollbar { display: none; }
+    .tag-index__groups, .tag-index__results { overflow-y: auto; overscroll-behavior: contain; border-top: 0; border-left: 1px solid var(--tag-line); align-content: flex-start; }
     .tag-index__groups { display: block; padding: 14px 16px; }
     .tag-index__group { display: block; }
     .tag-index__group + .tag-index__group { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--blog-border); }
