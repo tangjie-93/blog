@@ -1,4 +1,5 @@
 import type { BlogPost } from '../../../src/types/blog.ts'
+import { isTopicIndex } from '../articleTaxonomy.mjs'
 
 export interface TimelineMonth {
     /** 1 - 12。 */
@@ -15,7 +16,7 @@ export interface TimelineYear {
 export function createTimeline(posts: readonly BlogPost[]): TimelineYear[] {
     const years = new Map<number, Map<number, BlogPost[]>>()
     for (const post of posts) {
-        if (/\/$/.test(post.url)) continue
+        if (isTopicIndex(post.url)) continue
         const matched = /^(\d{4})-(\d{2})-\d{2}/u.exec(post.date)
         if (!matched) continue
         const year = Number(matched[1])

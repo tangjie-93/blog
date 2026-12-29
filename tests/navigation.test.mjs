@@ -53,7 +53,8 @@ test('indie development has its own group, topic index and migrated article navi
   const { nav, sidebar } = createNavigation(fileURLToPath(new URL('../docs/articles', import.meta.url)))
   assert.ok(nav.some(item => item.text === '出海实战' && item.link === '/articles/going-global/'))
   const items = sidebar['/articles/going-global/'][0].items
-  assert.equal(items.length, 10)
+  assert.equal(items.length, 11)
+  assert.deepEqual(items.at(-1), { text: '11、完整出海案例', link: '/articles/going-global/case/' })
   assert.deepEqual(items.map(item => item.text), [
     '1、AI出海副业从0到1实战指南',
     '2、需求验证与付费试点',
@@ -64,7 +65,8 @@ test('indie development has its own group, topic index and migrated article navi
     '7、SEO与本地化实战',
     '8、激活留存与经营指标',
     '9、客服故障与持续经营',
-    '10、视频跟练与项目实操路线'
+    '10、视频跟练与项目实操路线',
+    '11、完整出海案例'
   ])
   assert.equal(items[0].text, '1、AI出海副业从0到1实战指南')
   assert.equal(items[0].link, `/articles/going-global/${encodeURIComponent('01-AI出海副业从0到1实战指南')}.html`)

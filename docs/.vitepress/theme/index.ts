@@ -29,6 +29,7 @@ import ArticleBreadcrumb from './components/ArticleBreadcrumb.vue'
 import TopicArticles from './components/TopicArticles.vue'
 import { data as posts } from '../posts.data'
 import { getPostPageUrl } from './blog'
+import { isTopicIndex } from '../articleTaxonomy.mjs'
 import Tags from './components/Tags.vue'
 import Valine from './components/Valine.vue'
 import HomePage from './components/HomePage.vue'
@@ -91,7 +92,7 @@ export default {
                 const url = getPostPageUrl(page.value.relativePath).replace(/\.html$/, '')
                 const post = posts.find(post => post.url.replace(/\.html$/, '') === url)
                 return [post ? h(ArticleDates, { post, class: 'article-footer-dates' }) : null,
-                    post && !post.url.endsWith('/') ? h(ArticleConnections, { post }) : null, h(Valine)]
+                    post && !isTopicIndex(post.url) ? h(ArticleConnections, { post }) : null, h(Valine)]
             },
         }))
     },

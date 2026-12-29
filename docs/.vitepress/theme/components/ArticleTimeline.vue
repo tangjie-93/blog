@@ -59,6 +59,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } f
 import * as THREE from 'three'
 import { withBase } from 'vitepress'
 import { data as posts } from '../../posts.data'
+import { isTopicIndex } from '../../articleTaxonomy.mjs'
 import { createTimeline } from '../timeline'
 import { createGlowTexture, createSpaceStage, projectPoint, type SpaceStage } from '../three/spaceStage'
 import { SPACE_COLOR, SPACE_HUE } from '../three/tokens'
@@ -73,7 +74,7 @@ const chapters = createTimeline(posts).slice().reverse().map(item => ({
     months: item.months.slice().reverse().map(month => ({ ...month, posts: month.posts.slice().reverse() })),
 }))
 const total = chapters.reduce((sum, item) => sum + item.count, 0)
-const latest = posts.find(post => !/\/$/.test(post.url))?.date ?? ''
+const latest = posts.find(post => !isTopicIndex(post.url))?.date ?? ''
 
 /** 星轨沿竖直方向铺开：早期年份在上、近期在下，与右侧归档的阅读方向一致。 */
 const TRAIL_SPAN = 22

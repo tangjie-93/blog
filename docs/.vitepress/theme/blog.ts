@@ -1,4 +1,5 @@
 import type { BlogListProps, BlogPost, BlogSourcePost } from '../../../src/types/blog.ts'
+import { isTopicIndex } from '../articleTaxonomy.mjs'
 import { normalizeTag, normalizeTags } from './tags.ts'
 
 /** 将原始文件路径编码为 URL，保留目录分隔符；输入必须是未编码路径。 */
@@ -129,8 +130,8 @@ function resolvePostDates(frontmatter: BlogSourcePost['frontmatter'], gitDates: 
  */
 export function mapPosts(pages: BlogSourcePost[], cleanUrls = false): BlogPost[] {
     const posts = pages.filter(page => !/^\/articles\/[^/]+\/examples(?:\/|$)/u.test(page.url) && page.frontmatter.draft !== true).map(({ url, src, frontmatter, gitDates }) => {
-        const isCategoryIndex = /(?:\/README(?:\.html)?|\/)$/u.test(url)
         const pageUrl = url.replace(/\/README(?:\.html)?$/, '/')
+        const isCategoryIndex = isTopicIndex(pageUrl)
         const tags = Array.isArray(frontmatter.tags) ? frontmatter.tags : String(frontmatter.tags ?? '').split('|')
         const { created, updated } = resolvePostDates(frontmatter, gitDates)
         return {
@@ -153,14 +154,14 @@ export function mapPosts(pages: BlogSourcePost[], cleanUrls = false): BlogPost[]
 
 /** 根据组件筛选条件返回文章，保持构建时的时间顺序。 */
 export function filterPosts(posts: BlogPost[], filters: BlogListProps): BlogPost[] {
-    return posts.filter(post => (!filters.type || post.type === filters.type) && (!filters.tag || !/\/$|\/(?:README|index)\.html$/.test(post.url) && post.tags.includes(normalizeTag(filters.tag))))
+    return posts.filter(post => (!filters.type || post.type === filters.type) && (!filters.tag || !isTopicIndex(post.url) && post.tags.includes(normalizeTag(filters.tag))))
 }
 
 /** 目录首页不是文章；同一 URL 只计一次，列表与统计共用这一口径。 */
 export function uniqueArticles(posts: BlogPost[]): BlogPost[] {
     return [...new Map(
         posts
-            .filter(post => !/\/$|\/(?:README|index)\.html$/.test(post.url))
+            .filter(post => !isTopicIndex(post.url))
             .map(post => [post.url, post]),
     ).values()]
 }

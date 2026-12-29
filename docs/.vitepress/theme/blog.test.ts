@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { encodePostPath, filterPosts, getCommentPath, getPostPageUrl, mapPosts, formatPostDateTime, postYearCounts, renderInlineMarkdown, sortPostsByDate, summarizeMarkdown } from './blog.ts'
+import { encodePostPath, filterPosts, getCommentPath, getPostPageUrl, mapPosts, formatPostDateTime, postYearCounts, renderInlineMarkdown, sortPostsByDate, summarizeMarkdown, uniqueArticles } from './blog.ts'
+import { articleRoute } from '../articleCategories.mjs'
+import { relatedArticles, searchArticles, topicArticles } from './articleDiscovery.ts'
 import { createCommentDocument } from './comments.ts'
+import { createTagCatalog, createTagCooccurrence } from './tags.ts'
+import { createTimeline } from './timeline.ts'
 
 test('article paths encode reserved filename characters once and map README to directories', () => {
     const [post] = mapPosts([{ url: '/articles/其他/什么? 100%.html', frontmatter: {} }])
@@ -20,6 +24,30 @@ test('clean-url builds publish canonical article links while subpath builds keep
     ]
     assert.deepEqual(mapPosts(pages, true).map(post => post.url), ['/articles/vue/14%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F', '/articles/vue/'])
     assert.deepEqual(mapPosts(pages).map(post => post.url), ['/articles/vue/14%E3%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F.html', '/articles/vue/'])
+})
+
+test('published nested index is discoverable without counting the topic homepage as an article', () => {
+    const url = `/${articleRoute('articles/独立开发与出海/going-global/case/')}`
+    const pages = [
+        { url: '/articles/going-global/', frontmatter: { title: '专题首页', date: '2026-12-21', tags: ['目录'] } },
+        { url, src: '正文首段不应替换摘要。', frontmatter: { title: '完整出海案例', note: '教学案例摘要', date: '2026-12-20', tags: ['出海', '首单'] } },
+    ]
+    for (const cleanUrls of [true, false]) {
+        const posts = mapPosts(pages, cleanUrls)
+        const [topic, article] = posts
+        assert.equal(article.url, '/articles/going-global/case/')
+        assert.equal(article.note, '教学案例摘要')
+        assert.deepEqual(uniqueArticles(posts), [article])
+        assert.deepEqual(searchArticles(uniqueArticles(posts), '完整出海案例'), [article])
+        assert.deepEqual(filterPosts(posts, { tag: '首单' }), [article])
+        assert.deepEqual(filterPosts(posts, { tag: '目录' }), [])
+        assert.deepEqual(topicArticles(posts, 'going-global'), [article])
+        assert.deepEqual(relatedArticles(posts, { ...article, url: '/articles/going-global/guide.html' }).map(item => item.post), [article])
+        assert.deepEqual(createTagCatalog(posts).entries.map(entry => entry.name).sort(), ['出海', '首单'].sort())
+        assert.equal(createTagCooccurrence(posts).links.length, 1)
+        assert.deepEqual(createTimeline(posts)[0].months[0].posts.map(post => post.url), [article.url])
+        assert.equal(topic.url, '/articles/going-global/')
+    }
 })
 
 test('comment keys preserve old base, encoded titles and README directory URLs', () => {

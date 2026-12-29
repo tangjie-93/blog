@@ -1,4 +1,5 @@
 import type { BlogPost } from '../../../src/types/blog.ts'
+import { isTopicIndex } from '../articleTaxonomy.mjs'
 
 const aliases: Record<string, string> = {
     js: 'JavaScript', javascript: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript',
@@ -44,7 +45,7 @@ export function createTagCatalog(posts: BlogPost[]) {
     const counts = new Map<string, number>()
     const seen = new Set<string>()
     for (const post of posts) {
-        if (seen.has(post.url) || /\/$|\/(?:README|index)\.html$/.test(post.url)) continue
+        if (seen.has(post.url) || isTopicIndex(post.url)) continue
         seen.add(post.url)
         for (const tag of normalizeTags(post.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
     }
@@ -66,7 +67,7 @@ export function createTagCooccurrence(posts: BlogPost[]) {
     const pairs = new Map<string, number>()
     const seen = new Set<string>()
     for (const post of posts) {
-        if (seen.has(post.url) || /\/$|\/(?:README|index)\.html$/.test(post.url)) continue
+        if (seen.has(post.url) || isTopicIndex(post.url)) continue
         seen.add(post.url)
         const tags = normalizeTags(post.tags).sort()
         for (let i = 0; i < tags.length; i += 1) {

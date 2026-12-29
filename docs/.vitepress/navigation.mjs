@@ -1,5 +1,5 @@
-import { readdirSync } from 'node:fs'
-import { relative } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { discoverArticleCategories } from './articleCategories.mjs'
 import { categoryLabels as labels } from './articleTaxonomy.mjs'
 
@@ -36,6 +36,9 @@ export function createNavigation(articlesDir) {
       text: `${index + 1}、${(articleLabels[file.slice(0, -3)] || file.slice(0, -3)).replace(/^\d+(?:、|-)\s*/, '').split(/\s*—+\s*/)[0]}`,
       link: `${link}${encodeURIComponent(file.slice(0, -3))}.html`
     }))
+    if (category.name === 'going-global' && existsSync(join(category.directory, 'case', 'index.md'))) {
+      articleItems.push({ text: `${articleItems.length + 1}、完整出海案例`, link: `${link}case/` })
+    }
     sidebar[`/articles/${category.name}/`] = category.name === 'agent'
       ? [{ text: `${text} 专题`, ...(files.includes('README.md') ? { link } : {}) },
         ...agentGroups.map(([group, matches]) => ({ text: group,

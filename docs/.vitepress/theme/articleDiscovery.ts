@@ -1,5 +1,5 @@
 import type { ArticleFilters, BlogPost, RelatedArticle } from '../../../src/types/blog.ts'
-import { articleGroups, categoryLabels, postCategory } from '../articleTaxonomy.mjs'
+import { articleGroups, categoryLabels, isTopicIndex, postCategory } from '../articleTaxonomy.mjs'
 import { normalizeTag, normalizeTags } from './tags.ts'
 
 /**
@@ -71,7 +71,7 @@ export function topicArticles(posts: readonly BlogPost[], category: string): Blo
     const seen = new Set<string>()
     return posts.filter(post => {
         if (postCategory(post.url) !== category) return false
-        if (/\/$|\/(?:README|index)(?:\.html)?$/.test(post.url)) return false
+        if (isTopicIndex(post.url)) return false
         if (seen.has(post.url)) return false
         seen.add(post.url)
         return true
@@ -95,7 +95,7 @@ export function relatedArticles(posts: readonly BlogPost[], current: BlogPost, l
     const category = postCategory(current.url)
     const seen = new Set([current.url])
     return posts.filter(post => {
-        if (seen.has(post.url) || /\/$|\/(?:README|index)\.html$/.test(post.url)) return false
+        if (seen.has(post.url) || isTopicIndex(post.url)) return false
         seen.add(post.url)
         return true
     }).map(post => ({

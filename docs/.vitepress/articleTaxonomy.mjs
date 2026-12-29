@@ -16,6 +16,15 @@ export const categoryLabels = {
   react: 'React', threejs: 'Three.js', typescript: 'TypeScript', vue: 'Vue', vue3: 'Vue 3', webgl: 'WebGL', webpack: 'Webpack',
 }
 
+/**
+ * 判断链接是否为专题首页；专题下用目录 URL 发布的文章仍应参与发现。
+ * @param {string} url 已重写、不带部署前缀的文章链接。
+ * @returns {boolean} 是否为一级专题首页。
+ */
+export function isTopicIndex(url) {
+  return /^\/articles\/[^/]+\/(?:README(?:\.html)?|index(?:\.html)?)?$/u.test(url)
+}
+
 export function postCategory(url) {
   const match = url.match(/^\/articles\/([^/]+)\//)
   return match ? decodeURIComponent(match[1]) : ''
